@@ -1,0 +1,334 @@
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import request from 'supertest';
+import type Database from 'better-sqlite3';
+import { createDatabase } from '../src/db';
+import { createApp } from '../src/app';
+
+describe('Books API (/api/books)', () => {
+  let db: Database.Database;
+  let app: ReturnType<typeof createApp>;
+  let agent: ReturnType<typeof request.agent>;
+  let currentUserId: number;
+
+  beforeEach(async () => {
+    db = createDatabase(':memory:');
+    app = createApp({ db });
+    agent = request.agent(app);
+
+    const signupRes = await agent.post('/api/auth/signup').send({
+      email: 'reader1@example.com',
+      password: 'password123',
+    });
+    expect(signupRes.status).toBe(201);
+    currentUserId = signupRes.body.user.id;
+  });
+
+  afterEach(() => {
+    db.close();
+  });
+
+  async function createOtherUserAndBook(overrides: {
+    google_id?: string | null;
+    title?: string;
+    status?: string;
+  } = {}): Promise<number> {
+    const otherAgent = request.agent(app);
+    await otherAgent.post('/api/auth/signup').send({
+      email: `other-${Math.random().toString(36).slice(2)}@example.com`,
+      password: 'password123',
+    });
+
+    const created = await otherAgent.post('/api/books').send({
+      google_id: overrides.google_id ?? null,
+      title: overrides.title ?? 'Other User Book',
+      status: overrides.status ?? 'Reading',
+    });
+    expect(created.status).toBe(201);
+    return created.body.book.id as number;
+  }
+
+  it('rejects unauthenticated requests with 401', async () => {
+    const res = await request(app).get('/api/books');
+    expect(res.status).toBe(401);
+  });
+
+  describe('POST /api/books', () => {
+    it('creates a book with minimal required title and default status', async () => {
+      const res = await agent.post('/api/books').send({
+        title: '  Dune  ',
+      });
+
+      expect(res.status).toBe(201);
+      expect(res.body.book).toMatchObject({
+        user_id: currentUserId,
+        title: 'Dune',
+        status: 'Want to read',
+        rating: null,
+        notes: null,
+        google_id: null,
+      });
+      expect(res.body.book.id).toBeTypeOf('number');
+      expect(res.body.book.created_at).toBeTypeOf('string');
+      expect(res.body.book.updated_at).toBeTypeOf('string');
+    });
+
+    it('creates a book with all fields', async () => {
+      const notes = 'Great world-building!';
+      const res = await agent.post('/api/books').send({
+        google_id: 'gid-123',
+        title: 'The Left Hand of Darkness',
+        author: 'Ursula K. Le Guin',
+        description: 'Classic sci-fi novel',
+        cover_url: 'https://example.com/cover.jpg',
+        year: 1969,
+        status: 'Finished',
+        rating: 5,
+        notes,
+      });
+
+      expect(res.status).toBe(201);
+      expect(res.body.book).toMatchObject({
+        user_id: currentUserId,
+        google_id: 'gid-123',
+        title: 'The Left Hand of Darkness',
+        author: 'Ursula K. Le Guin',
+        description: 'Classic sci-fi novel',
+        cover_url: 'https://example.com/cover.jpg',
+        year: 1969,
+        status: 'Finished',
+        rating: 5,
+        notes,
+      });
+    });
+
+    it('returns 400 when title is missing or blank', async () => {
+      const missing = await agent.post('/api/books').send({ author: 'Anon' });
+      expect(missing.status).toBe(400);
+
+      const blank = await agent.post('/api/books').send({ title: '   ' });
+      expect(blank.status).toBe(400);
+    });
+
+    it('returns 400 for invalid status, rating, or notes exceeding 2000 chars', async () => {
+      const badStatus = await agent
+        .post('/api/books')
+        .send({ title: 'Test', status: 'Paused' });
+      expect(badStatus.status).toBe(400);
+
+      for (const rating of [0, 6, 3.5, '5']) {
+        const badRating = await agent
+          .post('/api/books')
+          .send({ title: 'Test', rating });
+        expect(badRating.status).toBe(400);
+      }
+
+      const tooLongNotes = 'a'.repeat(2001);
+      const badNotes = await agent
+        .post('/api/books')
+        .send({ title: 'Test', notes: tooLongNotes });
+      expect(badNotes.status).toBe(400);
+
+      const exactNotes = 'a'.repeat(2000);
+      const okNotes = await agent
+        .post('/api/books')
+        .send({ title: 'Valid Max Notes', notes: exactNotes });
+      expect(okNotes.status).toBe(201);
+    });
+
+    it('returns 409 on duplicate google_id for the same user, while allowing null or other users', async () => {
+      await createOtherUserAndBook({ google_id: 'shared-gid' });
+
+      const first = await agent
+        .post('/api/books')
+        .send({ title: 'Book 1', google_id: 'shared-gid' });
+      expect(first.status).toBe(201);
+
+      const duplicate = await agent
+        .post('/api/books')
+        .send({ title: 'Book 1 Duplicate', google_id: 'shared-gid' });
+      expect(duplicate.status).toBe(409);
+
+      const null1 = await agent.post('/api/books').send({ title: 'No GID 1' });
+      const null2 = await agent.post('/api/books').send({ title: 'No GID 2' });
+      expect(null1.status).toBe(201);
+      expect(null2.status).toBe(201);
+    });
+  });
+
+  describe('GET /api/books', () => {
+    it('returns paginated books with default limit 8 and excludes other users', async () => {
+      await createOtherUserAndBook({ title: 'Hidden Book' });
+
+      for (let i = 1; i <= 10; i++) {
+        await agent.post('/api/books').send({
+          title: `Book ${i}`,
+          status: i % 2 === 0 ? 'Reading' : 'Want to read',
+        });
+      }
+
+      const page1 = await agent.get('/api/books');
+      expect(page1.status).toBe(200);
+      expect(page1.body.total).toBe(10);
+      expect(page1.body.page).toBe(1);
+      expect(page1.body.limit).toBe(8);
+      expect(page1.body.totalPages).toBe(2);
+      expect(page1.body.books).toHaveLength(8);
+      expect(page1.body.books[0].title).toBe('Book 10');
+
+      const page2 = await agent.get('/api/books?page=2');
+      expect(page2.status).toBe(200);
+      expect(page2.body.books).toHaveLength(2);
+      expect(page2.body.books[1].title).toBe('Book 1');
+    });
+
+    it('filters by status and searches by title safely', async () => {
+      await agent.post('/api/books').send({
+        title: 'Clean Code',
+        status: 'Finished',
+      });
+      await agent.post('/api/books').send({
+        title: 'Clean Architecture',
+        status: 'Reading',
+      });
+      await agent.post('/api/books').send({
+        title: '100% Pure % Match',
+        status: 'Want to read',
+      });
+
+      const byStatus = await agent.get('/api/books?status=Reading');
+      expect(byStatus.status).toBe(200);
+      expect(byStatus.body.total).toBe(1);
+      expect(byStatus.body.books[0].title).toBe('Clean Architecture');
+
+      const bySearch = await agent.get('/api/books?search=clean');
+      expect(bySearch.status).toBe(200);
+      expect(bySearch.body.total).toBe(2);
+
+      const escapedSearch = await agent.get('/api/books?search=%25');
+      expect(escapedSearch.status).toBe(200);
+      expect(escapedSearch.body.total).toBe(1);
+      expect(escapedSearch.body.books[0].title).toBe('100% Pure % Match');
+    });
+
+    it('returns 400 for invalid query parameters', async () => {
+      expect((await agent.get('/api/books?status=Unknown')).status).toBe(400);
+      expect((await agent.get('/api/books?page=0')).status).toBe(400);
+      expect((await agent.get('/api/books?limit=abc')).status).toBe(400);
+    });
+  });
+
+  describe('GET /api/books/stats', () => {
+    it('returns counts, currently reading books, and recent 6 books for current user', async () => {
+      await createOtherUserAndBook({ title: 'Other Reading', status: 'Reading' });
+
+      for (let i = 1; i <= 7; i++) {
+        await agent.post('/api/books').send({
+          title: `Book ${i}`,
+          status: i <= 2 ? 'Reading' : i === 3 ? 'Finished' : 'Want to read',
+        });
+      }
+
+      db.prepare(
+        `INSERT INTO books (user_id, title, status, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?)`
+      ).run(
+        currentUserId,
+        'Old Finished Book',
+        'Finished',
+        '2020-05-01 12:00:00',
+        '2020-06-01 12:00:00'
+      );
+
+      const res = await agent.get('/api/books/stats');
+      expect(res.status).toBe(200);
+      expect(res.body.totalCount).toBe(8);
+      expect(res.body.readingCount).toBe(2);
+      expect(res.body.finishedThisYearCount).toBe(1);
+      expect(res.body.readingBooks).toHaveLength(2);
+      expect(res.body.recentBooks).toHaveLength(6);
+      expect(res.body.recentBooks[0].title).toBe('Book 7');
+    });
+  });
+
+  describe('GET / PATCH / DELETE /api/books/:id', () => {
+    it('reads, updates, and deletes a book owned by the current user', async () => {
+      const created = await agent.post('/api/books').send({
+        title: 'Project Hail Mary',
+        author: 'Andy Weir',
+      });
+      const bookId = created.body.book.id;
+
+      const fetched = await agent.get(`/api/books/${bookId}`);
+      expect(fetched.status).toBe(200);
+      expect(fetched.body.book.title).toBe('Project Hail Mary');
+
+      const updated = await agent.patch(`/api/books/${bookId}`).send({
+        status: 'Finished',
+        rating: 5,
+        notes: 'Amazing ending',
+      });
+      expect(updated.status).toBe(200);
+      expect(updated.body.book).toMatchObject({
+        id: bookId,
+        status: 'Finished',
+        rating: 5,
+        notes: 'Amazing ending',
+      });
+
+      const deleted = await agent.delete(`/api/books/${bookId}`);
+      expect(deleted.status).toBe(200);
+      expect(deleted.body).toEqual({ deleted: true, id: bookId });
+
+      const afterDelete = await agent.get(`/api/books/${bookId}`);
+      expect(afterDelete.status).toBe(404);
+    });
+
+    it('returns 404 for non-existent book or book belonging to another user', async () => {
+      const otherBookId = await createOtherUserAndBook({ title: 'Private Book' });
+
+      expect((await agent.get('/api/books/99999')).status).toBe(404);
+      expect((await agent.patch('/api/books/99999').send({ rating: 4 })).status).toBe(404);
+      expect((await agent.delete('/api/books/99999')).status).toBe(404);
+
+      expect((await agent.get(`/api/books/${otherBookId}`)).status).toBe(404);
+      expect(
+        (await agent.patch(`/api/books/${otherBookId}`).send({ rating: 4 })).status
+      ).toBe(404);
+      expect((await agent.delete(`/api/books/${otherBookId}`)).status).toBe(404);
+    });
+
+    it('returns 400 on invalid id or invalid PATCH fields and 409 on duplicate google_id', async () => {
+      const b1 = await agent.post('/api/books').send({
+        title: 'Book One',
+        google_id: 'gid-one',
+      });
+      const b2 = await agent.post('/api/books').send({
+        title: 'Book Two',
+        google_id: 'gid-two',
+      });
+
+      expect((await agent.get('/api/books/abc')).status).toBe(400);
+      expect((await agent.get('/api/books/0')).status).toBe(400);
+
+      expect((await agent.patch(`/api/books/${b1.body.book.id}`).send({})).status).toBe(400);
+      expect(
+        (await agent.patch(`/api/books/${b1.body.book.id}`).send({ title: '  ' })).status
+      ).toBe(400);
+      expect(
+        (await agent.patch(`/api/books/${b1.body.book.id}`).send({ rating: 10 })).status
+      ).toBe(400);
+      expect(
+        (
+          await agent
+            .patch(`/api/books/${b1.body.book.id}`)
+            .send({ notes: 'x'.repeat(2001) })
+        ).status
+      ).toBe(400);
+
+      const dupPatch = await agent
+        .patch(`/api/books/${b2.body.book.id}`)
+        .send({ google_id: 'gid-one' });
+      expect(dupPatch.status).toBe(409);
+    });
+  });
+});

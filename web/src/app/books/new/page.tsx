@@ -1,0 +1,431 @@
+'use client';
+
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { AppHeader } from '@/components/AppHeader';
+import { AuthGuard } from '@/components/AuthGuard';
+import { BookCover } from '@/components/BookCard';
+import {
+  ApiError,
+  booksApi,
+  type GoogleBookResult,
+  type PublicUser,
+} from '@/lib/api';
+
+type AddBookTab = 'search' | 'manual';
+
+function AddBookContent({ user }: { user: PublicUser }) {
+  const router = useRouter();
+  const [activeTab, setActiveTab] = useState<AddBookTab>('search');
+
+  // Google Books search state
+  const [searchQuery, setSearchQuery] = useState('');
+  const [results, setResults] = useState<GoogleBookResult[]>([]);
+  const [searching, setSearching] = useState(false);
+  const [hasSearched, setHasSearched] = useState(false);
+  const [searchError, setSearchError] = useState<string | null>(null);
+  const [addingGoogleId, setAddingGoogleId] = useState<string | null>(null);
+  const searchRequestIdRef = useRef(0);
+
+  // Manual form state
+  const [title, setTitle] = useState('');
+  const [author, setAuthor] = useState('');
+  const [year, setYear] = useState('');
+  const [coverUrl, setCoverUrl] = useState('');
+  const [description, setDescription] = useState('');
+  const [manualError, setManualError] = useState<string | null>(null);
+  const [submittingManual, setSubmittingManual] = useState(false);
+
+  useEffect(() => {
+    const trimmed = searchQuery.trim();
+    if (trimmed.length === 0) {
+      searchRequestIdRef.current += 1;
+      setResults([]);
+      setSearching(false);
+      setHasSearched(false);
+      setSearchError(null);
+      return;
+    }
+
+    const requestId = ++searchRequestIdRef.current;
+    const timer = setTimeout(async () => {
+      setSearching(true);
+      setSearchError(null);
+      try {
+        const res = await booksApi.searchGoogle(trimmed);
+        if (requestId !== searchRequestIdRef.current) return;
+        setResults(res.books);
+        setHasSearched(true);
+      } catch (err) {
+        if (requestId !== searchRequestIdRef.current) return;
+        setResults([]);
+        setHasSearched(true);
+        setSearchError(
+          err instanceof ApiError
+            ? err.message
+            : 'Unable to search Google Books right now.'
+        );
+      } finally {
+        if (requestId === searchRequestIdRef.current) {
+          setSearching(false);
+        }
+      }
+    }, 400);
+
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [searchQuery]);
+
+  async function handleAddGoogleBook(item: GoogleBookResult) {
+    setAddingGoogleId(item.google_id);
+    setSearchError(null);
+    try {
+      const created = await booksApi.create({
+        google_id: item.google_id,
+        title: item.title,
+        author: item.author,
+        description: item.description,
+        cover_url: item.cover_url,
+        year: item.year,
+        status: 'Want to read',
+      });
+      router.push(`/books/${created.book.id}`);
+    } catch (err) {
+      setSearchError(
+        err instanceof ApiError
+          ? err.message
+          : 'Could not add this book to your shelf.'
+      );
+      setAddingGoogleId(null);
+    }
+  }
+
+  async function handleManualSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setManualError(null);
+
+    const trimmedTitle = title.trim();
+    if (trimmedTitle.length === 0) {
+      setManualError('Title is required.');
+      return;
+    }
+
+    let parsedYear: number | null = null;
+    const trimmedYear = year.trim();
+    if (trimmedYear.length > 0) {
+      if (!/^\d+$/.test(trimmedYear)) {
+        setManualError('Year must be a valid integer.');
+        return;
+      }
+      const numericYear = Number(trimmedYear);
+      if (numericYear < 0 || numericYear > 9999) {
+        setManualError('Year must be between 0 and 9999.');
+        return;
+      }
+      parsedYear = numericYear;
+    }
+
+    setSubmittingManual(true);
+    try {
+      const created = await booksApi.create({
+        title: trimmedTitle,
+        author: author.trim() || null,
+        year: parsedYear,
+        cover_url: coverUrl.trim() || null,
+        description: description.trim() || null,
+        status: 'Want to read',
+      });
+      router.push(`/books/${created.book.id}`);
+    } catch (err) {
+      setManualError(
+        err instanceof ApiError
+          ? err.message
+          : 'Could not save this book. Please try again.'
+      );
+      setSubmittingManual(false);
+    }
+  }
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-periwinkle-50/70 via-white to-peach-50/70">
+      <AppHeader user={user} />
+
+      <main className="mx-auto max-w-4xl px-6 py-10">
+        <Link
+          href="/"
+          className="inline-flex items-center text-sm font-medium text-periwinkle-500 hover:text-periwinkle-600"
+        >
+          ← Back to dashboard
+        </Link>
+
+        <h1 className="mt-3 text-2xl font-semibold tracking-tight text-ink-900 sm:text-3xl">
+          Add a book
+        </h1>
+        <p className="mt-1 text-sm text-ink-600">
+          Search Google Books or enter book details manually.
+        </p>
+
+        {/* Tabs */}
+        <div
+          role="tablist"
+          aria-label="Add book methods"
+          className="mt-6 inline-flex rounded-full border border-periwinkle-200 bg-periwinkle-50/70 p-1"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'search'}
+            onClick={() => setActiveTab('search')}
+            className={`rounded-full px-5 py-2 text-sm font-medium transition ${
+              activeTab === 'search'
+                ? 'bg-periwinkle-500 text-white shadow-xs'
+                : 'text-ink-600 hover:text-ink-900'
+            }`}
+          >
+            Search Google Books
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'manual'}
+            onClick={() => setActiveTab('manual')}
+            className={`rounded-full px-5 py-2 text-sm font-medium transition ${
+              activeTab === 'manual'
+                ? 'bg-periwinkle-500 text-white shadow-xs'
+                : 'text-ink-600 hover:text-ink-900'
+            }`}
+          >
+            Add by hand
+          </button>
+        </div>
+
+        {activeTab === 'search' && (
+          <section
+            role="tabpanel"
+            aria-label="Search Google Books"
+            className="mt-6 rounded-3xl border border-periwinkle-100 bg-white p-6 shadow-xs sm:p-8"
+          >
+            <label
+              htmlFor="google-search"
+              className="block text-sm font-medium text-ink-900"
+            >
+              Find a book
+            </label>
+            <input
+              id="google-search"
+              type="search"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search by title, author, or ISBN..."
+              className="mt-2 w-full rounded-2xl border border-periwinkle-200 bg-periwinkle-50/40 px-4 py-3 text-sm text-ink-900 placeholder:text-ink-600/60 focus:border-periwinkle-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-periwinkle-200"
+            />
+
+            {searching && (
+              <p className="mt-5 text-sm text-ink-600">Searching Google Books...</p>
+            )}
+
+            {searchError && (
+              <p
+                role="alert"
+                className="mt-5 rounded-2xl border border-peach-200 bg-peach-50 px-4 py-3 text-sm font-medium text-ink-900"
+              >
+                {searchError}
+              </p>
+            )}
+
+            {!searching && !searchError && hasSearched && results.length === 0 && (
+              <p className="mt-5 text-sm text-ink-600">
+                No matching books found. Try another search or switch to Add by hand.
+              </p>
+            )}
+
+            {results.length > 0 && (
+              <ul className="mt-6 space-y-4">
+                {results.map((item) => (
+                  <li
+                    key={item.google_id}
+                    className="flex flex-col gap-4 rounded-3xl border border-periwinkle-100 bg-periwinkle-50/30 p-4 sm:flex-row sm:items-center sm:justify-between"
+                  >
+                    <div className="flex items-start gap-4">
+                      <BookCover
+                        coverUrl={item.cover_url}
+                        title={item.title}
+                        className="h-28 w-20 shrink-0"
+                      />
+                      <div>
+                        <h2 className="text-base font-semibold text-ink-900">
+                          {item.title}
+                        </h2>
+                        <p className="mt-0.5 text-sm text-ink-600">
+                          {item.author ?? 'Unknown author'}
+                        </p>
+                        {item.year !== null && (
+                          <p className="mt-1 text-xs font-medium text-ink-600">
+                            {item.year}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="shrink-0">
+                      {item.alreadyOnShelf ? (
+                        <button
+                          type="button"
+                          disabled
+                          className="rounded-full border border-peach-200 bg-peach-100 px-5 py-2 text-sm font-medium text-ink-600 opacity-80"
+                        >
+                          On your shelf
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          disabled={addingGoogleId === item.google_id}
+                          onClick={() => handleAddGoogleBook(item)}
+                          className="rounded-full bg-periwinkle-500 px-5 py-2 text-sm font-medium text-white shadow-xs transition hover:bg-periwinkle-600 disabled:opacity-60"
+                        >
+                          {addingGoogleId === item.google_id
+                            ? 'Adding...'
+                            : 'Add to shelf'}
+                        </button>
+                      )}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        )}
+
+        {activeTab === 'manual' && (
+          <section
+            role="tabpanel"
+            aria-label="Add by hand"
+            className="mt-6 rounded-3xl border border-periwinkle-100 bg-white p-6 shadow-xs sm:p-8"
+          >
+            <form onSubmit={handleManualSubmit} noValidate className="space-y-5">
+              <div>
+                <label
+                  htmlFor="title"
+                  className="block text-sm font-medium text-ink-900"
+                >
+                  Title <span className="text-periwinkle-500">*</span>
+                </label>
+                <input
+                  id="title"
+                  name="title"
+                  type="text"
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                  placeholder="Book title"
+                  className="mt-1.5 w-full rounded-2xl border border-periwinkle-200 bg-periwinkle-50/40 px-4 py-3 text-sm text-ink-900 focus:border-periwinkle-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-periwinkle-200"
+                />
+              </div>
+
+              <div className="grid gap-5 sm:grid-cols-2">
+                <div>
+                  <label
+                    htmlFor="author"
+                    className="block text-sm font-medium text-ink-900"
+                  >
+                    Author
+                  </label>
+                  <input
+                    id="author"
+                    name="author"
+                    type="text"
+                    value={author}
+                    onChange={(e) => setAuthor(e.target.value)}
+                    placeholder="Author name"
+                    className="mt-1.5 w-full rounded-2xl border border-periwinkle-200 bg-periwinkle-50/40 px-4 py-3 text-sm text-ink-900 focus:border-periwinkle-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-periwinkle-200"
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="year"
+                    className="block text-sm font-medium text-ink-900"
+                  >
+                    Year
+                  </label>
+                  <input
+                    id="year"
+                    name="year"
+                    type="text"
+                    inputMode="numeric"
+                    value={year}
+                    onChange={(e) => setYear(e.target.value)}
+                    placeholder="2024"
+                    className="mt-1.5 w-full rounded-2xl border border-periwinkle-200 bg-periwinkle-50/40 px-4 py-3 text-sm text-ink-900 focus:border-periwinkle-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-periwinkle-200"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="cover_url"
+                  className="block text-sm font-medium text-ink-900"
+                >
+                  Cover URL
+                </label>
+                <input
+                  id="cover_url"
+                  name="cover_url"
+                  type="url"
+                  value={coverUrl}
+                  onChange={(e) => setCoverUrl(e.target.value)}
+                  placeholder="https://example.com/cover.jpg"
+                  className="mt-1.5 w-full rounded-2xl border border-periwinkle-200 bg-periwinkle-50/40 px-4 py-3 text-sm text-ink-900 focus:border-periwinkle-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-periwinkle-200"
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="description"
+                  className="block text-sm font-medium text-ink-900"
+                >
+                  Description
+                </label>
+                <textarea
+                  id="description"
+                  name="description"
+                  rows={4}
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                  placeholder="Short summary or edition notes..."
+                  className="mt-1.5 w-full rounded-2xl border border-periwinkle-200 bg-periwinkle-50/40 px-4 py-3 text-sm text-ink-900 focus:border-periwinkle-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-periwinkle-200"
+                />
+              </div>
+
+              {manualError && (
+                <p
+                  role="alert"
+                  className="rounded-2xl border border-peach-200 bg-peach-50 px-4 py-3 text-sm font-medium text-ink-900"
+                >
+                  {manualError}
+                </p>
+              )}
+
+              <button
+                type="submit"
+                disabled={submittingManual}
+                className="rounded-full bg-periwinkle-500 px-6 py-3 text-sm font-medium text-white shadow-xs transition hover:bg-periwinkle-600 disabled:opacity-60"
+              >
+                {submittingManual ? 'Saving...' : 'Add book'}
+              </button>
+            </form>
+          </section>
+        )}
+      </main>
+    </div>
+  );
+}
+
+export default function NewBookPage() {
+  return (
+    <AuthGuard mode="protected">
+      {(user) => <AddBookContent user={user} />}
+    </AuthGuard>
+  );
+}
