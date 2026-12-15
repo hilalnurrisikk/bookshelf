@@ -1,4 +1,4 @@
-const GOOGLE_BOOKS_ENDPOINT = 'https://www.googleapis.com/books/v1/volumes';
+const OPEN_LIBRARY_SEARCH_ENDPOINT = 'https://openlibrary.org/search.json';
 const MAX_RESULTS = 10;
 const DEFAULT_TIMEOUT_MS = 8000;
 
@@ -29,39 +29,39 @@ export class GoogleBooksError extends Error {
   }
 }
 
-interface RawGoogleVolume {
-  id?: unknown;
-  volumeInfo?: {
-    title?: unknown;
-    authors?: unknown;
-    description?: unknown;
-    publishedDate?: unknown;
-    imageLinks?: {
-      thumbnail?: unknown;
-    };
-  };
+interface RawOpenLibraryDoc {
+  key?: unknown;
+  title?: unknown;
+  author_name?: unknown;
+  first_publish_year?: unknown;
+  cover_i?: unknown;
+  first_sentence?: unknown;
+  subtitle?: unknown;
 }
 
-function parseYear(publishedDate: unknown): number | null {
-  if (typeof publishedDate !== 'string') {
-    return null;
+function parseYear(firstPublishYear: unknown): number | null {
+  if (
+    typeof firstPublishYear === 'number' &&
+    Number.isInteger(firstPublishYear) &&
+    firstPublishYear >= 0 &&
+    firstPublishYear <= 9999
+  ) {
+    return firstPublishYear;
   }
-  const prefix = publishedDate.trim().slice(0, 4);
-  if (!/^\d{4}$/.test(prefix)) {
-    return null;
+  if (typeof firstPublishYear === 'string') {
+    const prefix = firstPublishYear.trim().slice(0, 4);
+    if (/^\d{4}$/.test(prefix)) {
+      return Number(prefix);
+    }
   }
-  return Number(prefix);
+  return null;
 }
 
-function normalizeCoverUrl(thumbnail: unknown): string | null {
-  if (typeof thumbnail !== 'string') {
-    return null;
+function buildCoverUrl(coverId: unknown): string | null {
+  if (typeof coverId === 'number' && Number.isInteger(coverId) && coverId > 0) {
+    return `https://covers.openlibrary.org/b/id/${coverId}-M.jpg`;
   }
-  const trimmed = thumbnail.trim();
-  if (trimmed.length === 0) {
-    return null;
-  }
-  return trimmed.replace(/^http:\/\//i, 'https://');
+  return null;
 }
 
 function normalizeAuthors(authors: unknown): string | null {
@@ -74,46 +74,53 @@ function normalizeAuthors(authors: unknown): string | null {
   return validAuthors.length > 0 ? validAuthors.join(', ') : null;
 }
 
-function mapVolumeItem(item: RawGoogleVolume): GoogleBookSearchResult | null {
-  if (typeof item.id !== 'string' || item.id.trim().length === 0) {
+function extractDescription(doc: RawOpenLibraryDoc): string | null {
+  if (typeof doc.first_sentence === 'string' && doc.first_sentence.trim().length > 0) {
+    return doc.first_sentence.trim();
+  }
+  if (Array.isArray(doc.first_sentence)) {
+    const first = doc.first_sentence.find(
+      (entry): entry is string => typeof entry === 'string' && entry.trim().length > 0
+    );
+    if (first) {
+      return first.trim();
+    }
+  }
+  if (typeof doc.subtitle === 'string' && doc.subtitle.trim().length > 0) {
+    return doc.subtitle.trim();
+  }
+  return null;
+}
+
+function mapOpenLibraryDoc(doc: RawOpenLibraryDoc): GoogleBookSearchResult | null {
+  if (typeof doc.key !== 'string' || doc.key.trim().length === 0) {
     return null;
   }
 
-  const info = item.volumeInfo;
-  if (!info || typeof info.title !== 'string' || info.title.trim().length === 0) {
+  if (typeof doc.title !== 'string' || doc.title.trim().length === 0) {
     return null;
   }
-
-  const description =
-    typeof info.description === 'string' && info.description.trim().length > 0
-      ? info.description
-      : null;
 
   return {
-    google_id: item.id.trim(),
-    title: info.title.trim(),
-    author: normalizeAuthors(info.authors),
-    description,
-    cover_url: normalizeCoverUrl(info.imageLinks?.thumbnail),
-    year: parseYear(info.publishedDate),
+    google_id: doc.key.trim(),
+    title: doc.title.trim(),
+    author: normalizeAuthors(doc.author_name),
+    description: extractDescription(doc),
+    cover_url: buildCoverUrl(doc.cover_i),
+    year: parseYear(doc.first_publish_year),
   };
 }
 
 /**
- * Searches Google Books Volumes API and normalizes results for the bookshelf client.
+ * Searches Open Library Search API and normalizes results to the existing bookshelf contract.
  */
 export async function searchGoogleBooks(
   query: string,
   options: SearchGoogleBooksOptions = {}
 ): Promise<GoogleBookSearchResult[]> {
-  const url = new URL(GOOGLE_BOOKS_ENDPOINT);
+  const url = new URL(OPEN_LIBRARY_SEARCH_ENDPOINT);
   url.searchParams.set('q', query);
-  url.searchParams.set('maxResults', String(MAX_RESULTS));
-
-  const apiKey = options.apiKey ?? process.env.GOOGLE_BOOKS_API_KEY;
-  if (apiKey && apiKey.trim().length > 0) {
-    url.searchParams.set('key', apiKey.trim());
-  }
+  url.searchParams.set('limit', String(MAX_RESULTS));
 
   const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
   const fetchFn = options.fetchFn ?? fetch;
@@ -125,29 +132,29 @@ export async function searchGoogleBooks(
     response = await fetchFn(url.toString(), { signal: controller.signal });
   } catch (err) {
     if (err instanceof Error && err.name === 'AbortError') {
-      throw new GoogleBooksError('Google Books request timed out');
+      throw new GoogleBooksError('Book search request timed out');
     }
-    throw new GoogleBooksError('Failed to reach Google Books API');
+    throw new GoogleBooksError('Failed to reach Open Library API');
   } finally {
     clearTimeout(timer);
   }
 
   if (!response.ok) {
-    throw new GoogleBooksError(`Google Books API responded with status ${response.status}`);
+    throw new GoogleBooksError(`Open Library API responded with status ${response.status}`);
   }
 
-  let data: { items?: unknown };
+  let data: { docs?: unknown };
   try {
-    data = (await response.json()) as { items?: unknown };
+    data = (await response.json()) as { docs?: unknown };
   } catch {
-    throw new GoogleBooksError('Invalid response received from Google Books API');
+    throw new GoogleBooksError('Invalid response received from Open Library API');
   }
 
-  if (!Array.isArray(data.items)) {
+  if (!Array.isArray(data.docs)) {
     return [];
   }
 
-  return data.items
-    .map((item) => mapVolumeItem((item ?? {}) as RawGoogleVolume))
+  return data.docs
+    .map((doc) => mapOpenLibraryDoc((doc ?? {}) as RawOpenLibraryDoc))
     .filter((item): item is GoogleBookSearchResult => item !== null);
 }

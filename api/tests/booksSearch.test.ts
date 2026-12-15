@@ -5,14 +5,13 @@ import { createDatabase } from '../src/db';
 import { createApp } from '../src/app';
 import type { FetchLike } from '../src/services/googleBooks';
 
-describe('Google Books Search API (/api/books/search)', () => {
+describe('Book Search API (/api/books/search via Open Library)', () => {
   let db: Database.Database;
   let mockFetch: ReturnType<typeof vi.fn<FetchLike>>;
   let app: ReturnType<typeof createApp>;
   let agent: ReturnType<typeof request.agent>;
 
   beforeEach(async () => {
-    delete process.env.GOOGLE_BOOKS_API_KEY;
     db = createDatabase(':memory:');
     mockFetch = vi.fn<FetchLike>();
     app = createApp({ db, fetchFn: mockFetch });
@@ -26,7 +25,6 @@ describe('Google Books Search API (/api/books/search)', () => {
   });
 
   afterEach(() => {
-    delete process.env.GOOGLE_BOOKS_API_KEY;
     db.close();
   });
 
@@ -45,35 +43,28 @@ describe('Google Books Search API (/api/books/search)', () => {
     expect(mockFetch).not.toHaveBeenCalled();
   });
 
-  it('transforms Google Books results, skips untitled items, and handles missing fields', async () => {
+  it('transforms Open Library results, skips untitled items, and handles missing fields', async () => {
     mockFetch.mockResolvedValueOnce(
       new Response(
         JSON.stringify({
-          items: [
+          numFound: 3,
+          docs: [
             {
-              id: 'gid-1',
-              volumeInfo: {
-                title: 'Dune',
-                authors: ['Frank Herbert', 'Brian Herbert'],
-                description: 'Desert planet epic',
-                publishedDate: '1965-08-01',
-                imageLinks: {
-                  thumbnail: 'http://books.google.com/cover1.jpg',
-                },
-              },
+              key: '/works/OL893415W',
+              title: 'Dune',
+              author_name: ['Frank Herbert', 'Brian Herbert'],
+              first_sentence: ['A beginning is the time for taking the most delicate care.'],
+              first_publish_year: 1965,
+              cover_i: 1234567,
             },
             {
-              id: 'gid-no-title',
-              volumeInfo: {
-                authors: ['Mystery Author'],
-              },
+              key: '/works/OL000000W',
+              author_name: ['Mystery Author'],
             },
             {
-              id: 'gid-minimal',
-              volumeInfo: {
-                title: 'Minimal Book',
-                publishedDate: 'unknown',
-              },
+              key: '/works/OL999999W',
+              title: 'Minimal Book',
+              first_publish_year: 'unknown',
             },
           ],
         }),
@@ -87,24 +78,23 @@ describe('Google Books Search API (/api/books/search)', () => {
     expect(mockFetch).toHaveBeenCalledTimes(1);
     const calledUrl = new URL(String(mockFetch.mock.calls[0][0]));
     expect(calledUrl.origin + calledUrl.pathname).toBe(
-      'https://www.googleapis.com/books/v1/volumes'
+      'https://openlibrary.org/search.json'
     );
     expect(calledUrl.searchParams.get('q')).toBe('dune');
-    expect(calledUrl.searchParams.get('maxResults')).toBe('10');
-    expect(calledUrl.searchParams.has('key')).toBe(false);
+    expect(calledUrl.searchParams.get('limit')).toBe('10');
 
     expect(res.body.books).toEqual([
       {
-        google_id: 'gid-1',
+        google_id: '/works/OL893415W',
         title: 'Dune',
         author: 'Frank Herbert, Brian Herbert',
-        description: 'Desert planet epic',
-        cover_url: 'https://books.google.com/cover1.jpg',
+        description: 'A beginning is the time for taking the most delicate care.',
+        cover_url: 'https://covers.openlibrary.org/b/id/1234567-M.jpg',
         year: 1965,
         alreadyOnShelf: false,
       },
       {
-        google_id: 'gid-minimal',
+        google_id: '/works/OL999999W',
         title: 'Minimal Book',
         author: null,
         description: null,
@@ -115,10 +105,9 @@ describe('Google Books Search API (/api/books/search)', () => {
     ]);
   });
 
-  it('includes GOOGLE_BOOKS_API_KEY in query when configured', async () => {
-    process.env.GOOGLE_BOOKS_API_KEY = 'test-api-key';
+  it('returns an empty list when Open Library returns no docs array', async () => {
     mockFetch.mockResolvedValueOnce(
-      new Response(JSON.stringify({ totalItems: 0 }), {
+      new Response(JSON.stringify({ numFound: 0 }), {
         status: 200,
         headers: { 'Content-Type': 'application/json' },
       })
@@ -128,8 +117,6 @@ describe('Google Books Search API (/api/books/search)', () => {
 
     expect(res.status).toBe(200);
     expect(res.body.books).toEqual([]);
-    const calledUrl = new URL(String(mockFetch.mock.calls[0][0]));
-    expect(calledUrl.searchParams.get('key')).toBe('test-api-key');
   });
 
   it('marks alreadyOnShelf only for books belonging to the authenticated user', async () => {
@@ -139,21 +126,21 @@ describe('Google Books Search API (/api/books/search)', () => {
       password: 'password123',
     });
     await otherAgent.post('/api/books').send({
-      google_id: 'gid-other-user',
+      google_id: '/works/OL2W',
       title: 'Other Users Book',
     });
 
     await agent.post('/api/books').send({
-      google_id: 'gid-mine',
+      google_id: '/works/OL1W',
       title: 'My Saved Book',
     });
 
     mockFetch.mockResolvedValueOnce(
       new Response(
         JSON.stringify({
-          items: [
-            { id: 'gid-mine', volumeInfo: { title: 'My Saved Book' } },
-            { id: 'gid-other-user', volumeInfo: { title: 'Other Users Book' } },
+          docs: [
+            { key: '/works/OL1W', title: 'My Saved Book' },
+            { key: '/works/OL2W', title: 'Other Users Book' },
           ],
         }),
         { status: 200, headers: { 'Content-Type': 'application/json' } }
@@ -165,7 +152,7 @@ describe('Google Books Search API (/api/books/search)', () => {
     expect(res.status).toBe(200);
     expect(res.body.books).toEqual([
       {
-        google_id: 'gid-mine',
+        google_id: '/works/OL1W',
         title: 'My Saved Book',
         author: null,
         description: null,
@@ -174,7 +161,7 @@ describe('Google Books Search API (/api/books/search)', () => {
         alreadyOnShelf: true,
       },
       {
-        google_id: 'gid-other-user',
+        google_id: '/works/OL2W',
         title: 'Other Users Book',
         author: null,
         description: null,
@@ -185,7 +172,7 @@ describe('Google Books Search API (/api/books/search)', () => {
     ]);
   });
 
-  it('returns 502 with a friendly error when Google Books returns an error or times out', async () => {
+  it('returns 502 with a friendly error when Open Library returns an error or times out', async () => {
     mockFetch.mockResolvedValueOnce(new Response('Upstream Error', { status: 503 }));
 
     const upstreamFail = await agent.get('/api/books/search?q=dune');
