@@ -1,6 +1,15 @@
 export interface PublicUser {
   id: number;
+  full_name: string | null;
   email: string;
+}
+
+export type User = PublicUser;
+
+export interface UpdateProfilePayload {
+  full_name?: string;
+  current_password?: string;
+  new_password?: string;
 }
 
 export type BookStatus = 'Want to read' | 'Reading' | 'Finished';
@@ -128,10 +137,14 @@ export async function apiRequest<T>(
 }
 
 export const authApi = {
-  signup(email: string, password: string): Promise<{ user: PublicUser }> {
+  signup(
+    full_name: string,
+    email: string,
+    password: string
+  ): Promise<{ user: PublicUser }> {
     return apiRequest<{ user: PublicUser }>('/api/auth/signup', {
       method: 'POST',
-      body: JSON.stringify({ email, password }),
+      body: JSON.stringify({ full_name, email, password }),
     });
   },
 
@@ -151,6 +164,13 @@ export const authApi = {
   me(): Promise<{ user: PublicUser }> {
     return apiRequest<{ user: PublicUser }>('/api/auth/me', {
       method: 'GET',
+    });
+  },
+
+  updateProfile(payload: UpdateProfilePayload): Promise<{ user: PublicUser }> {
+    return apiRequest<{ user: PublicUser }>('/api/auth/profile', {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
     });
   },
 };

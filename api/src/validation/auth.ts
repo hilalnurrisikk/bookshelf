@@ -9,6 +9,16 @@ export interface AuthCredentials {
   password: string;
 }
 
+export interface SignupInput extends AuthCredentials {
+  full_name: string;
+}
+
+export interface UpdateProfileInput {
+  full_name?: string;
+  current_password?: string;
+  new_password?: string;
+}
+
 function isPlainObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
@@ -33,9 +43,13 @@ function normalizeEmail(value: unknown): ValidationResult<string> {
  */
 export function validateSignupInput(
   body: unknown
-): ValidationResult<AuthCredentials> {
+): ValidationResult<SignupInput> {
   if (!isPlainObject(body)) {
     return { ok: false, error: 'Request body must be a JSON object' };
+  }
+
+  if (typeof body.full_name !== 'string' || body.full_name.trim().length === 0) {
+    return { ok: false, error: 'Full name is required' };
   }
 
   const emailResult = normalizeEmail(body.email);
@@ -53,6 +67,7 @@ export function validateSignupInput(
   return {
     ok: true,
     data: {
+      full_name: body.full_name.trim(),
       email: emailResult.data,
       password: body.password,
     },
@@ -85,4 +100,58 @@ export function validateLoginInput(
       password: body.password,
     },
   };
+}
+
+/**
+ * Validates payload for PATCH /api/auth/profile.
+ */
+export function validateUpdateProfileInput(
+  body: unknown
+): ValidationResult<UpdateProfileInput> {
+  if (!isPlainObject(body)) {
+    return { ok: false, error: 'Request body must be a JSON object' };
+  }
+
+  const data: UpdateProfileInput = {};
+
+  if (body.full_name !== undefined) {
+    if (typeof body.full_name !== 'string' || body.full_name.trim().length === 0) {
+      return { ok: false, error: 'Full name cannot be empty' };
+    }
+    data.full_name = body.full_name.trim();
+  }
+
+  const hasNewPassword =
+    body.new_password !== undefined && body.new_password !== '';
+
+  if (hasNewPassword) {
+    if (
+      typeof body.new_password !== 'string' ||
+      body.new_password.length < MIN_PASSWORD_LENGTH
+    ) {
+      return {
+        ok: false,
+        error: `New password must be at least ${MIN_PASSWORD_LENGTH} characters`,
+      };
+    }
+
+    if (
+      typeof body.current_password !== 'string' ||
+      body.current_password.length === 0
+    ) {
+      return {
+        ok: false,
+        error: 'Current password is required to change your password',
+      };
+    }
+
+    data.current_password = body.current_password;
+    data.new_password = body.new_password;
+  }
+
+  if (data.full_name === undefined && data.new_password === undefined) {
+    return { ok: false, error: 'At least one profile change must be provided' };
+  }
+
+  return { ok: true, data };
 }

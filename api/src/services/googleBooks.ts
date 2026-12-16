@@ -1,4 +1,6 @@
 const OPEN_LIBRARY_SEARCH_ENDPOINT = 'https://openlibrary.org/search.json';
+const OPEN_LIBRARY_FIELDS =
+  'key,title,author_name,first_publish_year,cover_i,first_sentence,subtitle';
 const MAX_RESULTS = 10;
 const DEFAULT_TIMEOUT_MS = 8000;
 
@@ -121,6 +123,7 @@ export async function searchGoogleBooks(
   const url = new URL(OPEN_LIBRARY_SEARCH_ENDPOINT);
   url.searchParams.set('q', query);
   url.searchParams.set('limit', String(MAX_RESULTS));
+  url.searchParams.set('fields', OPEN_LIBRARY_FIELDS);
 
   const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
   const fetchFn = options.fetchFn ?? fetch;

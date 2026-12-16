@@ -1,9 +1,10 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { authApi, type PublicUser } from '@/lib/api';
+import { EditProfileModal } from '@/components/EditProfileModal';
 
 interface AppHeaderProps {
   user: PublicUser;
@@ -11,12 +12,46 @@ interface AppHeaderProps {
 }
 
 /**
- * Top navigation header with brand link, title search bar, Add book CTA, and Log out.
+ * Top navigation header with brand link, title search bar, Add book CTA, and profile dropdown menu.
  */
 export function AppHeader({ user, initialSearch = '' }: AppHeaderProps) {
   const router = useRouter();
+  const [currentUser, setCurrentUser] = useState<PublicUser>(user);
   const [searchQuery, setSearchQuery] = useState(initialSearch);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [editModalOpen, setEditModalOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
+  const menuContainerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    setCurrentUser(user);
+  }, [user]);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+
+    function handleMouseDown(event: MouseEvent) {
+      if (
+        menuContainerRef.current &&
+        !menuContainerRef.current.contains(event.target as Node)
+      ) {
+        setMenuOpen(false);
+      }
+    }
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') {
+        setMenuOpen(false);
+      }
+    }
+
+    document.addEventListener('mousedown', handleMouseDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handleMouseDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [menuOpen]);
 
   function handleSearchSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -33,15 +68,19 @@ export function AppHeader({ user, initialSearch = '' }: AppHeaderProps) {
     try {
       await authApi.logout();
     } finally {
+      setMenuOpen(false);
       router.replace('/login');
     }
   }
 
+  const displayName = currentUser.full_name?.trim();
+
   return (
-    <header className="border-b border-periwinkle-100 bg-white/90 backdrop-blur-sm">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-4">
+    <>
+      <header className="border-b border-periwinkle-100/80 bg-transparent">
+      <div className="flex flex-wrap items-center justify-between gap-4 px-6 py-5 sm:px-10">
         <Link href="/" className="flex items-center gap-3">
-          <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-periwinkle-50 text-periwinkle-500 shadow-xs">
+          <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#E5E8FA] text-[#4E54C8] shadow-xs">
             <svg
               viewBox="0 0 24 24"
               fill="none"
@@ -71,7 +110,7 @@ export function AppHeader({ user, initialSearch = '' }: AppHeaderProps) {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search your books..."
-              className="w-full rounded-full border border-periwinkle-200 bg-periwinkle-50/50 py-2 pr-4 pl-10 text-sm text-ink-900 placeholder:text-ink-600/60 focus:border-periwinkle-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-periwinkle-200"
+              className="w-full rounded-full border border-periwinkle-200 bg-[#E5E8FA]/40 py-2 pr-4 pl-10 text-sm text-ink-900 placeholder:text-ink-600/60 focus:border-[#4E54C8] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#4E54C8]/20"
             />
             <svg
               viewBox="0 0 24 24"
@@ -87,26 +126,98 @@ export function AppHeader({ user, initialSearch = '' }: AppHeaderProps) {
           </div>
         </form>
 
-        <div className="order-2 flex items-center gap-2.5 md:order-3">
+        <div className="order-2 flex items-center gap-3 md:order-3">
           <Link
             href="/books/new"
-            className="rounded-full bg-periwinkle-500 px-4 py-2 text-sm font-medium text-white shadow-xs transition hover:bg-periwinkle-600"
+            className="rounded-full bg-[#4E54C8] px-5 py-2.5 text-sm font-medium text-white shadow-xs transition hover:bg-[#3F44B0]"
           >
             Add book
           </Link>
-          <span className="hidden rounded-full bg-peach-50 px-3 py-1.5 text-xs font-medium text-ink-600 lg:inline-block">
-            {user.email}
-          </span>
-          <button
-            type="button"
-            onClick={handleLogout}
-            disabled={loggingOut}
-            className="rounded-full border border-periwinkle-200 bg-periwinkle-50 px-4 py-2 text-sm font-medium text-periwinkle-500 transition hover:bg-periwinkle-100 disabled:opacity-60"
-          >
-            {loggingOut ? 'Logging out...' : 'Log out'}
-          </button>
+
+          <div ref={menuContainerRef} className="relative">
+            <button
+              type="button"
+              aria-label="Profile menu"
+              aria-haspopup="menu"
+              aria-expanded={menuOpen}
+              onClick={() => setMenuOpen((prev) => !prev)}
+              className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-[#4E54C8] shadow-sm ring-1 ring-periwinkle-100 transition hover:bg-[#E5E8FA]/60 focus:outline-none focus:ring-2 focus:ring-[#4E54C8]/30"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="h-5 w-5"
+                aria-hidden="true"
+              >
+                <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+                <circle cx="12" cy="7" r="4" />
+              </svg>
+            </button>
+
+            {menuOpen && (
+              <div
+                role="menu"
+                aria-label="User account"
+                className="absolute right-0 z-30 mt-2.5 w-64 rounded-2xl border border-periwinkle-100 bg-white p-2 shadow-lg"
+              >
+                <div className="px-3 py-2.5">
+                  {displayName ? (
+                    <>
+                      <p className="truncate text-sm font-semibold text-ink-900">
+                        {displayName}
+                      </p>
+                      <p className="mt-0.5 truncate text-xs text-ink-600">
+                        {currentUser.email}
+                      </p>
+                    </>
+                  ) : (
+                    <p className="truncate text-sm font-semibold text-ink-900">
+                      {currentUser.email}
+                    </p>
+                  )}
+                </div>
+
+                <div className="my-1 border-t border-periwinkle-100" />
+
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    setEditModalOpen(true);
+                  }}
+                  className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-sm font-medium text-ink-900 transition hover:bg-[#E5E8FA]/60"
+                >
+                  Edit profile
+                </button>
+
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={handleLogout}
+                  disabled={loggingOut}
+                  className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-sm font-medium text-ink-900 transition hover:bg-[#FDEAE4] disabled:opacity-60"
+                >
+                  {loggingOut ? 'Logging out...' : 'Log out'}
+                </button>
+              </div>
+            )}
+          </div>
         </div>
       </div>
     </header>
+
+    {editModalOpen && (
+      <EditProfileModal
+        user={currentUser}
+        onClose={() => setEditModalOpen(false)}
+        onUpdated={(updated) => setCurrentUser(updated)}
+      />
+    )}
+    </>
   );
 }

@@ -1,5 +1,6 @@
 export interface UserRow {
   id: number;
+  full_name: string | null;
   email: string;
   password_hash: string;
   created_at: string;
@@ -7,6 +8,7 @@ export interface UserRow {
 
 export interface PublicUser {
   id: number;
+  full_name: string | null;
   email: string;
 }
 

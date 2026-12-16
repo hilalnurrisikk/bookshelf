@@ -18,6 +18,7 @@ describe('Book Search API (/api/books/search via Open Library)', () => {
     agent = request.agent(app);
 
     const signupRes = await agent.post('/api/auth/signup').send({
+      full_name: 'Search User',
       email: 'searcher@example.com',
       password: 'password123',
     });
@@ -122,6 +123,7 @@ describe('Book Search API (/api/books/search via Open Library)', () => {
   it('marks alreadyOnShelf only for books belonging to the authenticated user', async () => {
     const otherAgent = request.agent(app);
     await otherAgent.post('/api/auth/signup').send({
+      full_name: 'Other User',
       email: 'other@example.com',
       password: 'password123',
     });

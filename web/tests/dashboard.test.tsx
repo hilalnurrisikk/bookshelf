@@ -122,9 +122,9 @@ describe('Dashboard Page (/)', () => {
           })
         );
       }
-      if (url === '/api/books?limit=4') {
+      if (url === '/api/books?limit=6') {
         return Promise.resolve(
-          jsonResponse({ books: previewBooks, total: 12, page: 1, limit: 4, totalPages: 3 })
+          jsonResponse({ books: previewBooks, total: 12, page: 1, limit: 6, totalPages: 2 })
         );
       }
       return Promise.reject(new Error(`Unexpected URL: ${url}`));

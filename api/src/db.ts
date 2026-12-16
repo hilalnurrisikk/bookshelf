@@ -16,6 +16,7 @@ export function initSchema(db: Database.Database): void {
   db.exec(`
     CREATE TABLE IF NOT EXISTS users (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
+      full_name TEXT,
       email TEXT NOT NULL UNIQUE,
       password_hash TEXT NOT NULL,
       created_at TEXT NOT NULL DEFAULT (datetime('now'))
@@ -51,6 +52,13 @@ export function initSchema(db: Database.Database): void {
     CREATE INDEX IF NOT EXISTS idx_books_user_created
       ON books(user_id, created_at DESC, id DESC);
   `);
+
+  const userColumns = db
+    .prepare('PRAGMA table_info(users)')
+    .all() as Array<{ name: string }>;
+  if (!userColumns.some((col) => col.name === 'full_name')) {
+    db.exec('ALTER TABLE users ADD COLUMN full_name TEXT');
+  }
 }
 
 export function createDatabase(dbPath: string = resolveDefaultDbPath()): Database.Database {

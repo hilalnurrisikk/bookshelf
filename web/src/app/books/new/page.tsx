@@ -3,9 +3,9 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { AppHeader } from '@/components/AppHeader';
 import { AuthGuard } from '@/components/AuthGuard';
 import { BookCover } from '@/components/BookCard';
+import { PageShell } from '@/components/PageShell';
 import {
   ApiError,
   booksApi,
@@ -149,13 +149,11 @@ function AddBookContent({ user }: { user: PublicUser }) {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-periwinkle-50/70 via-white to-peach-50/70">
-      <AppHeader user={user} />
-
-      <main className="mx-auto max-w-4xl px-6 py-10">
+    <PageShell user={user}>
+      <div className="mx-auto max-w-4xl">
         <Link
           href="/"
-          className="inline-flex items-center text-sm font-medium text-periwinkle-500 hover:text-periwinkle-600"
+          className="inline-flex items-center text-sm font-medium text-[#4E54C8] hover:text-[#3F44B0]"
         >
           ← Back to dashboard
         </Link>
@@ -417,8 +415,8 @@ function AddBookContent({ user }: { user: PublicUser }) {
             </form>
           </section>
         )}
-      </main>
-    </div>
+      </div>
+    </PageShell>
   );
 }
 

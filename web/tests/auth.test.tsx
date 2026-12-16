@@ -41,24 +41,35 @@ describe('Frontend Auth & Session Protection', () => {
     vi.stubGlobal('fetch', mockFetch);
   });
 
-  it('validates email and >= 8 char password on /signup before calling API', async () => {
+  it('validates full name, email, and >= 8 char password on /signup before calling API', async () => {
     mockFetch.mockResolvedValueOnce(jsonResponse({ error: 'Authentication required' }, 401));
     const user = userEvent.setup();
 
     render(<SignupPage />);
 
-    const emailInput = await screen.findByLabelText('Email');
+    const fullNameInput = await screen.findByLabelText('Full name');
+    const emailInput = screen.getByLabelText('Email');
     const passwordInput = screen.getByLabelText('Password');
     const submitBtn = screen.getByRole('button', { name: 'Sign up' });
 
-    await user.type(emailInput, 'invalid-email');
+    await user.type(emailInput, 'reader@example.com');
     await user.type(passwordInput, '12345678');
+    await user.click(submitBtn);
+
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Please enter your full name.'
+    );
+    expect(mockFetch).toHaveBeenCalledTimes(1); // Only initial /api/auth/me
+
+    await user.type(fullNameInput, 'Ada Lovelace');
+    await user.clear(emailInput);
+    await user.type(emailInput, 'invalid-email');
     await user.click(submitBtn);
 
     expect(screen.getByRole('alert')).toHaveTextContent(
       'Please enter a valid email address.'
     );
-    expect(mockFetch).toHaveBeenCalledTimes(1); // Only initial /api/auth/me
+    expect(mockFetch).toHaveBeenCalledTimes(1);
 
     await user.clear(emailInput);
     await user.type(emailInput, 'reader@example.com');
@@ -72,23 +83,28 @@ describe('Frontend Auth & Session Protection', () => {
     expect(mockFetch).toHaveBeenCalledTimes(1);
   });
 
-  it('submits /signup with credentials include, redirects on success, and shows API errors', async () => {
+  it('submits /signup with full_name and credentials include, redirects on success, and shows API errors', async () => {
     mockFetch
       .mockResolvedValueOnce(jsonResponse({ error: 'Authentication required' }, 401))
       .mockResolvedValueOnce(
         jsonResponse({ error: 'An account with this email already exists' }, 409)
       )
       .mockResolvedValueOnce(
-        jsonResponse({ user: { id: 1, email: 'reader@example.com' } }, 201)
+        jsonResponse(
+          { user: { id: 1, full_name: 'Ada Lovelace', email: 'reader@example.com' } },
+          201
+        )
       );
 
     const user = userEvent.setup();
     render(<SignupPage />);
 
-    const emailInput = await screen.findByLabelText('Email');
+    const fullNameInput = await screen.findByLabelText('Full name');
+    const emailInput = screen.getByLabelText('Email');
     const passwordInput = screen.getByLabelText('Password');
     const submitBtn = screen.getByRole('button', { name: 'Sign up' });
 
+    await user.type(fullNameInput, 'Ada Lovelace');
     await user.type(emailInput, 'reader@example.com');
     await user.type(passwordInput, 'password123');
     await user.click(submitBtn);
@@ -108,6 +124,11 @@ describe('Frontend Auth & Session Protection', () => {
       expect.objectContaining({
         method: 'POST',
         credentials: 'include',
+        body: JSON.stringify({
+          full_name: 'Ada Lovelace',
+          email: 'reader@example.com',
+          password: 'password123',
+        }),
       })
     );
   });
@@ -117,7 +138,10 @@ describe('Frontend Auth & Session Protection', () => {
       .mockResolvedValueOnce(jsonResponse({ error: 'Authentication required' }, 401))
       .mockResolvedValueOnce(jsonResponse({ error: 'Invalid email or password' }, 401))
       .mockResolvedValueOnce(
-        jsonResponse({ user: { id: 1, email: 'reader@example.com' } }, 200)
+        jsonResponse(
+          { user: { id: 1, full_name: 'Ada Lovelace', email: 'reader@example.com' } },
+          200
+        )
       );
 
     const user = userEvent.setup();
@@ -161,7 +185,10 @@ describe('Frontend Auth & Session Protection', () => {
 
     mockReplace.mockReset();
     mockFetch.mockResolvedValueOnce(
-      jsonResponse({ user: { id: 1, email: 'reader@example.com' } }, 200)
+      jsonResponse(
+        { user: { id: 1, full_name: 'Ada Lovelace', email: 'reader@example.com' } },
+        200
+      )
     );
 
     render(<LoginPage />);
@@ -171,10 +198,13 @@ describe('Frontend Auth & Session Protection', () => {
     });
   });
 
-  it('renders protected Dashboard header and logs out to /login', async () => {
+  it('opens profile dropdown menu with full_name, email, closes on Escape/outside click, and logs out to /login', async () => {
     mockFetch
       .mockResolvedValueOnce(
-        jsonResponse({ user: { id: 1, email: 'reader@example.com' } }, 200)
+        jsonResponse(
+          { user: { id: 1, full_name: 'Ada Lovelace', email: 'reader@example.com' } },
+          200
+        )
       )
       .mockResolvedValueOnce(
         jsonResponse({
@@ -186,19 +216,41 @@ describe('Frontend Auth & Session Protection', () => {
         })
       )
       .mockResolvedValueOnce(
-        jsonResponse({ books: [], total: 0, page: 1, limit: 4, totalPages: 0 })
+        jsonResponse({ books: [], total: 0, page: 1, limit: 6, totalPages: 0 })
       )
       .mockResolvedValueOnce(jsonResponse({ ok: true }, 200));
 
     const user = userEvent.setup();
-    render(<DashboardPage />);
+    const { unmount } = render(<DashboardPage />);
 
     expect(
       await screen.findByRole('heading', { name: 'Your bookshelf is empty' })
     ).toBeInTheDocument();
-    expect(screen.getAllByText('reader@example.com').length).toBeGreaterThan(0);
 
-    await user.click(screen.getByRole('button', { name: 'Log out' }));
+    // Closed by default
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+    expect(screen.queryByText('Ada Lovelace')).not.toBeInTheDocument();
+
+    const profileButton = screen.getByRole('button', { name: 'Profile menu' });
+    await user.click(profileButton);
+
+    expect(screen.getByRole('menu')).toBeInTheDocument();
+    expect(screen.getByText('Ada Lovelace')).toBeInTheDocument();
+    expect(screen.getByText('reader@example.com')).toBeInTheDocument();
+
+    // Closes on Escape
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+
+    // Re-open and close on outside click
+    await user.click(profileButton);
+    expect(screen.getByRole('menu')).toBeInTheDocument();
+    await user.click(screen.getByRole('heading', { name: 'Your Bookshelf' }));
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+
+    // Re-open and Log out
+    await user.click(profileButton);
+    await user.click(screen.getByRole('menuitem', { name: 'Log out' }));
 
     await waitFor(() => {
       expect(mockReplace).toHaveBeenCalledWith('/login');
@@ -210,5 +262,117 @@ describe('Frontend Auth & Session Protection', () => {
         credentials: 'include',
       })
     );
+
+    unmount();
+
+    // Legacy user without full_name shows email in profile menu
+    mockFetch
+      .mockResolvedValueOnce(
+        jsonResponse(
+          { user: { id: 2, full_name: null, email: 'legacy@example.com' } },
+          200
+        )
+      )
+      .mockResolvedValueOnce(
+        jsonResponse({
+          totalCount: 0,
+          readingCount: 0,
+          finishedThisYearCount: 0,
+          readingBooks: [],
+          recentBooks: [],
+        })
+      )
+      .mockResolvedValueOnce(
+        jsonResponse({ books: [], total: 0, page: 1, limit: 6, totalPages: 0 })
+      );
+
+    render(<DashboardPage />);
+
+    const legacyProfileBtn = await screen.findByRole('button', {
+      name: 'Profile menu',
+    });
+    await user.click(legacyProfileBtn);
+    expect(screen.getByText('legacy@example.com')).toBeInTheDocument();
+  });
+
+  it('opens Edit profile modal from dropdown, updates full_name immediately, and shows password errors', async () => {
+    mockFetch
+      .mockResolvedValueOnce(
+        jsonResponse(
+          { user: { id: 1, full_name: 'Ada Lovelace', email: 'reader@example.com' } },
+          200
+        )
+      )
+      .mockResolvedValueOnce(
+        jsonResponse({
+          totalCount: 0,
+          readingCount: 0,
+          finishedThisYearCount: 0,
+          readingBooks: [],
+          recentBooks: [],
+        })
+      )
+      .mockResolvedValueOnce(
+        jsonResponse({ books: [], total: 0, page: 1, limit: 6, totalPages: 0 })
+      )
+      .mockResolvedValueOnce(
+        jsonResponse({ error: 'Current password is incorrect' }, 400)
+      )
+      .mockResolvedValueOnce(
+        jsonResponse(
+          {
+            user: {
+              id: 1,
+              full_name: 'Ada Byron',
+              email: 'reader@example.com',
+            },
+          },
+          200
+        )
+      );
+
+    const user = userEvent.setup();
+    render(<DashboardPage />);
+
+    const profileBtn = await screen.findByRole('button', { name: 'Profile menu' });
+    await user.click(profileBtn);
+    await user.click(screen.getByRole('menuitem', { name: 'Edit profile' }));
+
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    const fullNameInput = screen.getByLabelText('Full name');
+    expect(fullNameInput).toHaveValue('Ada Lovelace');
+
+    // Attempt password change with wrong current password -> API error
+    await user.type(screen.getByLabelText('Current password'), 'wrongpass');
+    await user.type(screen.getByLabelText('New password'), 'newpassword1');
+    await user.click(screen.getByRole('button', { name: 'Save changes' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Current password is incorrect'
+    );
+
+    // Clear password fields and update only full_name
+    await user.clear(screen.getByLabelText('Current password'));
+    await user.clear(screen.getByLabelText('New password'));
+    await user.clear(fullNameInput);
+    await user.type(fullNameInput, 'Ada Byron');
+    await user.click(screen.getByRole('button', { name: 'Save changes' }));
+
+    expect(await screen.findByRole('status')).toHaveTextContent('Profile updated.');
+    expect(mockFetch).toHaveBeenLastCalledWith(
+      '/api/auth/profile',
+      expect.objectContaining({
+        method: 'PATCH',
+        credentials: 'include',
+        body: JSON.stringify({ full_name: 'Ada Byron' }),
+      })
+    );
+
+    // Close modal and confirm navbar dropdown reflects updated name immediately
+    await user.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Profile menu' }));
+    expect(screen.getByText('Ada Byron')).toBeInTheDocument();
   });
 });

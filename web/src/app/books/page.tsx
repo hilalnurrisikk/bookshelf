@@ -3,9 +3,9 @@
 import { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { AppHeader } from '@/components/AppHeader';
 import { AuthGuard } from '@/components/AuthGuard';
 import { BookCard } from '@/components/BookCard';
+import { PageShell } from '@/components/PageShell';
 import {
   ApiError,
   booksApi,
@@ -36,6 +36,9 @@ function BooksCatalogContent({ user }: { user: PublicUser }) {
   const [books, setBooks] = useState<Book[]>([]);
   const [total, setTotal] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
+  const [statusCounts, setStatusCounts] = useState<
+    Partial<Record<FilterStatus, number>>
+  >({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -43,6 +46,46 @@ function BooksCatalogContent({ user }: { user: PublicUser }) {
     setSearchInput(urlSearch);
     setPage(1);
   }, [urlSearch]);
+
+  useEffect(() => {
+    let active = true;
+
+    async function loadStatusCounts() {
+      const search = searchInput.trim() || undefined;
+      const entries = await Promise.all(
+        STATUS_FILTERS.map(async (status) => {
+          try {
+            const res = await booksApi.list({
+              status: status === 'All' ? undefined : status,
+              search,
+              page: 1,
+              limit: 1,
+            });
+            return [status, res.total] as const;
+          } catch {
+            return null;
+          }
+        })
+      );
+
+      if (!active) return;
+      const next: Partial<Record<FilterStatus, number>> = {};
+      for (const entry of entries) {
+        if (entry) {
+          next[entry[0]] = entry[1];
+        }
+      }
+      if (Object.keys(next).length > 0) {
+        setStatusCounts((prev) => ({ ...prev, ...next }));
+      }
+    }
+
+    void loadStatusCounts();
+
+    return () => {
+      active = false;
+    };
+  }, [searchInput]);
 
   useEffect(() => {
     let active = true;
@@ -61,6 +104,7 @@ function BooksCatalogContent({ user }: { user: PublicUser }) {
         setBooks(res.books);
         setTotal(res.total);
         setTotalPages(res.totalPages);
+        setStatusCounts((prev) => ({ ...prev, [statusFilter]: res.total }));
       } catch (err) {
         if (!active) return;
         setError(
@@ -95,42 +139,58 @@ function BooksCatalogContent({ user }: { user: PublicUser }) {
   const pageNumbers = Array.from({ length: totalPages }, (_, idx) => idx + 1);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-periwinkle-50/70 via-white to-peach-50/70">
-      <AppHeader user={user} initialSearch={searchInput} />
+    <PageShell user={user} initialSearch={searchInput}>
+      <div>
+        <Link
+          href="/"
+          className="inline-flex items-center text-sm font-medium text-[#4E54C8] hover:text-[#3F44B0]"
+        >
+          ← Back to dashboard
+        </Link>
 
-      <main className="mx-auto max-w-6xl px-6 py-10">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <Link
-              href="/"
-              className="inline-flex items-center text-sm font-medium text-periwinkle-500 hover:text-periwinkle-600"
-            >
-              ← Back to dashboard
-            </Link>
-            <h1 className="mt-2 text-2xl font-semibold tracking-tight text-ink-900 sm:text-3xl">
-              All books
-            </h1>
-          </div>
+        <div className="mt-3">
+          <h1 className="text-3xl font-semibold tracking-tight text-ink-900 sm:text-4xl">
+            All books
+          </h1>
+          <div className="mt-2.5 h-1 w-14 rounded-full bg-[#4E54C8]" />
         </div>
 
-        {/* Filter & Search bar */}
-        <section className="mt-6 flex flex-col gap-4 rounded-3xl border border-periwinkle-100 bg-white p-5 shadow-xs md:flex-row md:items-center md:justify-between">
-          <div className="flex flex-wrap gap-2" role="group" aria-label="Filter by status">
+        {/* Filter pills + Title filter */}
+        <section className="mt-7 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+          <div
+            className="flex flex-wrap gap-2"
+            role="group"
+            aria-label="Filter by status"
+          >
             {STATUS_FILTERS.map((status) => {
               const active = statusFilter === status;
+              const count = statusCounts[status];
               return (
                 <button
                   key={status}
                   type="button"
+                  aria-label={status}
                   aria-pressed={active}
                   onClick={() => handleStatusChange(status)}
-                  className={`rounded-full px-4 py-2 text-sm font-medium transition ${
+                  className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition ${
                     active
-                      ? 'bg-periwinkle-500 text-white shadow-xs'
-                      : 'border border-periwinkle-200 bg-periwinkle-50/60 text-ink-600 hover:bg-periwinkle-100'
+                      ? 'bg-[#4E54C8] text-white shadow-xs'
+                      : 'bg-[#E5E8FA]/70 text-ink-900 hover:bg-[#E5E8FA]'
                   }`}
                 >
-                  {status}
+                  <span>{status}</span>
+                  {count !== undefined && (
+                    <span
+                      aria-hidden="true"
+                      className={`rounded-full px-2 py-0.5 text-xs ${
+                        active
+                          ? 'bg-white/20 text-white'
+                          : 'bg-white text-ink-600'
+                      }`}
+                    >
+                      {count}
+                    </span>
+                  )}
                 </button>
               );
             })}
@@ -143,17 +203,17 @@ function BooksCatalogContent({ user }: { user: PublicUser }) {
               value={searchInput}
               onChange={(e) => handleSearchChange(e.target.value)}
               placeholder="Filter by title..."
-              className="w-full rounded-full border border-periwinkle-200 bg-periwinkle-50/40 px-4 py-2 text-sm text-ink-900 placeholder:text-ink-600/60 focus:border-periwinkle-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-periwinkle-200"
+              className="w-full rounded-full border border-periwinkle-200 bg-[#E5E8FA]/35 px-4 py-2 text-sm text-ink-900 placeholder:text-ink-600/60 focus:border-[#4E54C8] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#4E54C8]/20"
             />
           </div>
         </section>
 
         {loading && (
-          <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-8 grid grid-cols-2 gap-6 sm:grid-cols-3 lg:grid-cols-4">
             {[0, 1, 2, 3].map((idx) => (
               <div
                 key={idx}
-                className="h-72 animate-pulse rounded-3xl border border-periwinkle-100 bg-white/80"
+                className="aspect-[2/3] animate-pulse rounded-2xl bg-[#E5E8FA]/50"
               />
             ))}
           </div>
@@ -162,15 +222,17 @@ function BooksCatalogContent({ user }: { user: PublicUser }) {
         {!loading && error && (
           <div
             role="alert"
-            className="mt-8 rounded-3xl border border-peach-200 bg-peach-50 p-6 text-sm font-medium text-ink-900"
+            className="mt-8 rounded-3xl bg-[#FDEAE4] p-6 text-sm font-medium text-ink-900"
           >
             {error}
           </div>
         )}
 
         {!loading && !error && books.length === 0 && (
-          <div className="mt-8 rounded-3xl border border-periwinkle-100 bg-white p-10 text-center shadow-xs">
-            <p className="text-base font-semibold text-ink-900">No books found</p>
+          <div className="mt-8 rounded-3xl bg-[#E5E8FA]/40 p-10 text-center">
+            <p className="text-base font-semibold text-ink-900">
+              No books found
+            </p>
             <p className="mt-1 text-sm text-ink-600">
               Try changing your status filter or search query, or add a new book.
             </p>
@@ -179,7 +241,7 @@ function BooksCatalogContent({ user }: { user: PublicUser }) {
 
         {!loading && !error && books.length > 0 && (
           <>
-            <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="mt-8 grid grid-cols-2 gap-6 sm:grid-cols-3 lg:grid-cols-4">
               {books.map((book) => (
                 <BookCard key={book.id} book={book} />
               ))}
@@ -187,7 +249,7 @@ function BooksCatalogContent({ user }: { user: PublicUser }) {
 
             <nav
               aria-label="Pagination"
-              className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-periwinkle-100 bg-white px-6 py-4 shadow-xs"
+              className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-periwinkle-100 pt-6"
             >
               <p className="text-sm text-ink-600">
                 Showing {rangeStart}-{rangeEnd} of {total} books
@@ -198,7 +260,7 @@ function BooksCatalogContent({ user }: { user: PublicUser }) {
                   type="button"
                   disabled={page <= 1}
                   onClick={() => setPage((p) => Math.max(1, p - 1))}
-                  className="rounded-full border border-periwinkle-200 bg-periwinkle-50 px-4 py-1.5 text-sm font-medium text-periwinkle-500 transition hover:bg-periwinkle-100 disabled:opacity-40"
+                  className="rounded-full bg-[#E5E8FA] px-4 py-1.5 text-sm font-medium text-[#4E54C8] transition hover:bg-[#D5DAF8] disabled:opacity-40"
                 >
                   Previous
                 </button>
@@ -211,8 +273,8 @@ function BooksCatalogContent({ user }: { user: PublicUser }) {
                     onClick={() => setPage(num)}
                     className={`h-9 min-w-9 rounded-full px-3 text-sm font-medium transition ${
                       num === page
-                        ? 'bg-periwinkle-500 text-white'
-                        : 'border border-periwinkle-200 bg-white text-ink-600 hover:bg-periwinkle-50'
+                        ? 'bg-[#4E54C8] text-white'
+                        : 'bg-[#E5E8FA]/60 text-ink-600 hover:bg-[#E5E8FA]'
                     }`}
                   >
                     {num}
@@ -223,7 +285,7 @@ function BooksCatalogContent({ user }: { user: PublicUser }) {
                   type="button"
                   disabled={page >= totalPages}
                   onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                  className="rounded-full border border-periwinkle-200 bg-periwinkle-50 px-4 py-1.5 text-sm font-medium text-periwinkle-500 transition hover:bg-periwinkle-100 disabled:opacity-40"
+                  className="rounded-full bg-[#E5E8FA] px-4 py-1.5 text-sm font-medium text-[#4E54C8] transition hover:bg-[#D5DAF8] disabled:opacity-40"
                 >
                   Next
                 </button>
@@ -231,8 +293,8 @@ function BooksCatalogContent({ user }: { user: PublicUser }) {
             </nav>
           </>
         )}
-      </main>
-    </div>
+      </div>
+    </PageShell>
   );
 }
 
@@ -242,7 +304,7 @@ export default function BooksPage() {
       {(user) => (
         <Suspense
           fallback={
-            <div className="flex min-h-screen items-center justify-center bg-periwinkle-50/40" />
+            <div className="flex min-h-screen items-center justify-center bg-[#DCE1FA]" />
           }
         >
           <BooksCatalogContent user={user} />

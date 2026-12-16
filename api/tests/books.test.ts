@@ -16,6 +16,7 @@ describe('Books API (/api/books)', () => {
     agent = request.agent(app);
 
     const signupRes = await agent.post('/api/auth/signup').send({
+      full_name: 'Reader One',
       email: 'reader1@example.com',
       password: 'password123',
     });
@@ -34,6 +35,7 @@ describe('Books API (/api/books)', () => {
   } = {}): Promise<number> {
     const otherAgent = request.agent(app);
     await otherAgent.post('/api/auth/signup').send({
+      full_name: 'Other Reader',
       email: `other-${Math.random().toString(36).slice(2)}@example.com`,
       password: 'password123',
     });

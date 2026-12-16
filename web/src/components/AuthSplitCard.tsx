@@ -67,6 +67,7 @@ function BookshelfIllustration() {
  */
 export function AuthSplitCard({ mode }: AuthSplitCardProps) {
   const router = useRouter();
+  const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -77,6 +78,12 @@ export function AuthSplitCard({ mode }: AuthSplitCardProps) {
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(null);
+
+    const trimmedFullName = fullName.trim();
+    if (isSignup && trimmedFullName.length === 0) {
+      setError('Please enter your full name.');
+      return;
+    }
 
     const trimmedEmail = email.trim();
     if (!EMAIL_REGEX.test(trimmedEmail)) {
@@ -97,7 +104,7 @@ export function AuthSplitCard({ mode }: AuthSplitCardProps) {
     setSubmitting(true);
     try {
       if (isSignup) {
-        await authApi.signup(trimmedEmail, password);
+        await authApi.signup(trimmedFullName, trimmedEmail, password);
       } else {
         await authApi.login(trimmedEmail, password);
       }
@@ -144,6 +151,27 @@ export function AuthSplitCard({ mode }: AuthSplitCardProps) {
           </p>
 
           <form onSubmit={handleSubmit} noValidate className="mt-8 space-y-5">
+            {isSignup && (
+              <div>
+                <label
+                  htmlFor="full_name"
+                  className="block text-sm font-medium text-ink-900"
+                >
+                  Full name
+                </label>
+                <input
+                  id="full_name"
+                  name="full_name"
+                  type="text"
+                  autoComplete="name"
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                  placeholder="Your full name"
+                  className="mt-1.5 w-full rounded-2xl border border-periwinkle-200 bg-periwinkle-50/40 px-4 py-3 text-sm text-ink-900 placeholder:text-ink-600/60 focus:border-periwinkle-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-periwinkle-200"
+                />
+              </div>
+            )}
+
             <div>
               <label
                 htmlFor="email"
