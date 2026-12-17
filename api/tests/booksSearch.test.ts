@@ -191,4 +191,71 @@ describe('Book Search API (/api/books/search via Open Library)', () => {
     expect(timeoutFail.body.error).toBeTypeOf('string');
     expect(timeoutFail.body.error.length).toBeGreaterThan(0);
   });
+
+  describe('GET /api/books/search/details', () => {
+    it('rejects unauthenticated requests with 401 and invalid keys with 400', async () => {
+      const unauth = await request(app).get(
+        '/api/books/search/details?key=/works/OL893415W'
+      );
+      expect(unauth.status).toBe(401);
+
+      const missing = await agent.get('/api/books/search/details');
+      expect(missing.status).toBe(400);
+
+      const unsafe = await agent.get(
+        '/api/books/search/details?key=https://evil.example/secret'
+      );
+      expect(unsafe.status).toBe(400);
+      expect(mockFetch).not.toHaveBeenCalled();
+    });
+
+    it('extracts string or { value } description from Open Library work JSON and handles 404/empty', async () => {
+      mockFetch
+        .mockResolvedValueOnce(
+          new Response(
+            JSON.stringify({
+              description: { type: '/type/text', value: 'An epic tale on Arrakis.' },
+            }),
+            { status: 200, headers: { 'Content-Type': 'application/json' } }
+          )
+        )
+        .mockResolvedValueOnce(
+          new Response(JSON.stringify({ description: 'Plain string summary.' }), {
+            status: 200,
+            headers: { 'Content-Type': 'application/json' },
+          })
+        )
+        .mockResolvedValueOnce(new Response('Not found', { status: 404 }));
+
+      const objRes = await agent.get(
+        '/api/books/search/details?key=/works/OL893415W'
+      );
+      expect(objRes.status).toBe(200);
+      expect(objRes.body).toEqual({ description: 'An epic tale on Arrakis.' });
+      expect(String(mockFetch.mock.calls[0][0])).toBe(
+        'https://openlibrary.org/works/OL893415W.json'
+      );
+
+      const strRes = await agent.get(
+        '/api/books/search/details?key=/works/OL12345W'
+      );
+      expect(strRes.status).toBe(200);
+      expect(strRes.body).toEqual({ description: 'Plain string summary.' });
+
+      const missingRes = await agent.get(
+        '/api/books/search/details?key=/works/OL99999W'
+      );
+      expect(missingRes.status).toBe(200);
+      expect(missingRes.body).toEqual({ description: null });
+    });
+
+    it('returns 502 when Open Library details endpoint fails', async () => {
+      mockFetch.mockResolvedValueOnce(new Response('Upstream Error', { status: 503 }));
+
+      const res = await agent.get(
+        '/api/books/search/details?key=/works/OL893415W'
+      );
+      expect(res.status).toBe(502);
+    });
+  });
 });

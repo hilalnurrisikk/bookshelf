@@ -174,4 +174,78 @@ describe('Add Book Page (/books/new)', () => {
       status: 'Want to read',
     });
   });
+
+  it('opens BookPreviewModal on result click, loads Open Library summary, adds to shelf, and updates list state', async () => {
+    mockFetch.mockImplementation((url: string) => {
+      if (url === '/api/auth/me') {
+        return Promise.resolve(
+          jsonResponse({
+            user: { id: 1, full_name: 'Ada Lovelace', email: 'reader@example.com' },
+          })
+        );
+      }
+      if (url === '/api/books/search?q=dune') {
+        return Promise.resolve(
+          jsonResponse({
+            books: [
+              {
+                google_id: '/works/OL893415W',
+                title: 'Dune',
+                author: 'Frank Herbert',
+                description: null,
+                cover_url: 'https://covers.openlibrary.org/b/id/123-M.jpg',
+                year: 1965,
+                alreadyOnShelf: false,
+              },
+            ],
+          })
+        );
+      }
+      if (url === '/api/books/search/details?key=%2Fworks%2FOL893415W') {
+        return Promise.resolve(
+          jsonResponse({ description: 'Set on the desert planet Arrakis.' })
+        );
+      }
+      if (url === '/api/books') {
+        return Promise.resolve(
+          jsonResponse({ book: { id: 88, title: 'Dune' } }, 201)
+        );
+      }
+      return Promise.reject(new Error(`Unexpected URL: ${url}`));
+    });
+
+    const user = userEvent.setup();
+    render(<NewBookPage />);
+
+    const searchInput = await screen.findByLabelText('Find a book');
+    await user.type(searchInput, 'dune');
+
+    const titleHeading = await screen.findByRole('heading', { name: 'Dune' });
+    await user.click(titleHeading);
+
+    const dialog = screen.getByRole('dialog');
+    expect(dialog).toBeInTheDocument();
+    expect(
+      await screen.findByText('Set on the desert planet Arrakis.')
+    ).toBeInTheDocument();
+
+    // Click Add to shelf inside modal
+    const modalButtons = screen.getAllByRole('button', { name: 'Add to shelf' });
+    await user.click(modalButtons[modalButtons.length - 1]);
+
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+
+    const postCall = mockFetch.mock.calls.find(([url]) => url === '/api/books');
+    expect(postCall).toBeDefined();
+    expect(JSON.parse(String(postCall![1].body))).toMatchObject({
+      google_id: '/works/OL893415W',
+      title: 'Dune',
+      description: 'Set on the desert planet Arrakis.',
+      status: 'Want to read',
+    });
+
+    expect(screen.getByRole('button', { name: 'On your shelf' })).toBeDisabled();
+  });
 });

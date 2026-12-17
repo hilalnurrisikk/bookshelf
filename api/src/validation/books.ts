@@ -1,4 +1,9 @@
-import type { BookStatus, CreateBookInput, UpdateBookInput } from '../types';
+import type {
+  BookStatus,
+  CreateBookInput,
+  CreateQuoteInput,
+  UpdateBookInput,
+} from '../types';
 
 export const VALID_BOOK_STATUSES: readonly BookStatus[] = [
   'Want to read',
@@ -7,6 +12,7 @@ export const VALID_BOOK_STATUSES: readonly BookStatus[] = [
 ];
 
 export const MAX_NOTES_LENGTH = 2000;
+export const MAX_QUOTE_LENGTH = 1000;
 export const DEFAULT_PAGE = 1;
 export const DEFAULT_LIMIT = 8;
 export const MAX_LIMIT = 100;
@@ -110,6 +116,38 @@ function validateNullableString(
   return { ok: true, data: value };
 }
 
+function validateIsoDate(
+  value: unknown,
+  fieldName: string
+): ValidationResult<string | null> {
+  if (value === null) {
+    return { ok: true, data: null };
+  }
+  if (typeof value !== 'string') {
+    return { ok: false, error: `${fieldName} must be a YYYY-MM-DD date string or null` };
+  }
+  const trimmed = value.trim();
+  if (trimmed.length === 0) {
+    return { ok: true, data: null };
+  }
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(trimmed);
+  if (!match) {
+    return { ok: false, error: `${fieldName} must be in YYYY-MM-DD format` };
+  }
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  if (
+    date.getUTCFullYear() !== year ||
+    date.getUTCMonth() !== month - 1 ||
+    date.getUTCDate() !== day
+  ) {
+    return { ok: false, error: `${fieldName} must be a valid calendar date` };
+  }
+  return { ok: true, data: trimmed };
+}
+
 const OPTIONAL_FIELD_VALIDATORS: {
   [K in Exclude<keyof UpdateBookInput, 'title'>]: (
     value: unknown
@@ -123,6 +161,8 @@ const OPTIONAL_FIELD_VALIDATORS: {
   status: validateStatus,
   rating: validateRating,
   notes: (v) => validateNullableString(v, 'notes', { maxLength: MAX_NOTES_LENGTH }),
+  started_at: (v) => validateIsoDate(v, 'started_at'),
+  finished_at: (v) => validateIsoDate(v, 'finished_at'),
 };
 
 /**
@@ -148,6 +188,8 @@ export function validateCreateBook(body: unknown): ValidationResult<CreateBookIn
     status: 'Want to read',
     rating: null,
     notes: null,
+    started_at: null,
+    finished_at: null,
   };
 
   for (const key of Object.keys(OPTIONAL_FIELD_VALIDATORS) as Array<
@@ -259,4 +301,44 @@ export function validateListBooksQuery(
   }
 
   return { ok: true, data: { status, search, page, limit } };
+}
+
+/**
+ * Validates payload for POST /api/books/:id/quotes.
+ */
+export function validateCreateQuote(
+  body: unknown
+): ValidationResult<CreateQuoteInput> {
+  if (!isPlainObject(body)) {
+    return { ok: false, error: 'Request body must be a JSON object' };
+  }
+
+  if (typeof body.content !== 'string' || body.content.trim().length === 0) {
+    return { ok: false, error: 'content is required and must be a non-empty string' };
+  }
+
+  const trimmedContent = body.content.trim();
+  if (trimmedContent.length > MAX_QUOTE_LENGTH) {
+    return {
+      ok: false,
+      error: `content must be at most ${MAX_QUOTE_LENGTH} characters`,
+    };
+  }
+
+  let pageNumber: number | null = null;
+  if (body.page_number !== undefined && body.page_number !== null && body.page_number !== '') {
+    const pageResult = parsePositiveInt(body.page_number, 'page_number');
+    if (!pageResult.ok) {
+      return pageResult;
+    }
+    pageNumber = pageResult.data;
+  }
+
+  return {
+    ok: true,
+    data: {
+      content: trimmedContent,
+      page_number: pageNumber,
+    },
+  };
 }

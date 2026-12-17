@@ -26,6 +26,8 @@ export interface Book {
   status: BookStatus;
   rating: number | null;
   notes: string | null;
+  started_at: string | null;
+  finished_at: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -40,6 +42,8 @@ export interface CreateBookInput {
   status: BookStatus;
   rating: number | null;
   notes: string | null;
+  started_at: string | null;
+  finished_at: string | null;
 }
 
 export interface UpdateBookInput {
@@ -52,4 +56,20 @@ export interface UpdateBookInput {
   status?: BookStatus;
   rating?: number | null;
   notes?: string | null;
+  started_at?: string | null;
+  finished_at?: string | null;
+}
+
+export interface BookQuote {
+  id: number;
+  book_id: number;
+  user_id: number;
+  content: string;
+  page_number: number | null;
+  created_at: string;
+}
+
+export interface CreateQuoteInput {
+  content: string;
+  page_number: number | null;
 }

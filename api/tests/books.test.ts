@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import request from 'supertest';
-import type Database from 'better-sqlite3';
-import { createDatabase } from '../src/db';
+import Database from 'better-sqlite3';
+import { createDatabase, initSchema } from '../src/db';
 import { createApp } from '../src/app';
 
 describe('Books API (/api/books)', () => {
@@ -331,6 +331,135 @@ describe('Books API (/api/books)', () => {
         .patch(`/api/books/${b2.body.book.id}`)
         .send({ google_id: 'gid-one' });
       expect(dupPatch.status).toBe(409);
+    });
+  });
+
+  describe('Automatic & manual reading dates (started_at / finished_at)', () => {
+    it('auto-sets started_at on Reading, clears finished_at, and auto-sets finished_at on Finished while keeping started_at', async () => {
+      const today = new Date().toISOString().slice(0, 10);
+
+      const created = await agent.post('/api/books').send({
+        title: 'Date Tracking Book',
+      });
+      expect(created.status).toBe(201);
+      expect(created.body.book.started_at).toBeNull();
+      expect(created.body.book.finished_at).toBeNull();
+      const id = created.body.book.id;
+
+      // Want to read -> Reading: auto-sets started_at, finished_at stays null
+      const readingRes = await agent
+        .patch(`/api/books/${id}`)
+        .send({ status: 'Reading' });
+      expect(readingRes.status).toBe(200);
+      expect(readingRes.body.book.started_at).toBe(today);
+      expect(readingRes.body.book.finished_at).toBeNull();
+
+      // Reading -> Finished: auto-sets finished_at, keeps started_at
+      const finishedRes = await agent
+        .patch(`/api/books/${id}`)
+        .send({ status: 'Finished' });
+      expect(finishedRes.status).toBe(200);
+      expect(finishedRes.body.book.started_at).toBe(today);
+      expect(finishedRes.body.book.finished_at).toBe(today);
+
+      // Finished -> Reading: preserves existing started_at, clears finished_at
+      const backToReading = await agent
+        .patch(`/api/books/${id}`)
+        .send({ status: 'Reading' });
+      expect(backToReading.status).toBe(200);
+      expect(backToReading.body.book.started_at).toBe(today);
+      expect(backToReading.body.book.finished_at).toBeNull();
+
+      // Reading -> Want to read: preserves existing dates unless explicitly changed
+      const backToWant = await agent
+        .patch(`/api/books/${id}`)
+        .send({ status: 'Want to read' });
+      expect(backToWant.status).toBe(200);
+      expect(backToWant.body.book.started_at).toBe(today);
+    });
+
+    it('allows manual date updates, rejects invalid date formats with 400, and uses finished_at for stats', async () => {
+      const created = await agent.post('/api/books').send({
+        title: 'Manual Dates Book',
+        status: 'Finished',
+        started_at: '2024-03-01',
+        finished_at: '2024-03-10',
+      });
+      expect(created.status).toBe(201);
+      expect(created.body.book.started_at).toBe('2024-03-01');
+      expect(created.body.book.finished_at).toBe('2024-03-10');
+
+      const id = created.body.book.id;
+
+      // Invalid date formats -> 400
+      expect(
+        (await agent.patch(`/api/books/${id}`).send({ started_at: 'not-a-date' })).status
+      ).toBe(400);
+      expect(
+        (await agent.patch(`/api/books/${id}`).send({ finished_at: '2026-02-30' })).status
+      ).toBe(400);
+
+      // Stats should use finished_at year (2024 != current year)
+      const statsPriorYear = await agent.get('/api/books/stats');
+      expect(statsPriorYear.body.finishedThisYearCount).toBe(0);
+
+      // Update finished_at to current year
+      const currentYear = new Date().getFullYear();
+      const updated = await agent.patch(`/api/books/${id}`).send({
+        finished_at: `${currentYear}-01-15`,
+      });
+      expect(updated.status).toBe(200);
+      expect(updated.body.book.finished_at).toBe(`${currentYear}-01-15`);
+
+      const statsCurrentYear = await agent.get('/api/books/stats');
+      expect(statsCurrentYear.body.finishedThisYearCount).toBe(1);
+    });
+
+    it('migrates legacy books tables without started_at and finished_at columns safely', () => {
+      const legacyDb = new Database(':memory:');
+      legacyDb.exec(`
+        CREATE TABLE users (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          full_name TEXT,
+          email TEXT NOT NULL UNIQUE,
+          password_hash TEXT NOT NULL,
+          created_at TEXT NOT NULL DEFAULT (datetime('now'))
+        );
+        CREATE TABLE books (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          user_id INTEGER NOT NULL,
+          google_id TEXT,
+          title TEXT NOT NULL,
+          author TEXT,
+          description TEXT,
+          cover_url TEXT,
+          year INTEGER,
+          status TEXT NOT NULL DEFAULT 'Want to read',
+          rating INTEGER,
+          notes TEXT,
+          created_at TEXT NOT NULL DEFAULT (datetime('now')),
+          updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+        );
+      `);
+      legacyDb
+        .prepare('INSERT INTO users (id, full_name, email, password_hash) VALUES (?, ?, ?, ?)')
+        .run(1, 'Legacy', 'legacy@example.com', 'hash');
+      legacyDb
+        .prepare('INSERT INTO books (user_id, title) VALUES (?, ?)')
+        .run(1, 'Legacy Book');
+
+      initSchema(legacyDb);
+
+      const row = legacyDb
+        .prepare('SELECT title, started_at, finished_at FROM books WHERE id = ?')
+        .get(1) as { title: string; started_at: string | null; finished_at: string | null };
+      expect(row).toEqual({
+        title: 'Legacy Book',
+        started_at: null,
+        finished_at: null,
+      });
+
+      legacyDb.close();
     });
   });
 });

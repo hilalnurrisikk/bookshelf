@@ -5,11 +5,13 @@ import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { AuthGuard } from '@/components/AuthGuard';
 import { BookCover } from '@/components/BookCard';
+import { BookQuotesPanel } from '@/components/BookQuotesPanel';
 import { PageShell } from '@/components/PageShell';
 import {
   ApiError,
   booksApi,
   type Book,
+  type BookQuote,
   type BookStatus,
   type PublicUser,
 } from '@/lib/api';
@@ -20,6 +22,41 @@ const BOOK_STATUSES: readonly BookStatus[] = [
   'Finished',
 ];
 const MAX_NOTES_LENGTH = 2000;
+const MS_PER_DAY = 86_400_000;
+
+function parseDateUtcMs(value: string): number | null {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value.trim());
+  if (!match) return null;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const ms = Date.UTC(year, month - 1, day);
+  const check = new Date(ms);
+  if (
+    check.getUTCFullYear() !== year ||
+    check.getUTCMonth() !== month - 1 ||
+    check.getUTCDate() !== day
+  ) {
+    return null;
+  }
+  return ms;
+}
+
+function formatReadingDuration(
+  startedAt: string,
+  finishedAt: string
+): string | null {
+  if (!startedAt || !finishedAt) return null;
+  const startMs = parseDateUtcMs(startedAt);
+  const endMs = parseDateUtcMs(finishedAt);
+  if (startMs === null || endMs === null || endMs < startMs) return null;
+
+  const diffDays = Math.round((endMs - startMs) / MS_PER_DAY);
+  if (diffDays <= 1) {
+    return 'Finished in 1 day';
+  }
+  return `Finished in ${diffDays} days`;
+}
 
 function BookDetailContent({ user }: { user: PublicUser }) {
   const params = useParams<{ id: string }>();
@@ -34,6 +71,10 @@ function BookDetailContent({ user }: { user: PublicUser }) {
 
   const [rating, setRating] = useState<number | null>(null);
   const [notes, setNotes] = useState('');
+  const [startedAt, setStartedAt] = useState('');
+  const [finishedAt, setFinishedAt] = useState('');
+  const [quotes, setQuotes] = useState<BookQuote[]>([]);
+  const [activeNotesTab, setActiveNotesTab] = useState<'notes' | 'quotes'>('notes');
   const [savingStatus, setSavingStatus] = useState(false);
   const [savingDetails, setSavingDetails] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
@@ -56,11 +97,17 @@ function BookDetailContent({ user }: { user: PublicUser }) {
       setNotFound(false);
       setLoadError(null);
       try {
-        const res = await booksApi.get(bookId);
+        const [res, quotesRes] = await Promise.all([
+          booksApi.get(bookId),
+          booksApi.getQuotes(bookId).catch(() => ({ quotes: [] })),
+        ]);
         if (!active) return;
         setBook(res.book);
         setRating(res.book.rating);
         setNotes(res.book.notes ?? '');
+        setStartedAt(res.book.started_at ?? '');
+        setFinishedAt(res.book.finished_at ?? '');
+        setQuotes(quotesRes.quotes);
       } catch (err) {
         if (!active) return;
         if (err instanceof ApiError && err.status === 404) {
@@ -95,6 +142,8 @@ function BookDetailContent({ user }: { user: PublicUser }) {
     try {
       const updated = await booksApi.update(book.id, { status: nextStatus });
       setBook(updated.book);
+      setStartedAt(updated.book.started_at ?? '');
+      setFinishedAt(updated.book.finished_at ?? '');
       setFeedback('Status updated.');
     } catch (err) {
       setActionError(
@@ -118,10 +167,14 @@ function BookDetailContent({ user }: { user: PublicUser }) {
       const updated = await booksApi.update(book.id, {
         rating,
         notes: notes.trim().length > 0 ? notes : null,
+        started_at: startedAt || null,
+        finished_at: finishedAt || null,
       });
       setBook(updated.book);
       setRating(updated.book.rating);
       setNotes(updated.book.notes ?? '');
+      setStartedAt(updated.book.started_at ?? '');
+      setFinishedAt(updated.book.finished_at ?? '');
       setFeedback('Changes saved.');
     } catch (err) {
       setActionError(
@@ -264,8 +317,53 @@ function BookDetailContent({ user }: { user: PublicUser }) {
                 </div>
               </div>
 
-              {/* Rating & Notes form */}
+              {/* Rating, Reading Dates & Notes form */}
               <form onSubmit={handleSaveDetails} className="mt-7 space-y-6">
+                <div>
+                  <p className="text-sm font-semibold text-ink-900">
+                    Reading dates
+                  </p>
+                  <div className="mt-2.5 flex flex-wrap items-end gap-3">
+                    <div>
+                      <label
+                        htmlFor="started-at"
+                        className="block text-xs font-medium text-ink-900/75"
+                      >
+                        Started
+                      </label>
+                      <input
+                        id="started-at"
+                        type="date"
+                        value={startedAt}
+                        onChange={(e) => setStartedAt(e.target.value)}
+                        className="mt-1 rounded-2xl border border-white/60 bg-white/95 px-3 py-1.5 text-xs font-medium text-ink-900 focus:border-[#4E54C8] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#4E54C8]/25"
+                      />
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="finished-at"
+                        className="block text-xs font-medium text-ink-900/75"
+                      >
+                        Finished
+                      </label>
+                      <input
+                        id="finished-at"
+                        type="date"
+                        value={finishedAt}
+                        onChange={(e) => setFinishedAt(e.target.value)}
+                        className="mt-1 rounded-2xl border border-white/60 bg-white/95 px-3 py-1.5 text-xs font-medium text-ink-900 focus:border-[#4E54C8] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#4E54C8]/25"
+                      />
+                    </div>
+
+                    {formatReadingDuration(startedAt, finishedAt) && (
+                      <span className="inline-flex items-center rounded-full bg-white/90 px-3.5 py-1.5 text-xs font-semibold text-[#4E54C8] shadow-xs">
+                        {formatReadingDuration(startedAt, finishedAt)}
+                      </span>
+                    )}
+                  </div>
+                </div>
+
                 <div>
                   <p className="text-sm font-semibold text-ink-900">Rating</p>
                   <div
@@ -303,26 +401,79 @@ function BookDetailContent({ user }: { user: PublicUser }) {
                 </div>
 
                 <div>
-                  <div className="flex items-center justify-between">
-                    <label
-                      htmlFor="book-notes"
-                      className="block text-sm font-semibold text-ink-900"
+                  <div
+                    role="tablist"
+                    aria-label="Notes and favorite quotes"
+                    className="mb-3 inline-flex flex-wrap gap-2"
+                  >
+                    <button
+                      id="tab-notes"
+                      type="button"
+                      role="tab"
+                      aria-selected={activeNotesTab === 'notes'}
+                      onClick={() => setActiveNotesTab('notes')}
+                      className={`rounded-full px-4 py-1.5 text-sm font-medium transition ${
+                        activeNotesTab === 'notes'
+                          ? 'bg-[#4E54C8] text-white shadow-xs'
+                          : 'bg-white/80 text-ink-900 hover:bg-white'
+                      }`}
                     >
                       Notes
-                    </label>
-                    <span className="text-xs font-medium text-ink-900/70">
-                      {notes.length}/{MAX_NOTES_LENGTH}
-                    </span>
+                    </button>
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={activeNotesTab === 'quotes'}
+                      onClick={() => setActiveNotesTab('quotes')}
+                      className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-medium transition ${
+                        activeNotesTab === 'quotes'
+                          ? 'bg-[#4E54C8] text-white shadow-xs'
+                          : 'bg-white/80 text-ink-900 hover:bg-white'
+                      }`}
+                    >
+                      <span>Favori Cümlelerim</span>
+                      <span
+                        className={`rounded-full px-2 py-0.5 text-xs ${
+                          activeNotesTab === 'quotes'
+                            ? 'bg-white/20 text-white'
+                            : 'bg-[#E5E8FA] text-[#4E54C8]'
+                        }`}
+                      >
+                        {quotes.length}
+                      </span>
+                    </button>
                   </div>
-                  <textarea
-                    id="book-notes"
-                    rows={5}
-                    maxLength={MAX_NOTES_LENGTH}
-                    value={notes}
-                    onChange={(e) => setNotes(e.target.value)}
-                    placeholder="Write your thoughts, favorite quotes, or reading progress..."
-                    className="mt-2 w-full rounded-2xl border border-white/60 bg-white/95 px-4 py-3 text-sm text-ink-900 placeholder:text-ink-600/60 focus:border-[#4E54C8] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#4E54C8]/25"
-                  />
+
+                  {activeNotesTab === 'notes' ? (
+                    <div role="tabpanel" aria-labelledby="tab-notes">
+                      <div className="flex items-center justify-between">
+                        <label
+                          htmlFor="book-notes"
+                          className="block text-sm font-semibold text-ink-900"
+                        >
+                          Notes
+                        </label>
+                        <span className="text-xs font-medium text-ink-900/70">
+                          {notes.length}/{MAX_NOTES_LENGTH}
+                        </span>
+                      </div>
+                      <textarea
+                        id="book-notes"
+                        rows={5}
+                        maxLength={MAX_NOTES_LENGTH}
+                        value={notes}
+                        onChange={(e) => setNotes(e.target.value)}
+                        placeholder="Write your thoughts, favorite quotes, or reading progress..."
+                        className="mt-2 w-full rounded-2xl border border-white/60 bg-white/95 px-4 py-3 text-sm text-ink-900 placeholder:text-ink-600/60 focus:border-[#4E54C8] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#4E54C8]/25"
+                      />
+                    </div>
+                  ) : (
+                    <BookQuotesPanel
+                      bookId={book.id}
+                      quotes={quotes}
+                      onQuotesChange={setQuotes}
+                    />
+                  )}
                 </div>
 
                 {feedback && (

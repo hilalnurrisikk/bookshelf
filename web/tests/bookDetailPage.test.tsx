@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 const mockReplace = vi.fn();
@@ -47,6 +47,8 @@ function makeBook(overrides: Partial<Book> = {}): Book {
     status: 'Want to read',
     rating: null,
     notes: null,
+    started_at: null,
+    finished_at: null,
     created_at: '2026-01-01 00:00:00',
     updated_at: '2026-01-01 00:00:00',
     ...overrides,
@@ -101,9 +103,25 @@ describe('Book Detail Page (/books/[id])', () => {
     );
     expect(JSON.parse(String(statusPatch![1].body))).toEqual({ status: 'Reading' });
 
-    // Rating (4 stars) + Notes + Save changes
+    // Rating (4 stars) + Reading dates + Notes + Save changes
+    fireEvent.change(screen.getByLabelText('Started'), {
+      target: { value: '2026-05-01' },
+    });
+    fireEvent.change(screen.getByLabelText('Finished'), {
+      target: { value: '2026-05-01' },
+    });
+    expect(screen.getByText('Finished in 1 day')).toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText('Finished'), {
+      target: { value: '2026-05-06' },
+    });
+    expect(screen.getByText('Finished in 5 days')).toBeInTheDocument();
+
     await user.click(screen.getByRole('button', { name: 'Rate 4 out of 5' }));
-    await user.type(screen.getByLabelText('Notes'), 'Cozy adventure!');
+    await user.type(
+      screen.getByRole('textbox', { name: 'Notes' }),
+      'Cozy adventure!'
+    );
     await user.click(screen.getByRole('button', { name: 'Save changes' }));
 
     expect(await screen.findByText('Changes saved.')).toBeInTheDocument();
@@ -113,6 +131,8 @@ describe('Book Detail Page (/books/[id])', () => {
     expect(JSON.parse(String(detailsPatch[1].body))).toEqual({
       rating: 4,
       notes: 'Cozy adventure!',
+      started_at: '2026-05-01',
+      finished_at: '2026-05-06',
     });
 
     // Confirmed delete
@@ -150,5 +170,76 @@ describe('Book Detail Page (/books/[id])', () => {
       'href',
       '/'
     );
+  });
+
+  it('switches to Favori Cümlelerim tab, adds a quote with page number, and deletes it', async () => {
+    const book = makeBook();
+    mockFetch.mockImplementation((url: string, init?: RequestInit) => {
+      if (url === '/api/auth/me') {
+        return Promise.resolve(
+          jsonResponse({
+            user: { id: 1, full_name: 'Ada Lovelace', email: 'reader@example.com' },
+          })
+        );
+      }
+      if (url === '/api/books/42' && (!init?.method || init.method === 'GET')) {
+        return Promise.resolve(jsonResponse({ book }));
+      }
+      if (url === '/api/books/42/quotes' && (!init?.method || init.method === 'GET')) {
+        return Promise.resolve(jsonResponse({ quotes: [] }));
+      }
+      if (url === '/api/books/42/quotes' && init?.method === 'POST') {
+        const body = JSON.parse(String(init.body));
+        return Promise.resolve(
+          jsonResponse(
+            {
+              quote: {
+                id: 10,
+                book_id: 42,
+                user_id: 1,
+                content: body.content,
+                page_number: body.page_number ?? null,
+                created_at: '2026-12-17 00:00:00',
+              },
+            },
+            201
+          )
+        );
+      }
+      if (url === '/api/books/42/quotes/10' && init?.method === 'DELETE') {
+        return Promise.resolve(jsonResponse({ deleted: true, id: 10 }));
+      }
+      return Promise.reject(new Error(`Unexpected URL: ${url}`));
+    });
+
+    const user = userEvent.setup();
+    render(<BookDetailPage />);
+
+    expect(
+      await screen.findByRole('tab', { name: 'Notes' })
+    ).toHaveAttribute('aria-selected', 'true');
+
+    await user.click(screen.getByRole('tab', { name: /Favori Cümlelerim/i }));
+    expect(
+      screen.getByText('Henüz favori cümle eklemedin.')
+    ).toBeInTheDocument();
+
+    await user.type(
+      screen.getByLabelText('Alıntı metni'),
+      'In a hole in the ground there lived a hobbit.'
+    );
+    await user.type(screen.getByLabelText('Sayfa'), '42');
+    await user.click(screen.getByRole('button', { name: 'Ekle' }));
+
+    expect(
+      await screen.findByText('“In a hole in the ground there lived a hobbit.”')
+    ).toBeInTheDocument();
+    expect(screen.getByText('sf. 42')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Alıntıyı sil' }));
+
+    expect(
+      await screen.findByText('Henüz favori cümle eklemedin.')
+    ).toBeInTheDocument();
   });
 });

@@ -1,4 +1,6 @@
-const OPEN_LIBRARY_SEARCH_ENDPOINT = 'https://openlibrary.org/search.json';
+const OPEN_LIBRARY_ORIGIN = 'https://openlibrary.org';
+const OPEN_LIBRARY_SEARCH_ENDPOINT = `${OPEN_LIBRARY_ORIGIN}/search.json`;
+const OPEN_LIBRARY_WORK_KEY_REGEX = /^\/works\/[A-Za-z0-9_-]+$/;
 const OPEN_LIBRARY_FIELDS =
   'key,title,author_name,first_publish_year,cover_i,first_sentence,subtitle';
 const MAX_RESULTS = 10;
@@ -160,4 +162,77 @@ export async function searchGoogleBooks(
   return data.docs
     .map((doc) => mapOpenLibraryDoc((doc ?? {}) as RawOpenLibraryDoc))
     .filter((item): item is GoogleBookSearchResult => item !== null);
+}
+
+/**
+ * Validates that a key is a safe Open Library work key (e.g. /works/OL893415W).
+ */
+export function isValidOpenLibraryWorkKey(key: string): boolean {
+  return OPEN_LIBRARY_WORK_KEY_REGEX.test(key);
+}
+
+function extractWorkDescription(raw: unknown): string | null {
+  if (typeof raw === 'string' && raw.trim().length > 0) {
+    return raw.trim();
+  }
+  if (
+    typeof raw === 'object' &&
+    raw !== null &&
+    'value' in raw &&
+    typeof (raw as { value?: unknown }).value === 'string'
+  ) {
+    const trimmed = (raw as { value: string }).value.trim();
+    return trimmed.length > 0 ? trimmed : null;
+  }
+  return null;
+}
+
+/**
+ * Fetches full description for an Open Library work key via https://openlibrary.org{workKey}.json.
+ */
+export async function fetchOpenLibraryWorkDescription(
+  workKey: string,
+  options: SearchGoogleBooksOptions = {}
+): Promise<string | null> {
+  const trimmedKey = workKey.trim();
+  if (!isValidOpenLibraryWorkKey(trimmedKey)) {
+    throw new Error('Invalid Open Library work key');
+  }
+
+  const url = `${OPEN_LIBRARY_ORIGIN}${trimmedKey}.json`;
+  const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
+  const fetchFn = options.fetchFn ?? fetch;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+
+  let response: Response;
+  try {
+    response = await fetchFn(url, { signal: controller.signal });
+  } catch (err) {
+    if (err instanceof Error && err.name === 'AbortError') {
+      throw new GoogleBooksError('Open Library details request timed out');
+    }
+    throw new GoogleBooksError('Failed to reach Open Library API');
+  } finally {
+    clearTimeout(timer);
+  }
+
+  if (response.status === 404) {
+    return null;
+  }
+
+  if (!response.ok) {
+    throw new GoogleBooksError(
+      `Open Library API responded with status ${response.status}`
+    );
+  }
+
+  let data: { description?: unknown };
+  try {
+    data = (await response.json()) as { description?: unknown };
+  } catch {
+    throw new GoogleBooksError('Invalid response received from Open Library API');
+  }
+
+  return extractWorkDescription(data.description);
 }

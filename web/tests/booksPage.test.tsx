@@ -47,6 +47,8 @@ function makeBook(id: number, overrides: Partial<Book> = {}): Book {
     status: 'Want to read',
     rating: null,
     notes: null,
+    started_at: null,
+    finished_at: null,
     created_at: '2026-01-01 00:00:00',
     updated_at: '2026-01-01 00:00:00',
     ...overrides,

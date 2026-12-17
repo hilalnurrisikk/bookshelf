@@ -1,14 +1,17 @@
 import { Router } from 'express';
 import type Database from 'better-sqlite3';
-import type { Book } from '../types';
+import type { Book, BookQuote } from '../types';
 import {
   parsePositiveInt,
   validateCreateBook,
+  validateCreateQuote,
   validateListBooksQuery,
   validateUpdateBook,
 } from '../validation/books';
 import {
+  fetchOpenLibraryWorkDescription,
   GoogleBooksError,
+  isValidOpenLibraryWorkKey,
   searchGoogleBooks,
   type FetchLike,
 } from '../services/googleBooks';
@@ -24,7 +27,13 @@ const UPDATABLE_COLUMNS = [
   'status',
   'rating',
   'notes',
+  'started_at',
+  'finished_at',
 ] as const;
+
+function getTodayDateString(): string {
+  return new Date().toISOString().slice(0, 10);
+}
 
 function escapeLikePattern(term: string): string {
   return term.replace(/[\\%_]/g, (ch) => `\\${ch}`);
@@ -95,6 +104,31 @@ export function createBooksRouter(
     }
   });
 
+  router.get('/search/details', async (req, res, next) => {
+    const rawKey = req.query.key;
+    const workKey = typeof rawKey === 'string' ? rawKey.trim() : '';
+
+    if (!isValidOpenLibraryWorkKey(workKey)) {
+      res.status(400).json({ error: 'A valid Open Library work key is required' });
+      return;
+    }
+
+    try {
+      const description = await fetchOpenLibraryWorkDescription(workKey, {
+        fetchFn: options.fetchFn,
+      });
+      res.status(200).json({ description });
+    } catch (err) {
+      if (err instanceof GoogleBooksError) {
+        res.status(502).json({
+          error: 'Could not load book summary at the moment. Please try again later.',
+        });
+        return;
+      }
+      next(err);
+    }
+  });
+
   router.get('/stats', (req, res) => {
     const userId = req.userId!;
     const currentYear = String(new Date().getFullYear());
@@ -104,7 +138,7 @@ export function createBooksRouter(
         `SELECT
           COUNT(*) AS totalCount,
           COALESCE(SUM(CASE WHEN status = ? THEN 1 ELSE 0 END), 0) AS readingCount,
-          COALESCE(SUM(CASE WHEN status = ? AND strftime('%Y', COALESCE(updated_at, created_at)) = ? THEN 1 ELSE 0 END), 0) AS finishedThisYearCount
+          COALESCE(SUM(CASE WHEN status = ? AND strftime('%Y', COALESCE(finished_at, updated_at, created_at)) = ? THEN 1 ELSE 0 END), 0) AS finishedThisYearCount
         FROM books
         WHERE user_id = ?`
       )
@@ -196,6 +230,17 @@ export function createBooksRouter(
     }
 
     const data = parsedBody.data;
+    const today = getTodayDateString();
+    if (data.status === 'Reading') {
+      if (data.started_at === null) {
+        data.started_at = today;
+      }
+      data.finished_at = null;
+    } else if (data.status === 'Finished') {
+      if (data.finished_at === null) {
+        data.finished_at = today;
+      }
+    }
 
     if (data.google_id !== null) {
       const duplicate = db
@@ -214,8 +259,8 @@ export function createBooksRouter(
       const result = db
         .prepare(
           `INSERT INTO books (
-            user_id, google_id, title, author, description, cover_url, year, status, rating, notes
-          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+            user_id, google_id, title, author, description, cover_url, year, status, rating, notes, started_at, finished_at
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
         )
         .run(
           userId,
@@ -227,7 +272,9 @@ export function createBooksRouter(
           data.year,
           data.status,
           data.rating,
-          data.notes
+          data.notes,
+          data.started_at,
+          data.finished_at
         );
 
       const book = db
@@ -289,7 +336,23 @@ export function createBooksRouter(
       return;
     }
 
-    const updates = parsedBody.data;
+    const updates = { ...parsedBody.data };
+    if (updates.status !== undefined) {
+      const today = getTodayDateString();
+      if (updates.status === 'Reading') {
+        if (updates.started_at === undefined && existing.started_at === null) {
+          updates.started_at = today;
+        }
+        if (updates.finished_at === undefined) {
+          updates.finished_at = null;
+        }
+      } else if (updates.status === 'Finished') {
+        if (updates.finished_at === undefined && existing.finished_at === null) {
+          updates.finished_at = today;
+        }
+      }
+    }
+
     const setClauses: string[] = [];
     const params: unknown[] = [];
 
@@ -341,6 +404,99 @@ export function createBooksRouter(
     }
 
     res.status(200).json({ deleted: true, id: idResult.data });
+  });
+
+  router.get('/:id/quotes', (req, res) => {
+    const userId = req.userId!;
+    const bookIdResult = parsePositiveInt(req.params.id, 'id');
+    if (!bookIdResult.ok) {
+      res.status(400).json({ error: bookIdResult.error });
+      return;
+    }
+
+    const ownedBook = db
+      .prepare('SELECT id FROM books WHERE id = ? AND user_id = ?')
+      .get(bookIdResult.data, userId);
+
+    if (!ownedBook) {
+      res.status(404).json({ error: 'Book not found' });
+      return;
+    }
+
+    const quotes = db
+      .prepare(
+        `SELECT * FROM book_quotes
+        WHERE book_id = ? AND user_id = ?
+        ORDER BY created_at DESC, id DESC`
+      )
+      .all(bookIdResult.data, userId) as BookQuote[];
+
+    res.status(200).json({ quotes });
+  });
+
+  router.post('/:id/quotes', (req, res) => {
+    const userId = req.userId!;
+    const bookIdResult = parsePositiveInt(req.params.id, 'id');
+    if (!bookIdResult.ok) {
+      res.status(400).json({ error: bookIdResult.error });
+      return;
+    }
+
+    const parsedBody = validateCreateQuote(req.body);
+    if (!parsedBody.ok) {
+      res.status(400).json({ error: parsedBody.error });
+      return;
+    }
+
+    const ownedBook = db
+      .prepare('SELECT id FROM books WHERE id = ? AND user_id = ?')
+      .get(bookIdResult.data, userId);
+
+    if (!ownedBook) {
+      res.status(404).json({ error: 'Book not found' });
+      return;
+    }
+
+    const { content, page_number } = parsedBody.data;
+    const result = db
+      .prepare(
+        'INSERT INTO book_quotes (book_id, user_id, content, page_number) VALUES (?, ?, ?, ?)'
+      )
+      .run(bookIdResult.data, userId, content, page_number);
+
+    const quote = db
+      .prepare('SELECT * FROM book_quotes WHERE id = ? AND user_id = ?')
+      .get(result.lastInsertRowid, userId) as BookQuote;
+
+    res.status(201).json({ quote });
+  });
+
+  router.delete('/:id/quotes/:quoteId', (req, res) => {
+    const userId = req.userId!;
+    const bookIdResult = parsePositiveInt(req.params.id, 'id');
+    if (!bookIdResult.ok) {
+      res.status(400).json({ error: bookIdResult.error });
+      return;
+    }
+
+    const quoteIdResult = parsePositiveInt(req.params.quoteId, 'quoteId');
+    if (!quoteIdResult.ok) {
+      res.status(400).json({ error: quoteIdResult.error });
+      return;
+    }
+
+    const result = db
+      .prepare(
+        'DELETE FROM book_quotes WHERE id = ? AND book_id = ? AND user_id = ?'
+      )
+      .run(quoteIdResult.data, bookIdResult.data, userId);
+
+    if (result.changes === 0) {
+      res.status(404).json({ error: 'Quote not found' });
+      return;
+    }
+
+    res.status(200).json({ deleted: true, id: quoteIdResult.data });
   });
 
   return router;

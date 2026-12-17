@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { AuthGuard } from '@/components/AuthGuard';
 import { BookCover } from '@/components/BookCard';
+import { BookPreviewModal } from '@/components/BookPreviewModal';
 import { PageShell } from '@/components/PageShell';
 import {
   ApiError,
@@ -26,6 +27,8 @@ function AddBookContent({ user }: { user: PublicUser }) {
   const [hasSearched, setHasSearched] = useState(false);
   const [searchError, setSearchError] = useState<string | null>(null);
   const [addingGoogleId, setAddingGoogleId] = useState<string | null>(null);
+  const [previewBook, setPreviewBook] = useState<GoogleBookResult | null>(null);
+  const [previewError, setPreviewError] = useState<string | null>(null);
   const searchRequestIdRef = useRef(0);
 
   // Manual form state
@@ -98,6 +101,45 @@ function AddBookContent({ user }: { user: PublicUser }) {
           ? err.message
           : 'Could not add this book to your shelf.'
       );
+      setAddingGoogleId(null);
+    }
+  }
+
+  async function handleAddFromPreview(
+    item: GoogleBookResult,
+    resolvedDescription: string | null
+  ) {
+    setAddingGoogleId(item.google_id);
+    setPreviewError(null);
+    try {
+      await booksApi.create({
+        google_id: item.google_id,
+        title: item.title,
+        author: item.author,
+        description: resolvedDescription ?? item.description,
+        cover_url: item.cover_url,
+        year: item.year,
+        status: 'Want to read',
+      });
+      setResults((prev) =>
+        prev.map((entry) =>
+          entry.google_id === item.google_id
+            ? {
+                ...entry,
+                alreadyOnShelf: true,
+                description: resolvedDescription ?? entry.description,
+              }
+            : entry
+        )
+      );
+      setPreviewBook(null);
+    } catch (err) {
+      setPreviewError(
+        err instanceof ApiError
+          ? err.message
+          : 'Could not add this book to your shelf.'
+      );
+    } finally {
       setAddingGoogleId(null);
     }
   }
@@ -244,7 +286,11 @@ function AddBookContent({ user }: { user: PublicUser }) {
                 {results.map((item) => (
                   <li
                     key={item.google_id}
-                    className="flex flex-col gap-4 rounded-3xl border border-periwinkle-100 bg-periwinkle-50/30 p-4 sm:flex-row sm:items-center sm:justify-between"
+                    onClick={() => {
+                      setPreviewError(null);
+                      setPreviewBook(item);
+                    }}
+                    className="flex cursor-pointer flex-col gap-4 rounded-3xl border border-periwinkle-100 bg-periwinkle-50/30 p-4 transition hover:border-periwinkle-200 hover:bg-[#E5E8FA]/45 sm:flex-row sm:items-center sm:justify-between"
                   >
                     <div className="flex items-start gap-4">
                       <BookCover
@@ -272,6 +318,7 @@ function AddBookContent({ user }: { user: PublicUser }) {
                         <button
                           type="button"
                           disabled
+                          onClick={(e) => e.stopPropagation()}
                           className="rounded-full border border-peach-200 bg-peach-100 px-5 py-2 text-sm font-medium text-ink-600 opacity-80"
                         >
                           On your shelf
@@ -280,7 +327,10 @@ function AddBookContent({ user }: { user: PublicUser }) {
                         <button
                           type="button"
                           disabled={addingGoogleId === item.google_id}
-                          onClick={() => handleAddGoogleBook(item)}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            void handleAddGoogleBook(item);
+                          }}
                           className="rounded-full bg-periwinkle-500 px-5 py-2 text-sm font-medium text-white shadow-xs transition hover:bg-periwinkle-600 disabled:opacity-60"
                         >
                           {addingGoogleId === item.google_id
@@ -414,6 +464,21 @@ function AddBookContent({ user }: { user: PublicUser }) {
               </button>
             </form>
           </section>
+        )}
+
+        {previewBook && (
+          <BookPreviewModal
+            book={previewBook}
+            adding={addingGoogleId === previewBook.google_id}
+            error={previewError}
+            onClose={() => {
+              setPreviewBook(null);
+              setPreviewError(null);
+            }}
+            onAddToShelf={(book, resolvedDescription) =>
+              void handleAddFromPreview(book, resolvedDescription)
+            }
+          />
         )}
       </div>
     </PageShell>

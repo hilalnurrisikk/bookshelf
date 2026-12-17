@@ -26,6 +26,8 @@ export interface Book {
   status: BookStatus;
   rating: number | null;
   notes: string | null;
+  started_at: string | null;
+  finished_at: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -73,6 +75,8 @@ export interface CreateBookPayload {
   status?: BookStatus;
   rating?: number | null;
   notes?: string | null;
+  started_at?: string | null;
+  finished_at?: string | null;
 }
 
 export interface UpdateBookPayload {
@@ -84,6 +88,22 @@ export interface UpdateBookPayload {
   status?: BookStatus;
   rating?: number | null;
   notes?: string | null;
+  started_at?: string | null;
+  finished_at?: string | null;
+}
+
+export interface BookQuote {
+  id: number;
+  book_id: number;
+  user_id: number;
+  content: string;
+  page_number: number | null;
+  created_at: string;
+}
+
+export interface CreateQuotePayload {
+  content: string;
+  page_number?: number | null;
 }
 
 export class ApiError extends Error {
@@ -209,6 +229,13 @@ export const booksApi = {
     );
   },
 
+  searchDetails(workKey: string): Promise<{ description: string | null }> {
+    return apiRequest<{ description: string | null }>(
+      `/api/books/search/details?key=${encodeURIComponent(workKey.trim())}`,
+      { method: 'GET' }
+    );
+  },
+
   create(payload: CreateBookPayload): Promise<{ book: Book }> {
     return apiRequest<{ book: Book }>('/api/books', {
       method: 'POST',
@@ -233,5 +260,31 @@ export const booksApi = {
     return apiRequest<{ deleted: boolean; id: number }>(`/api/books/${id}`, {
       method: 'DELETE',
     });
+  },
+
+  getQuotes(bookId: number): Promise<{ quotes: BookQuote[] }> {
+    return apiRequest<{ quotes: BookQuote[] }>(`/api/books/${bookId}/quotes`, {
+      method: 'GET',
+    });
+  },
+
+  addQuote(
+    bookId: number,
+    payload: CreateQuotePayload
+  ): Promise<{ quote: BookQuote }> {
+    return apiRequest<{ quote: BookQuote }>(`/api/books/${bookId}/quotes`, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  deleteQuote(
+    bookId: number,
+    quoteId: number
+  ): Promise<{ deleted: boolean; id: number }> {
+    return apiRequest<{ deleted: boolean; id: number }>(
+      `/api/books/${bookId}/quotes/${quoteId}`,
+      { method: 'DELETE' }
+    );
   },
 };
