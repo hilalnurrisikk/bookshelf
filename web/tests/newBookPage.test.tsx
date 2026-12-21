@@ -12,6 +12,7 @@ const mockRouter = {
 
 vi.mock('next/navigation', () => ({
   useRouter: () => mockRouter,
+  usePathname: () => '/books/new',
 }));
 
 vi.mock('next/link', () => ({

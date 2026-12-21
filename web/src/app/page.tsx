@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { AuthGuard } from '@/components/AuthGuard';
 import {
@@ -12,16 +12,24 @@ import { PageShell } from '@/components/PageShell';
 import {
   ApiError,
   booksApi,
+  goalsApi,
   type Book,
   type BooksStatsResponse,
   type PublicUser,
+  type ReadingGoalResponse,
 } from '@/lib/api';
 
 function DashboardContent({ user }: { user: PublicUser }) {
+  const currentYear = new Date().getFullYear();
   const [stats, setStats] = useState<BooksStatsResponse | null>(null);
+  const [goal, setGoal] = useState<ReadingGoalResponse | null>(null);
   const [previewBooks, setPreviewBooks] = useState<Book[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  const [editingGoal, setEditingGoal] = useState(false);
+  const [goalInput, setGoalInput] = useState('12');
+  const [savingGoal, setSavingGoal] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -30,13 +38,18 @@ function DashboardContent({ user }: { user: PublicUser }) {
       setLoading(true);
       setError(null);
       try {
-        const [statsRes, listRes] = await Promise.all([
+        const [statsRes, listRes, goalRes] = await Promise.all([
           booksApi.stats(),
           booksApi.list({ limit: 6 }),
+          goalsApi.get(currentYear).catch(() => null),
         ]);
         if (!active) return;
         setStats(statsRes);
         setPreviewBooks(listRes.books);
+        setGoal(goalRes);
+        if (goalRes) {
+          setGoalInput(String(goalRes.target_books));
+        }
       } catch (err) {
         if (!active) return;
         setError(
@@ -56,7 +69,23 @@ function DashboardContent({ user }: { user: PublicUser }) {
     return () => {
       active = false;
     };
-  }, []);
+  }, [currentYear]);
+
+  async function handleSaveGoal(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const parsed = Number(goalInput.trim());
+    if (!Number.isInteger(parsed) || parsed < 1 || parsed > 1000) {
+      return;
+    }
+    setSavingGoal(true);
+    try {
+      const updated = await goalsApi.update(currentYear, parsed);
+      setGoal(updated);
+      setEditingGoal(false);
+    } finally {
+      setSavingGoal(false);
+    }
+  }
 
   return (
     <PageShell user={user}>
@@ -144,12 +173,98 @@ function DashboardContent({ user }: { user: PublicUser }) {
                 </p>
               </div>
               <div className="rounded-3xl bg-[#FDEAE4] p-6">
-                <p className="text-xs font-medium uppercase tracking-wide text-ink-900/70">
-                  Finished this year
-                </p>
-                <p className="mt-2 text-3xl font-semibold text-ink-900">
-                  {stats.finishedThisYearCount}
-                </p>
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-xs font-medium uppercase tracking-wide text-ink-900/70">
+                    {currentYear} reading goal
+                  </p>
+                  {!editingGoal && (
+                    <button
+                      type="button"
+                      aria-label="Edit reading goal"
+                      onClick={() => {
+                        setGoalInput(String(goal?.target_books ?? 12));
+                        setEditingGoal(true);
+                      }}
+                      className="flex h-7 w-7 items-center justify-center rounded-full bg-white/80 text-[#4E54C8] transition hover:bg-white"
+                    >
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        className="h-3.5 w-3.5"
+                        aria-hidden="true"
+                      >
+                        <path d="M12 20h9" />
+                        <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
+                      </svg>
+                    </button>
+                  )}
+                </div>
+
+                {editingGoal ? (
+                  <form
+                    onSubmit={handleSaveGoal}
+                    className="mt-2.5 flex items-center gap-2"
+                  >
+                    <input
+                      type="number"
+                      min={1}
+                      max={1000}
+                      aria-label="Yearly book target"
+                      value={goalInput}
+                      onChange={(e) => setGoalInput(e.target.value)}
+                      className="w-20 rounded-full border border-white bg-white px-3 py-1 text-sm font-semibold text-ink-900 focus:border-[#4E54C8] focus:outline-none"
+                    />
+                    <button
+                      type="submit"
+                      disabled={savingGoal}
+                      className="rounded-full bg-[#4E54C8] px-3 py-1 text-xs font-medium text-white hover:bg-[#3F44B0] disabled:opacity-60"
+                    >
+                      Save
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setEditingGoal(false)}
+                      className="rounded-full bg-white/80 px-2.5 py-1 text-xs font-medium text-ink-600"
+                    >
+                      Cancel
+                    </button>
+                  </form>
+                ) : (
+                  (() => {
+                    const finished =
+                      goal?.finished_count ?? stats.finishedThisYearCount;
+                    const target = goal?.target_books ?? 12;
+                    const remaining =
+                      goal?.remaining ?? Math.max(0, target - finished);
+                    const pct = Math.min(
+                      100,
+                      Math.round((finished / Math.max(1, target)) * 100)
+                    );
+                    const statusText =
+                      goal?.status_message ?? 'You are on track for this year.';
+
+                    return (
+                      <>
+                        <p className="mt-2 text-2xl font-semibold text-ink-900">
+                          {finished} of {target} books
+                        </p>
+                        <div className="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-white/80">
+                          <div
+                            className="h-full rounded-full bg-[#4E54C8] transition-all"
+                            style={{ width: `${pct}%` }}
+                          />
+                        </div>
+                        <p className="mt-2 text-xs text-ink-900/75">
+                          {remaining > 0
+                            ? `${remaining} to go. ${statusText}`
+                            : statusText}
+                        </p>
+                      </>
+                    );
+                  })()
+                )}
               </div>
             </section>
 
@@ -162,25 +277,47 @@ function DashboardContent({ user }: { user: PublicUser }) {
                 Currently reading
               </h2>
               <div className="mt-4 flex gap-5 overflow-x-auto pb-2">
-                {stats.readingBooks.map((book) => (
-                  <Link
-                    key={book.id}
-                    href={`/books/${book.id}`}
-                    className="group w-36 shrink-0 transition hover:-translate-y-1"
-                  >
-                    <BookCover
-                      coverUrl={book.cover_url}
-                      title={book.title}
-                      className="aspect-[2/3] w-full rounded-2xl shadow-md transition group-hover:shadow-lg"
-                    />
-                    <p className="mt-2.5 line-clamp-1 text-sm font-semibold text-ink-900 group-hover:text-[#4E54C8]">
-                      {book.title}
-                    </p>
-                    <p className="line-clamp-1 text-xs text-ink-600">
-                      {book.author ?? 'Unknown author'}
-                    </p>
-                  </Link>
-                ))}
+                {stats.readingBooks.map((book) => {
+                  const pct =
+                    book.page_count && book.page_count > 0
+                      ? Math.min(
+                          100,
+                          Math.round((book.current_page / book.page_count) * 100)
+                        )
+                      : 0;
+                  return (
+                    <Link
+                      key={book.id}
+                      href={`/books/${book.id}`}
+                      className="group w-36 shrink-0 transition hover:-translate-y-1"
+                    >
+                      <BookCover
+                        coverUrl={book.cover_url}
+                        title={book.title}
+                        className="aspect-[2/3] w-full rounded-2xl shadow-md transition group-hover:shadow-lg"
+                      />
+                      <p className="mt-2.5 line-clamp-1 text-sm font-semibold text-ink-900 group-hover:text-[#4E54C8]">
+                        {book.title}
+                      </p>
+                      <p className="line-clamp-1 text-xs text-ink-600">
+                        {book.author ?? 'Unknown author'}
+                      </p>
+                      {book.page_count !== null && book.page_count > 0 && (
+                        <div className="mt-2">
+                          <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#E5E8FA]">
+                            <div
+                              className="h-full rounded-full bg-[#4E54C8]"
+                              style={{ width: `${pct}%` }}
+                            />
+                          </div>
+                          <p className="mt-1 text-[11px] font-medium text-ink-600">
+                            Page {book.current_page} of {book.page_count}
+                          </p>
+                        </div>
+                      )}
+                    </Link>
+                  );
+                })}
 
                 <Link
                   href="/books/new"

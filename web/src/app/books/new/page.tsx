@@ -35,7 +35,9 @@ function AddBookContent({ user }: { user: PublicUser }) {
   const [title, setTitle] = useState('');
   const [author, setAuthor] = useState('');
   const [year, setYear] = useState('');
+  const [pageCount, setPageCount] = useState('');
   const [coverUrl, setCoverUrl] = useState('');
+  const [coverFile, setCoverFile] = useState<File | null>(null);
   const [description, setDescription] = useState('');
   const [manualError, setManualError] = useState<string | null>(null);
   const [submittingManual, setSubmittingManual] = useState(false);
@@ -169,16 +171,35 @@ function AddBookContent({ user }: { user: PublicUser }) {
       parsedYear = numericYear;
     }
 
+    let parsedPageCount: number | null = null;
+    const trimmedPageCount = pageCount.trim();
+    if (trimmedPageCount.length > 0) {
+      if (!/^\d+$/.test(trimmedPageCount) || Number(trimmedPageCount) < 1) {
+        setManualError('Page count must be a positive integer.');
+        return;
+      }
+      parsedPageCount = Number(trimmedPageCount);
+    }
+
+    if (coverFile && coverFile.size > 2 * 1024 * 1024) {
+      setManualError('Cover image must be 2 MB or smaller.');
+      return;
+    }
+
     setSubmittingManual(true);
     try {
       const created = await booksApi.create({
         title: trimmedTitle,
         author: author.trim() || null,
         year: parsedYear,
+        page_count: parsedPageCount,
         cover_url: coverUrl.trim() || null,
         description: description.trim() || null,
         status: 'Want to read',
       });
+      if (coverFile) {
+        await booksApi.uploadCover(created.book.id, coverFile);
+      }
       router.push(`/books/${created.book.id}`);
     } catch (err) {
       setManualError(
@@ -204,7 +225,13 @@ function AddBookContent({ user }: { user: PublicUser }) {
           Add a book
         </h1>
         <p className="mt-1 text-sm text-ink-600">
-          Search Google Books or enter book details manually.
+          Search books or enter details manually. Have a CSV from Goodreads?{' '}
+          <Link
+            href="/settings"
+            className="font-semibold text-[#4E54C8] underline hover:text-[#3F44B0]"
+          >
+            Import it in settings.
+          </Link>
         </p>
 
         {/* Tabs */}
@@ -371,7 +398,7 @@ function AddBookContent({ user }: { user: PublicUser }) {
                 />
               </div>
 
-              <div className="grid gap-5 sm:grid-cols-2">
+              <div className="grid gap-5 sm:grid-cols-3">
                 <div>
                   <label
                     htmlFor="author"
@@ -408,24 +435,61 @@ function AddBookContent({ user }: { user: PublicUser }) {
                     className="mt-1.5 w-full rounded-2xl border border-periwinkle-200 bg-periwinkle-50/40 px-4 py-3 text-sm text-ink-900 focus:border-periwinkle-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-periwinkle-200"
                   />
                 </div>
+
+                <div>
+                  <label
+                    htmlFor="page_count"
+                    className="block text-sm font-medium text-ink-900"
+                  >
+                    Page count
+                  </label>
+                  <input
+                    id="page_count"
+                    name="page_count"
+                    type="text"
+                    inputMode="numeric"
+                    value={pageCount}
+                    onChange={(e) => setPageCount(e.target.value)}
+                    placeholder="e.g. 320"
+                    className="mt-1.5 w-full rounded-2xl border border-periwinkle-200 bg-periwinkle-50/40 px-4 py-3 text-sm text-ink-900 focus:border-periwinkle-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-periwinkle-200"
+                  />
+                </div>
               </div>
 
-              <div>
-                <label
-                  htmlFor="cover_url"
-                  className="block text-sm font-medium text-ink-900"
-                >
-                  Cover URL
-                </label>
-                <input
-                  id="cover_url"
-                  name="cover_url"
-                  type="url"
-                  value={coverUrl}
-                  onChange={(e) => setCoverUrl(e.target.value)}
-                  placeholder="https://example.com/cover.jpg"
-                  className="mt-1.5 w-full rounded-2xl border border-periwinkle-200 bg-periwinkle-50/40 px-4 py-3 text-sm text-ink-900 focus:border-periwinkle-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-periwinkle-200"
-                />
+              <div className="grid gap-5 sm:grid-cols-2">
+                <div>
+                  <label
+                    htmlFor="cover_url"
+                    className="block text-sm font-medium text-ink-900"
+                  >
+                    Cover URL
+                  </label>
+                  <input
+                    id="cover_url"
+                    name="cover_url"
+                    type="url"
+                    value={coverUrl}
+                    onChange={(e) => setCoverUrl(e.target.value)}
+                    placeholder="https://example.com/cover.jpg"
+                    className="mt-1.5 w-full rounded-2xl border border-periwinkle-200 bg-periwinkle-50/40 px-4 py-3 text-sm text-ink-900 focus:border-periwinkle-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-periwinkle-200"
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="cover_file"
+                    className="block text-sm font-medium text-ink-900"
+                  >
+                    Or upload cover image (JPEG, PNG, WebP · max 2 MB)
+                  </label>
+                  <input
+                    id="cover_file"
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    onChange={(e) => setCoverFile(e.target.files?.[0] ?? null)}
+                    className="mt-1.5 w-full rounded-2xl border border-periwinkle-200 bg-periwinkle-50/40 px-3 py-2.5 text-xs text-ink-900 file:mr-3 file:rounded-full file:border-0 file:bg-[#4E54C8] file:px-3.5 file:py-1 file:text-xs file:font-medium file:text-white"
+                  />
+                </div>
               </div>
 
               <div>

@@ -19,6 +19,21 @@ export interface UpdateProfileInput {
   new_password?: string;
 }
 
+export interface ChangeEmailInput {
+  email: string;
+  current_password: string;
+}
+
+export interface ChangePasswordInput {
+  current_password: string;
+  new_password: string;
+}
+
+export interface DeleteAccountInput {
+  confirmation: string;
+  current_password: string;
+}
+
 function isPlainObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
@@ -154,4 +169,101 @@ export function validateUpdateProfileInput(
   }
 
   return { ok: true, data };
+}
+
+/**
+ * Validates payload for PATCH /api/auth/email.
+ */
+export function validateChangeEmailInput(
+  body: unknown
+): ValidationResult<ChangeEmailInput> {
+  if (!isPlainObject(body)) {
+    return { ok: false, error: 'Request body must be a JSON object' };
+  }
+
+  const emailResult = normalizeEmail(body.email);
+  if (!emailResult.ok) {
+    return emailResult;
+  }
+
+  if (
+    typeof body.current_password !== 'string' ||
+    body.current_password.length === 0
+  ) {
+    return { ok: false, error: 'Current password is required' };
+  }
+
+  return {
+    ok: true,
+    data: {
+      email: emailResult.data,
+      current_password: body.current_password,
+    },
+  };
+}
+
+/**
+ * Validates payload for PATCH /api/auth/password.
+ */
+export function validateChangePasswordInput(
+  body: unknown
+): ValidationResult<ChangePasswordInput> {
+  if (!isPlainObject(body)) {
+    return { ok: false, error: 'Request body must be a JSON object' };
+  }
+
+  if (
+    typeof body.current_password !== 'string' ||
+    body.current_password.length === 0
+  ) {
+    return { ok: false, error: 'Current password is required' };
+  }
+
+  if (
+    typeof body.new_password !== 'string' ||
+    body.new_password.length < MIN_PASSWORD_LENGTH
+  ) {
+    return {
+      ok: false,
+      error: `New password must be at least ${MIN_PASSWORD_LENGTH} characters`,
+    };
+  }
+
+  return {
+    ok: true,
+    data: {
+      current_password: body.current_password,
+      new_password: body.new_password,
+    },
+  };
+}
+
+/**
+ * Validates payload for DELETE /api/auth/account.
+ */
+export function validateDeleteAccountInput(
+  body: unknown
+): ValidationResult<DeleteAccountInput> {
+  if (!isPlainObject(body)) {
+    return { ok: false, error: 'Request body must be a JSON object' };
+  }
+
+  if (body.confirmation !== 'DELETE') {
+    return { ok: false, error: 'Please type DELETE to confirm account deletion' };
+  }
+
+  if (
+    typeof body.current_password !== 'string' ||
+    body.current_password.length === 0
+  ) {
+    return { ok: false, error: 'Current password is required' };
+  }
+
+  return {
+    ok: true,
+    data: {
+      confirmation: 'DELETE',
+      current_password: body.current_password,
+    },
+  };
 }

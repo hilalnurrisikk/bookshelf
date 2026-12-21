@@ -19,8 +19,33 @@ export function initSchema(db: Database.Database): void {
       full_name TEXT,
       email TEXT NOT NULL UNIQUE,
       password_hash TEXT NOT NULL,
+      has_password INTEGER NOT NULL DEFAULT 1,
+      token_version INTEGER NOT NULL DEFAULT 0,
+      share_enabled INTEGER NOT NULL DEFAULT 0,
+      share_token TEXT,
+      openai_api_key_encrypted TEXT,
+      openai_api_key_last4 TEXT,
       created_at TEXT NOT NULL DEFAULT (datetime('now'))
     );
+
+    CREATE TABLE IF NOT EXISTS user_identities (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id INTEGER NOT NULL,
+      provider TEXT NOT NULL,
+      provider_subject TEXT NOT NULL,
+      provider_email TEXT,
+      access_token_encrypted TEXT,
+      refresh_token_encrypted TEXT,
+      granted_scopes TEXT,
+      token_expires_at TEXT,
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+      UNIQUE (provider, provider_subject)
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_user_identities_user_provider
+      ON user_identities(user_id, provider);
 
     CREATE TABLE IF NOT EXISTS books (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -39,6 +64,8 @@ export function initSchema(db: Database.Database): void {
         CHECK (notes IS NULL OR length(notes) <= 2000),
       started_at TEXT,
       finished_at TEXT,
+      page_count INTEGER CHECK (page_count IS NULL OR page_count >= 1),
+      current_page INTEGER NOT NULL DEFAULT 0 CHECK (current_page >= 0),
       created_at TEXT NOT NULL DEFAULT (datetime('now')),
       updated_at TEXT NOT NULL DEFAULT (datetime('now')),
       FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
@@ -67,6 +94,59 @@ export function initSchema(db: Database.Database): void {
 
     CREATE INDEX IF NOT EXISTS idx_book_quotes_book_user
       ON book_quotes(book_id, user_id, created_at DESC, id DESC);
+
+    CREATE TABLE IF NOT EXISTS collections (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id INTEGER NOT NULL,
+      name TEXT NOT NULL,
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+      UNIQUE (user_id, name COLLATE NOCASE)
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_collections_user
+      ON collections(user_id);
+
+    CREATE TABLE IF NOT EXISTS book_collections (
+      book_id INTEGER NOT NULL,
+      collection_id INTEGER NOT NULL,
+      PRIMARY KEY (book_id, collection_id),
+      FOREIGN KEY (book_id) REFERENCES books(id) ON DELETE CASCADE,
+      FOREIGN KEY (collection_id) REFERENCES collections(id) ON DELETE CASCADE
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_book_collections_collection
+      ON book_collections(collection_id);
+
+    CREATE TABLE IF NOT EXISTS tags (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id INTEGER NOT NULL,
+      name TEXT NOT NULL,
+      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+      UNIQUE (user_id, name)
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_tags_user
+      ON tags(user_id);
+
+    CREATE TABLE IF NOT EXISTS book_tags (
+      book_id INTEGER NOT NULL,
+      tag_id INTEGER NOT NULL,
+      PRIMARY KEY (book_id, tag_id),
+      FOREIGN KEY (book_id) REFERENCES books(id) ON DELETE CASCADE,
+      FOREIGN KEY (tag_id) REFERENCES tags(id) ON DELETE CASCADE
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_book_tags_tag
+      ON book_tags(tag_id);
+
+    CREATE TABLE IF NOT EXISTS reading_goals (
+      user_id INTEGER NOT NULL,
+      year INTEGER NOT NULL,
+      target_books INTEGER NOT NULL DEFAULT 12 CHECK (target_books >= 1),
+      PRIMARY KEY (user_id, year),
+      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    );
   `);
 
   const userColumns = db
@@ -75,6 +155,30 @@ export function initSchema(db: Database.Database): void {
   if (!userColumns.some((col) => col.name === 'full_name')) {
     db.exec('ALTER TABLE users ADD COLUMN full_name TEXT');
   }
+  if (!userColumns.some((col) => col.name === 'token_version')) {
+    db.exec('ALTER TABLE users ADD COLUMN token_version INTEGER NOT NULL DEFAULT 0');
+  }
+  if (!userColumns.some((col) => col.name === 'share_enabled')) {
+    db.exec('ALTER TABLE users ADD COLUMN share_enabled INTEGER NOT NULL DEFAULT 0');
+  }
+  if (!userColumns.some((col) => col.name === 'share_token')) {
+    db.exec('ALTER TABLE users ADD COLUMN share_token TEXT');
+  }
+  if (!userColumns.some((col) => col.name === 'has_password')) {
+    db.exec('ALTER TABLE users ADD COLUMN has_password INTEGER NOT NULL DEFAULT 1');
+  }
+  if (!userColumns.some((col) => col.name === 'openai_api_key_encrypted')) {
+    db.exec('ALTER TABLE users ADD COLUMN openai_api_key_encrypted TEXT');
+  }
+  if (!userColumns.some((col) => col.name === 'openai_api_key_last4')) {
+    db.exec('ALTER TABLE users ADD COLUMN openai_api_key_last4 TEXT');
+  }
+
+  db.exec(`
+    CREATE UNIQUE INDEX IF NOT EXISTS idx_users_share_token
+      ON users(share_token)
+      WHERE share_token IS NOT NULL;
+  `);
 
   const bookColumns = db
     .prepare('PRAGMA table_info(books)')
@@ -84,6 +188,12 @@ export function initSchema(db: Database.Database): void {
   }
   if (!bookColumns.some((col) => col.name === 'finished_at')) {
     db.exec('ALTER TABLE books ADD COLUMN finished_at TEXT');
+  }
+  if (!bookColumns.some((col) => col.name === 'page_count')) {
+    db.exec('ALTER TABLE books ADD COLUMN page_count INTEGER');
+  }
+  if (!bookColumns.some((col) => col.name === 'current_page')) {
+    db.exec('ALTER TABLE books ADD COLUMN current_page INTEGER NOT NULL DEFAULT 0');
   }
 }
 

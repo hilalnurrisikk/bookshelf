@@ -9,8 +9,10 @@ import { PageShell } from '@/components/PageShell';
 import {
   ApiError,
   booksApi,
+  collectionsApi,
   type Book,
   type BookStatus,
+  type CollectionSummary,
   type PublicUser,
 } from '@/lib/api';
 
@@ -30,6 +32,8 @@ function BooksCatalogContent({ user }: { user: PublicUser }) {
   const urlSearch = searchParams.get('search') ?? '';
 
   const [statusFilter, setStatusFilter] = useState<FilterStatus>('All');
+  const [collectionFilter, setCollectionFilter] = useState<number | null>(null);
+  const [collections, setCollections] = useState<CollectionSummary[]>([]);
   const [searchInput, setSearchInput] = useState(urlSearch);
   const [page, setPage] = useState(1);
 
@@ -49,6 +53,21 @@ function BooksCatalogContent({ user }: { user: PublicUser }) {
 
   useEffect(() => {
     let active = true;
+    collectionsApi
+      .list()
+      .then((res) => {
+        if (active) setCollections(res.collections);
+      })
+      .catch(() => {
+        // Collections filter row stays hidden if unavailable
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
 
     async function loadStatusCounts() {
       const search = searchInput.trim() || undefined;
@@ -57,6 +76,7 @@ function BooksCatalogContent({ user }: { user: PublicUser }) {
           try {
             const res = await booksApi.list({
               status: status === 'All' ? undefined : status,
+              collection_id: collectionFilter ?? undefined,
               search,
               page: 1,
               limit: 1,
@@ -85,7 +105,7 @@ function BooksCatalogContent({ user }: { user: PublicUser }) {
     return () => {
       active = false;
     };
-  }, [searchInput]);
+  }, [searchInput, collectionFilter]);
 
   useEffect(() => {
     let active = true;
@@ -96,6 +116,7 @@ function BooksCatalogContent({ user }: { user: PublicUser }) {
       try {
         const res = await booksApi.list({
           status: statusFilter === 'All' ? undefined : statusFilter,
+          collection_id: collectionFilter ?? undefined,
           search: searchInput.trim() || undefined,
           page,
           limit: PAGE_LIMIT,
@@ -122,10 +143,15 @@ function BooksCatalogContent({ user }: { user: PublicUser }) {
     return () => {
       active = false;
     };
-  }, [statusFilter, searchInput, page]);
+  }, [statusFilter, collectionFilter, searchInput, page]);
 
   function handleStatusChange(nextStatus: FilterStatus) {
     setStatusFilter(nextStatus);
+    setPage(1);
+  }
+
+  function handleCollectionChange(nextCollectionId: number | null) {
+    setCollectionFilter(nextCollectionId);
     setPage(1);
   }
 
@@ -207,6 +233,45 @@ function BooksCatalogContent({ user }: { user: PublicUser }) {
             />
           </div>
         </section>
+
+        {/* Collection filter row */}
+        {collections.length > 0 && (
+          <section className="mt-3 flex flex-wrap items-center gap-2" aria-label="Filter by collection">
+            <span className="mr-1 text-xs font-semibold uppercase tracking-wide text-ink-600">
+              Collection:
+            </span>
+            <button
+              type="button"
+              aria-pressed={collectionFilter === null}
+              onClick={() => handleCollectionChange(null)}
+              className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition ${
+                collectionFilter === null
+                  ? 'bg-[#4E54C8] text-white shadow-xs'
+                  : 'bg-[#FDEAE4] text-ink-900 hover:bg-[#F7B5A5]/70'
+              }`}
+            >
+              All collections
+            </button>
+            {collections.map((col) => {
+              const active = collectionFilter === col.id;
+              return (
+                <button
+                  key={col.id}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => handleCollectionChange(col.id)}
+                  className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition ${
+                    active
+                      ? 'bg-[#4E54C8] text-white shadow-xs'
+                      : 'bg-[#FDEAE4] text-ink-900 hover:bg-[#F7B5A5]/70'
+                  }`}
+                >
+                  {col.name}
+                </button>
+              );
+            })}
+          </section>
+        )}
 
         {loading && (
           <div className="mt-8 grid grid-cols-2 gap-6 sm:grid-cols-3 lg:grid-cols-4">

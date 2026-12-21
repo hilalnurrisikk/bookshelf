@@ -13,6 +13,7 @@ let mockBookIdParam = '42';
 
 vi.mock('next/navigation', () => ({
   useRouter: () => mockRouter,
+  usePathname: () => '/books/42',
   useParams: () => ({ id: mockBookIdParam }),
 }));
 
@@ -49,6 +50,8 @@ function makeBook(overrides: Partial<Book> = {}): Book {
     notes: null,
     started_at: null,
     finished_at: null,
+    page_count: 300,
+    current_page: 0,
     created_at: '2026-01-01 00:00:00',
     updated_at: '2026-01-01 00:00:00',
     ...overrides,
@@ -103,7 +106,12 @@ describe('Book Detail Page (/books/[id])', () => {
     );
     expect(JSON.parse(String(statusPatch![1].body))).toEqual({ status: 'Reading' });
 
-    // Rating (4 stars) + Reading dates + Notes + Save changes
+    // Rating (4 stars) + Reading progress + Dates + Notes + Save changes
+    fireEvent.change(screen.getByLabelText('Current page'), {
+      target: { value: '150' },
+    });
+    expect(screen.getByText('Page 150 of 300 (50%)')).toBeInTheDocument();
+
     fireEvent.change(screen.getByLabelText('Started'), {
       target: { value: '2026-05-01' },
     });
@@ -133,6 +141,8 @@ describe('Book Detail Page (/books/[id])', () => {
       notes: 'Cozy adventure!',
       started_at: '2026-05-01',
       finished_at: '2026-05-06',
+      page_count: 300,
+      current_page: 150,
     });
 
     // Confirmed delete

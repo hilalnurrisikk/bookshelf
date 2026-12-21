@@ -168,6 +168,9 @@ describe('Auth API (/api/auth)', () => {
         id: 1,
         full_name: 'Me User',
         email: 'me@example.com',
+        has_password: true,
+        chatgpt_linked: false,
+        chatgpt_email: null,
       });
 
       const logoutRes = await agent.post('/api/auth/logout');

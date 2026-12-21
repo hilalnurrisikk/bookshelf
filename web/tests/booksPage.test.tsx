@@ -13,6 +13,7 @@ let mockSearchParams = new URLSearchParams();
 
 vi.mock('next/navigation', () => ({
   useRouter: () => mockRouter,
+  usePathname: () => '/books',
   useSearchParams: () => mockSearchParams,
 }));
 
@@ -49,6 +50,8 @@ function makeBook(id: number, overrides: Partial<Book> = {}): Book {
     notes: null,
     started_at: null,
     finished_at: null,
+    page_count: null,
+    current_page: 0,
     created_at: '2026-01-01 00:00:00',
     updated_at: '2026-01-01 00:00:00',
     ...overrides,

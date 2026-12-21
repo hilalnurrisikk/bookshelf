@@ -2,9 +2,23 @@
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { authApi, type PublicUser } from '@/lib/api';
 import { EditProfileModal } from '@/components/EditProfileModal';
+
+const NAV_ITEMS = [
+  { label: 'Shelf', href: '/' },
+  { label: 'Collections', href: '/collections' },
+  { label: 'Stats', href: '/stats' },
+  { label: 'Ask your shelf', href: '/ask' },
+] as const;
+
+function isNavItemActive(pathname: string, href: string): boolean {
+  if (href === '/') {
+    return pathname === '/' || pathname.startsWith('/books');
+  }
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
 
 interface AppHeaderProps {
   user: PublicUser;
@@ -16,6 +30,7 @@ interface AppHeaderProps {
  */
 export function AppHeader({ user, initialSearch = '' }: AppHeaderProps) {
   const router = useRouter();
+  const pathname = usePathname() ?? '/';
   const [currentUser, setCurrentUser] = useState<PublicUser>(user);
   const [searchQuery, setSearchQuery] = useState(initialSearch);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -79,24 +94,46 @@ export function AppHeader({ user, initialSearch = '' }: AppHeaderProps) {
     <>
       <header className="border-b border-periwinkle-100/80 bg-transparent">
       <div className="flex flex-wrap items-center justify-between gap-4 px-6 py-5 sm:px-10">
-        <Link href="/" className="flex items-center gap-3">
-          <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#E5E8FA] text-[#4E54C8] shadow-xs">
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              className="h-5 w-5"
-              aria-hidden="true"
-            >
-              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
-              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
-            </svg>
-          </span>
-          <span className="text-xl font-semibold tracking-tight text-ink-900">
-            Bookshelf
-          </span>
-        </Link>
+        <div className="flex flex-wrap items-center gap-4">
+          <Link href="/" className="flex items-center gap-3">
+            <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#E5E8FA] text-[#4E54C8] shadow-xs">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                className="h-5 w-5"
+                aria-hidden="true"
+              >
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+              </svg>
+            </span>
+            <span className="text-xl font-semibold tracking-tight text-ink-900">
+              Bookshelf
+            </span>
+          </Link>
+
+          <nav aria-label="Main navigation" className="flex flex-wrap items-center gap-1.5">
+            {NAV_ITEMS.map((item) => {
+              const active = isNavItemActive(pathname, item.href);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  aria-current={active ? 'page' : undefined}
+                  className={`rounded-full px-4 py-2 text-sm font-medium transition ${
+                    active
+                      ? 'bg-[#4E54C8] text-white shadow-xs'
+                      : 'text-ink-600 hover:bg-[#E5E8FA]/70 hover:text-ink-900'
+                  }`}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
+          </nav>
+        </div>
 
         <form
           onSubmit={handleSearchSubmit}
@@ -182,6 +219,15 @@ export function AppHeader({ user, initialSearch = '' }: AppHeaderProps) {
                 </div>
 
                 <div className="my-1 border-t border-periwinkle-100" />
+
+                <Link
+                  href="/settings"
+                  role="menuitem"
+                  onClick={() => setMenuOpen(false)}
+                  className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-sm font-medium text-ink-900 transition hover:bg-[#E5E8FA]/60"
+                >
+                  Settings
+                </Link>
 
                 <button
                   type="button"

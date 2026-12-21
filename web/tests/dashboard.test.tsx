@@ -12,6 +12,7 @@ const mockRouter = {
 
 vi.mock('next/navigation', () => ({
   useRouter: () => mockRouter,
+  usePathname: () => '/',
 }));
 
 vi.mock('next/link', () => ({
@@ -47,6 +48,8 @@ function makeBook(id: number, overrides: Partial<Book> = {}): Book {
     notes: null,
     started_at: null,
     finished_at: null,
+    page_count: null,
+    current_page: 0,
     created_at: '2026-01-01 00:00:00',
     updated_at: '2026-01-01 00:00:00',
     ...overrides,
@@ -103,6 +106,8 @@ describe('Dashboard Page (/)', () => {
       author: 'Frank Herbert',
       status: 'Reading',
       cover_url: 'https://example.com/dune.jpg',
+      page_count: 280,
+      current_page: 112,
     });
     const recentBooks = [1, 2, 3, 4, 5, 6].map((i) =>
       makeBook(i, { title: `Recent ${i}`, status: i === 1 ? 'Finished' : 'Want to read' })
@@ -129,6 +134,19 @@ describe('Dashboard Page (/)', () => {
           jsonResponse({ books: previewBooks, total: 12, page: 1, limit: 6, totalPages: 2 })
         );
       }
+      if (url.startsWith('/api/goals/')) {
+        return Promise.resolve(
+          jsonResponse({
+            year: 2026,
+            target_books: 12,
+            finished_count: 4,
+            remaining: 8,
+            expected_by_now: 3,
+            on_track: true,
+            status_message: 'You are on track for this year.',
+          })
+        );
+      }
       return Promise.reject(new Error(`Unexpected URL: ${url}`));
     });
 
@@ -139,8 +157,12 @@ describe('Dashboard Page (/)', () => {
     expect(screen.getByText('12')).toBeInTheDocument();
     expect(screen.getByText('Reading now')).toBeInTheDocument();
     expect(screen.getByText('1')).toBeInTheDocument();
-    expect(screen.getByText('Finished this year')).toBeInTheDocument();
-    expect(screen.getByText('4')).toBeInTheDocument();
+    expect(screen.getByText(/reading goal/i)).toBeInTheDocument();
+    expect(screen.getByText('4 of 12 books')).toBeInTheDocument();
+    expect(
+      screen.getByText('8 to go. You are on track for this year.')
+    ).toBeInTheDocument();
+    expect(screen.getByText('Page 112 of 280')).toBeInTheDocument();
 
     expect(screen.getByRole('heading', { name: 'Currently reading' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /\+ Add a book/i })).toHaveAttribute(

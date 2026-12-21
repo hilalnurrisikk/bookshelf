@@ -2,6 +2,9 @@ export interface PublicUser {
   id: number;
   full_name: string | null;
   email: string;
+  has_password?: boolean;
+  chatgpt_linked?: boolean;
+  chatgpt_email?: string | null;
 }
 
 export type User = PublicUser;
@@ -13,6 +16,31 @@ export interface UpdateProfilePayload {
 }
 
 export type BookStatus = 'Want to read' | 'Reading' | 'Finished';
+
+export interface BookCollectionRef {
+  id: number;
+  name: string;
+}
+
+export interface BookTagRef {
+  id: number;
+  name: string;
+}
+
+export interface CollectionSummary {
+  id: number;
+  user_id: number;
+  name: string;
+  created_at: string;
+  book_count: number;
+  cover_urls: string[];
+}
+
+export interface TagSummary {
+  id: number;
+  name: string;
+  book_count: number;
+}
 
 export interface Book {
   id: number;
@@ -28,8 +56,52 @@ export interface Book {
   notes: string | null;
   started_at: string | null;
   finished_at: string | null;
+  page_count: number | null;
+  current_page: number;
   created_at: string;
   updated_at: string;
+  collections?: BookCollectionRef[];
+  tags?: BookTagRef[];
+}
+
+export interface ReadingGoalResponse {
+  year: number;
+  target_books: number;
+  finished_count: number;
+  remaining: number;
+  expected_by_now: number;
+  on_track: boolean;
+  status_message: string;
+}
+
+export interface MonthlyStat {
+  month: number;
+  label: string;
+  short: string;
+  finished: number;
+  added: number;
+}
+
+export interface AuthorStat {
+  author: string;
+  count: number;
+}
+
+export interface StatsPageResponse {
+  year: number;
+  total_books: number;
+  books_finished: number;
+  books_added: number;
+  pages_read: number;
+  average_rating: number | null;
+  monthly: MonthlyStat[];
+  by_status: {
+    finished: number;
+    reading: number;
+    want_to_read: number;
+  };
+  top_authors: AuthorStat[];
+  available_years: number[];
 }
 
 export interface BooksStatsResponse {
@@ -51,6 +123,9 @@ export interface BooksListResponse {
 export interface ListBooksParams {
   status?: BookStatus;
   search?: string;
+  collection_id?: number;
+  tag_id?: number;
+  tag?: string;
   page?: number;
   limit?: number;
 }
@@ -77,6 +152,8 @@ export interface CreateBookPayload {
   notes?: string | null;
   started_at?: string | null;
   finished_at?: string | null;
+  page_count?: number | null;
+  current_page?: number;
 }
 
 export interface UpdateBookPayload {
@@ -90,6 +167,8 @@ export interface UpdateBookPayload {
   notes?: string | null;
   started_at?: string | null;
   finished_at?: string | null;
+  page_count?: number | null;
+  current_page?: number;
 }
 
 export interface BookQuote {
@@ -104,6 +183,57 @@ export interface BookQuote {
 export interface CreateQuotePayload {
   content: string;
   page_number?: number | null;
+}
+
+export interface CsvImportFailure {
+  row: number;
+  reason: string;
+}
+
+export interface CsvImportSummary {
+  added: number;
+  duplicates: number;
+  failed: CsvImportFailure[];
+}
+
+export interface ShareSettingsResponse {
+  enabled: boolean;
+  token: string | null;
+}
+
+export interface PublicShelfBook {
+  title: string;
+  author: string | null;
+  cover_url: string | null;
+  status: BookStatus;
+}
+
+export interface PublicShelfResponse {
+  owner_name: string;
+  counts: {
+    total: number;
+    want_to_read: number;
+    reading: number;
+    finished: number;
+  };
+  books: PublicShelfBook[];
+}
+
+export type AiActiveMode = 'chatgpt' | 'api_key' | 'none';
+
+export interface AiSettingsStatus {
+  chatgpt_connected: boolean;
+  chatgpt_email: string | null;
+  has_api_key: boolean;
+  api_key_last4: string | null;
+  active_mode: AiActiveMode;
+}
+
+export interface ChatMessageItem {
+  id: string;
+  role: 'user' | 'assistant';
+  content: string;
+  lookedUp?: string[];
 }
 
 export class ApiError extends Error {
@@ -124,7 +254,9 @@ export async function apiRequest<T>(
   init: RequestInit = {}
 ): Promise<T> {
   const headers = new Headers(init.headers);
-  if (init.body !== undefined && !headers.has('Content-Type')) {
+  const isFormData =
+    typeof FormData !== 'undefined' && init.body instanceof FormData;
+  if (init.body !== undefined && !isFormData && !headers.has('Content-Type')) {
     headers.set('Content-Type', 'application/json');
   }
 
@@ -193,6 +325,43 @@ export const authApi = {
       body: JSON.stringify(payload),
     });
   },
+
+  changeEmail(
+    email: string,
+    current_password: string
+  ): Promise<{ user: PublicUser }> {
+    return apiRequest<{ user: PublicUser }>('/api/auth/email', {
+      method: 'PATCH',
+      body: JSON.stringify({ email, current_password }),
+    });
+  },
+
+  changePassword(
+    current_password: string,
+    new_password: string
+  ): Promise<{ ok: boolean }> {
+    return apiRequest<{ ok: boolean }>('/api/auth/password', {
+      method: 'PATCH',
+      body: JSON.stringify({ current_password, new_password }),
+    });
+  },
+
+  deleteAccount(
+    confirmation: string,
+    current_password: string
+  ): Promise<{ deleted: boolean }> {
+    return apiRequest<{ deleted: boolean }>('/api/auth/account', {
+      method: 'DELETE',
+      body: JSON.stringify({ confirmation, current_password }),
+    });
+  },
+
+  disconnectChatGpt(mode?: 'plan_only'): Promise<{ ok: boolean }> {
+    return apiRequest<{ ok: boolean }>('/api/auth/chatgpt/disconnect', {
+      method: 'POST',
+      body: JSON.stringify(mode ? { mode } : {}),
+    });
+  },
 };
 
 export const booksApi = {
@@ -209,6 +378,15 @@ export const booksApi = {
     }
     if (params.search && params.search.trim().length > 0) {
       searchParams.set('search', params.search.trim());
+    }
+    if (params.collection_id !== undefined) {
+      searchParams.set('collection_id', String(params.collection_id));
+    }
+    if (params.tag_id !== undefined) {
+      searchParams.set('tag_id', String(params.tag_id));
+    }
+    if (params.tag && params.tag.trim().length > 0) {
+      searchParams.set('tag', params.tag.trim().toLowerCase());
     }
     if (params.page !== undefined) {
       searchParams.set('page', String(params.page));
@@ -286,5 +464,175 @@ export const booksApi = {
       `/api/books/${bookId}/quotes/${quoteId}`,
       { method: 'DELETE' }
     );
+  },
+
+  setCollections(
+    bookId: number,
+    collection_ids: number[]
+  ): Promise<{ collections: BookCollectionRef[] }> {
+    return apiRequest<{ collections: BookCollectionRef[] }>(
+      `/api/books/${bookId}/collections`,
+      {
+        method: 'PUT',
+        body: JSON.stringify({ collection_ids }),
+      }
+    );
+  },
+
+  addTag(
+    bookId: number,
+    name: string
+  ): Promise<{ tag: BookTagRef; tags: BookTagRef[] }> {
+    return apiRequest<{ tag: BookTagRef; tags: BookTagRef[] }>(
+      `/api/books/${bookId}/tags`,
+      {
+        method: 'POST',
+        body: JSON.stringify({ name }),
+      }
+    );
+  },
+
+  removeTag(
+    bookId: number,
+    tagId: number
+  ): Promise<{ deleted: boolean; id: number }> {
+    return apiRequest<{ deleted: boolean; id: number }>(
+      `/api/books/${bookId}/tags/${tagId}`,
+      { method: 'DELETE' }
+    );
+  },
+
+  uploadCover(bookId: number, file: File): Promise<{ book: Book }> {
+    const formData = new FormData();
+    formData.append('cover', file);
+    return apiRequest<{ book: Book }>(`/api/books/${bookId}/cover`, {
+      method: 'POST',
+      body: formData,
+    });
+  },
+
+  importCsv(file: File): Promise<CsvImportSummary> {
+    const formData = new FormData();
+    formData.append('file', file);
+    return apiRequest<CsvImportSummary>('/api/books/import', {
+      method: 'POST',
+      body: formData,
+    });
+  },
+
+  exportCsvUrl: '/api/books/export',
+};
+
+export const collectionsApi = {
+  list(): Promise<{ collections: CollectionSummary[] }> {
+    return apiRequest<{ collections: CollectionSummary[] }>('/api/collections', {
+      method: 'GET',
+    });
+  },
+
+  create(name: string): Promise<{ collection: CollectionSummary }> {
+    return apiRequest<{ collection: CollectionSummary }>('/api/collections', {
+      method: 'POST',
+      body: JSON.stringify({ name }),
+    });
+  },
+
+  rename(id: number, name: string): Promise<{ collection: CollectionSummary }> {
+    return apiRequest<{ collection: CollectionSummary }>(
+      `/api/collections/${id}`,
+      {
+        method: 'PATCH',
+        body: JSON.stringify({ name }),
+      }
+    );
+  },
+
+  remove(id: number): Promise<{ deleted: boolean; id: number }> {
+    return apiRequest<{ deleted: boolean; id: number }>(
+      `/api/collections/${id}`,
+      { method: 'DELETE' }
+    );
+  },
+};
+
+export const tagsApi = {
+  list(): Promise<{ tags: TagSummary[] }> {
+    return apiRequest<{ tags: TagSummary[] }>('/api/tags', {
+      method: 'GET',
+    });
+  },
+};
+
+export const goalsApi = {
+  get(year: number): Promise<ReadingGoalResponse> {
+    return apiRequest<ReadingGoalResponse>(`/api/goals/${year}`, {
+      method: 'GET',
+    });
+  },
+
+  update(year: number, target_books: number): Promise<ReadingGoalResponse> {
+    return apiRequest<ReadingGoalResponse>(`/api/goals/${year}`, {
+      method: 'PUT',
+      body: JSON.stringify({ target_books }),
+    });
+  },
+};
+
+export const statsApi = {
+  get(year?: number): Promise<StatsPageResponse> {
+    const url = year !== undefined ? `/api/stats?year=${year}` : '/api/stats';
+    return apiRequest<StatsPageResponse>(url, { method: 'GET' });
+  },
+};
+
+export const shareApi = {
+  get(): Promise<ShareSettingsResponse> {
+    return apiRequest<ShareSettingsResponse>('/api/share', {
+      method: 'GET',
+    });
+  },
+
+  setEnabled(enabled: boolean): Promise<ShareSettingsResponse> {
+    return apiRequest<ShareSettingsResponse>('/api/share', {
+      method: 'PUT',
+      body: JSON.stringify({ enabled }),
+    });
+  },
+
+  regenerate(): Promise<ShareSettingsResponse> {
+    return apiRequest<ShareSettingsResponse>('/api/share/regenerate', {
+      method: 'POST',
+    });
+  },
+};
+
+export const publicShelfApi = {
+  get(token: string, status?: BookStatus): Promise<PublicShelfResponse> {
+    const qs = status ? `?status=${encodeURIComponent(status)}` : '';
+    return apiRequest<PublicShelfResponse>(
+      `/api/public/shelf/${encodeURIComponent(token)}${qs}`,
+      { method: 'GET' }
+    );
+  },
+};
+
+export const aiSettingsApi = {
+  get(): Promise<AiSettingsStatus> {
+    return apiRequest<AiSettingsStatus>('/api/settings/ai', {
+      method: 'GET',
+    });
+  },
+
+  saveKey(api_key: string): Promise<AiSettingsStatus> {
+    return apiRequest<AiSettingsStatus>('/api/settings/ai/key', {
+      method: 'PUT',
+      body: JSON.stringify({ api_key }),
+    });
+  },
+
+  removeKey(): Promise<AiSettingsStatus> {
+    return apiRequest<AiSettingsStatus>('/api/settings/ai/key', {
+      method: 'DELETE',
+    });
   },
 };

@@ -148,6 +148,23 @@ function validateIsoDate(
   return { ok: true, data: trimmed };
 }
 
+function validatePageCount(value: unknown): ValidationResult<number | null> {
+  if (value === null) {
+    return { ok: true, data: null };
+  }
+  if (typeof value === 'number' && Number.isInteger(value) && value >= 1) {
+    return { ok: true, data: value };
+  }
+  return { ok: false, error: 'page_count must be a positive integer or null' };
+}
+
+function validateCurrentPage(value: unknown): ValidationResult<number> {
+  if (typeof value === 'number' && Number.isInteger(value) && value >= 0) {
+    return { ok: true, data: value };
+  }
+  return { ok: false, error: 'current_page must be a non-negative integer' };
+}
+
 const OPTIONAL_FIELD_VALIDATORS: {
   [K in Exclude<keyof UpdateBookInput, 'title'>]: (
     value: unknown
@@ -163,6 +180,8 @@ const OPTIONAL_FIELD_VALIDATORS: {
   notes: (v) => validateNullableString(v, 'notes', { maxLength: MAX_NOTES_LENGTH }),
   started_at: (v) => validateIsoDate(v, 'started_at'),
   finished_at: (v) => validateIsoDate(v, 'finished_at'),
+  page_count: validatePageCount,
+  current_page: validateCurrentPage,
 };
 
 /**
@@ -190,6 +209,8 @@ export function validateCreateBook(body: unknown): ValidationResult<CreateBookIn
     notes: null,
     started_at: null,
     finished_at: null,
+    page_count: null,
+    current_page: 0,
   };
 
   for (const key of Object.keys(OPTIONAL_FIELD_VALIDATORS) as Array<
@@ -203,6 +224,13 @@ export function validateCreateBook(body: unknown): ValidationResult<CreateBookIn
       return result;
     }
     (data as unknown as Record<string, unknown>)[key] = result.data;
+  }
+
+  if (data.page_count !== null && data.current_page > data.page_count) {
+    return {
+      ok: false,
+      error: `current_page (${data.current_page}) cannot exceed page_count (${data.page_count})`,
+    };
   }
 
   return { ok: true, data };
@@ -249,6 +277,9 @@ export function validateUpdateBook(body: unknown): ValidationResult<UpdateBookIn
 export interface ListBooksQuery {
   status?: BookStatus;
   search?: string;
+  collection_id?: number;
+  tag_id?: number;
+  tag?: string;
   page: number;
   limit: number;
 }
@@ -279,6 +310,35 @@ export function validateListBooksQuery(
     }
   }
 
+  let collectionId: number | undefined;
+  if (query.collection_id !== undefined && query.collection_id !== '') {
+    const colResult = parsePositiveInt(query.collection_id, 'collection_id');
+    if (!colResult.ok) {
+      return colResult;
+    }
+    collectionId = colResult.data;
+  }
+
+  let tagId: number | undefined;
+  if (query.tag_id !== undefined && query.tag_id !== '') {
+    const tagIdResult = parsePositiveInt(query.tag_id, 'tag_id');
+    if (!tagIdResult.ok) {
+      return tagIdResult;
+    }
+    tagId = tagIdResult.data;
+  }
+
+  let tag: string | undefined;
+  if (query.tag !== undefined) {
+    if (typeof query.tag !== 'string') {
+      return { ok: false, error: 'tag must be a string' };
+    }
+    const normalized = query.tag.trim().toLowerCase();
+    if (normalized.length > 0) {
+      tag = normalized;
+    }
+  }
+
   let page = DEFAULT_PAGE;
   if (query.page !== undefined && query.page !== '') {
     const pageResult = parsePositiveInt(query.page, 'page');
@@ -300,7 +360,18 @@ export function validateListBooksQuery(
     limit = limitResult.data;
   }
 
-  return { ok: true, data: { status, search, page, limit } };
+  return {
+    ok: true,
+    data: {
+      status,
+      search,
+      collection_id: collectionId,
+      tag_id: tagId,
+      tag,
+      page,
+      limit,
+    },
+  };
 }
 
 /**
@@ -341,4 +412,48 @@ export function validateCreateQuote(
       page_number: pageNumber,
     },
   };
+}
+
+const MAX_TAG_LENGTH = 50;
+
+/**
+ * Validates payload for PUT /api/books/:id/collections.
+ */
+export function validateSetBookCollections(
+  body: unknown
+): ValidationResult<number[]> {
+  if (!isPlainObject(body) || !Array.isArray(body.collection_ids)) {
+    return { ok: false, error: 'collection_ids must be an array of integers' };
+  }
+
+  const ids: number[] = [];
+  for (const item of body.collection_ids) {
+    const parsed = parsePositiveInt(item, 'collection_ids');
+    if (!parsed.ok) {
+      return { ok: false, error: 'collection_ids must contain positive integers' };
+    }
+    ids.push(parsed.data);
+  }
+
+  return { ok: true, data: Array.from(new Set(ids)) };
+}
+
+/**
+ * Validates payload for POST /api/books/:id/tags.
+ */
+export function validateAddTag(body: unknown): ValidationResult<string> {
+  if (!isPlainObject(body)) {
+    return { ok: false, error: 'Request body must be a JSON object' };
+  }
+  if (typeof body.name !== 'string' || body.name.trim().length === 0) {
+    return { ok: false, error: 'Tag name is required' };
+  }
+  const normalized = body.name.trim().toLowerCase();
+  if (normalized.length > MAX_TAG_LENGTH) {
+    return {
+      ok: false,
+      error: `Tag name must be at most ${MAX_TAG_LENGTH} characters`,
+    };
+  }
+  return { ok: true, data: normalized };
 }

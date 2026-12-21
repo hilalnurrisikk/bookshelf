@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ApiError, authApi } from '@/lib/api';
@@ -74,6 +74,26 @@ export function AuthSplitCard({ mode }: AuthSplitCardProps) {
   const [submitting, setSubmitting] = useState(false);
 
   const isSignup = mode === 'signup';
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    const chatgptParam = params.get('chatgpt');
+    const chatgptError = params.get('chatgpt_error');
+    if (chatgptParam === 'not_configured') {
+      setError('Sign in with ChatGPT is not configured on this server yet.');
+    } else if (chatgptError === 'email_exists_link_in_settings') {
+      setError(
+        'An account with this email already exists. Please log in with your password and link ChatGPT in Settings.'
+      );
+    } else if (chatgptError === 'subscription_sharing_user_not_eligible') {
+      setError('Your ChatGPT account is not eligible for plan sharing.');
+    } else if (chatgptError === 'subscription_sharing_usage_limit_exceeded') {
+      setError('Your ChatGPT usage limit has been reached. Please try again later.');
+    } else if (chatgptError) {
+      setError('Could not sign in with ChatGPT. Please try again.');
+    }
+  }, []);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -233,6 +253,27 @@ export function AuthSplitCard({ mode }: AuthSplitCardProps) {
               </p>
             )}
           </form>
+
+          <div className="mt-6">
+            <div className="relative flex items-center justify-center">
+              <div className="w-full border-t border-periwinkle-100" />
+              <span className="bg-white px-3 text-xs font-medium text-ink-600">
+                or
+              </span>
+              <div className="w-full border-t border-periwinkle-100" />
+            </div>
+
+            <a
+              href="/api/auth/chatgpt/start"
+              className="mt-4 flex w-full items-center justify-center gap-2 rounded-full border border-periwinkle-200 bg-white px-6 py-3 text-sm font-medium text-ink-900 shadow-xs transition hover:bg-[#E5E8FA]/45"
+            >
+              Continue with ChatGPT
+            </a>
+            <p className="mt-2.5 text-center text-xs leading-relaxed text-ink-600">
+              ChatGPT shares only your name and email with Bookshelf. It does not
+              share your chats.
+            </p>
+          </div>
 
           <p className="mt-6 text-center text-sm text-ink-600">
             {isSignup ? 'Already have an account? ' : "Don't have an account? "}

@@ -1,11 +1,20 @@
-import { Router } from 'express';
+import { Router, type NextFunction, type Request, type Response } from 'express';
 import type Database from 'better-sqlite3';
-import type { Book, BookQuote } from '../types';
+import multer from 'multer';
+import type {
+  Book,
+  BookCollectionRef,
+  BookQuote,
+  BookTagRef,
+  BookWithRelations,
+} from '../types';
 import {
   parsePositiveInt,
+  validateAddTag,
   validateCreateBook,
   validateCreateQuote,
   validateListBooksQuery,
+  validateSetBookCollections,
   validateUpdateBook,
 } from '../validation/books';
 import {
@@ -15,6 +24,18 @@ import {
   searchGoogleBooks,
   type FetchLike,
 } from '../services/googleBooks';
+import {
+  createBooksCsvStream,
+  importBooksFromCsv,
+  MAX_CSV_BYTES,
+} from '../services/csvBooks';
+import {
+  deleteLocalCoverIfPresent,
+  InvalidCoverError,
+  MAX_COVER_BYTES,
+  resolveUploadDir,
+  saveCoverBuffer,
+} from '../services/uploads';
 
 const RECENT_BOOKS_LIMIT = 6;
 const UPDATABLE_COLUMNS = [
@@ -29,10 +50,73 @@ const UPDATABLE_COLUMNS = [
   'notes',
   'started_at',
   'finished_at',
+  'page_count',
+  'current_page',
 ] as const;
 
 function getTodayDateString(): string {
   return new Date().toISOString().slice(0, 10);
+}
+
+function attachCollectionsAndTags(
+  db: Database.Database,
+  userId: number,
+  books: Book[]
+): BookWithRelations[] {
+  if (books.length === 0) {
+    return [];
+  }
+
+  const bookIds = books.map((b) => b.id);
+  const placeholders = bookIds.map(() => '?').join(', ');
+
+  const colRows = db
+    .prepare(
+      `SELECT bc.book_id, c.id, c.name
+      FROM book_collections bc
+      INNER JOIN collections c ON c.id = bc.collection_id AND c.user_id = ?
+      WHERE bc.book_id IN (${placeholders})
+      ORDER BY c.name ASC`
+    )
+    .all(userId, ...bookIds) as Array<{
+    book_id: number;
+    id: number;
+    name: string;
+  }>;
+
+  const tagRows = db
+    .prepare(
+      `SELECT bt.book_id, t.id, t.name
+      FROM book_tags bt
+      INNER JOIN tags t ON t.id = bt.tag_id AND t.user_id = ?
+      WHERE bt.book_id IN (${placeholders})
+      ORDER BY t.name ASC`
+    )
+    .all(userId, ...bookIds) as Array<{
+    book_id: number;
+    id: number;
+    name: string;
+  }>;
+
+  const collectionsByBook = new Map<number, BookCollectionRef[]>();
+  for (const row of colRows) {
+    const list = collectionsByBook.get(row.book_id) ?? [];
+    list.push({ id: row.id, name: row.name });
+    collectionsByBook.set(row.book_id, list);
+  }
+
+  const tagsByBook = new Map<number, BookTagRef[]>();
+  for (const row of tagRows) {
+    const list = tagsByBook.get(row.book_id) ?? [];
+    list.push({ id: row.id, name: row.name });
+    tagsByBook.set(row.book_id, list);
+  }
+
+  return books.map((book) => ({
+    ...book,
+    collections: collectionsByBook.get(book.id) ?? [],
+    tags: tagsByBook.get(book.id) ?? [],
+  }));
 }
 
 function escapeLikePattern(term: string): string {
@@ -50,6 +134,32 @@ function isUniqueConstraintError(err: unknown): boolean {
 
 export interface BooksRouterOptions {
   fetchFn?: FetchLike;
+  uploadDir?: string;
+}
+
+function handleSingleFileUpload(
+  fieldName: string,
+  maxBytes: number,
+  tooLargeMessage: string
+) {
+  const uploader = multer({
+    storage: multer.memoryStorage(),
+    limits: { fileSize: maxBytes },
+  }).single(fieldName);
+
+  return (req: Request, res: Response, next: NextFunction) => {
+    uploader(req, res, (err: unknown) => {
+      if (!err) {
+        next();
+        return;
+      }
+      if (err instanceof multer.MulterError && err.code === 'LIMIT_FILE_SIZE') {
+        res.status(400).json({ error: tooLargeMessage });
+        return;
+      }
+      res.status(400).json({ error: 'Invalid file upload' });
+    });
+  };
 }
 
 /**
@@ -60,6 +170,64 @@ export function createBooksRouter(
   options: BooksRouterOptions = {}
 ): Router {
   const router = Router();
+  const uploadDir = options.uploadDir ?? resolveUploadDir();
+
+  router.get('/export', (req, res) => {
+    const userId = req.userId!;
+    const books = db
+      .prepare(
+        `SELECT * FROM books
+        WHERE user_id = ?
+        ORDER BY created_at DESC, id DESC`
+      )
+      .all(userId) as Book[];
+
+    res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+    res.setHeader(
+      'Content-Disposition',
+      'attachment; filename="bookshelf-export.csv"'
+    );
+
+    const stream = createBooksCsvStream(books);
+    stream.pipe(res);
+  });
+
+  router.post(
+    '/import',
+    handleSingleFileUpload('file', MAX_CSV_BYTES, 'CSV file must be 2 MB or smaller'),
+    (req, res) => {
+      const userId = req.userId!;
+      if (!req.file) {
+        res.status(400).json({ error: 'Please upload a CSV file' });
+        return;
+      }
+
+      const lowerName = req.file.originalname.toLowerCase();
+      const lowerMime = req.file.mimetype.toLowerCase();
+      const looksCsv =
+        lowerName.endsWith('.csv') ||
+        lowerMime.includes('csv') ||
+        lowerMime === 'text/plain' ||
+        lowerMime === 'application/vnd.ms-excel';
+
+      if (!looksCsv) {
+        res.status(400).json({ error: 'Only CSV files are supported' });
+        return;
+      }
+
+      try {
+        const summary = importBooksFromCsv(db, userId, req.file.buffer);
+        res.status(200).json(summary);
+      } catch (err) {
+        res.status(400).json({
+          error:
+            err instanceof Error
+              ? err.message
+              : 'Could not import CSV file.',
+        });
+      }
+    }
+  );
 
   router.get('/search', async (req, res, next) => {
     const userId = req.userId!;
@@ -182,35 +350,75 @@ export function createBooksRouter(
       return;
     }
 
-    const { status, search, page, limit } = parsedQuery.data;
-    const conditions: string[] = ['user_id = ?'];
-    const params: unknown[] = [userId];
+    const { status, search, collection_id, tag_id, tag, page, limit } =
+      parsedQuery.data;
+
+    // Build SQL params in exact clause order (JOINs first, then WHERE)
+    const joinParams: unknown[] = [];
+    const whereParams: unknown[] = [userId];
+    const joinClauses: string[] = [];
+    const whereClauses: string[] = ['books.user_id = ?'];
+
+    if (collection_id !== undefined) {
+      joinClauses.push(
+        'INNER JOIN book_collections bc ON bc.book_id = books.id AND bc.collection_id = ?',
+        'INNER JOIN collections c ON c.id = bc.collection_id AND c.user_id = ?'
+      );
+      joinParams.push(collection_id, userId);
+    }
+
+    if (tag_id !== undefined || tag !== undefined) {
+      joinClauses.push(
+        'INNER JOIN book_tags bt ON bt.book_id = books.id',
+        'INNER JOIN tags t ON t.id = bt.tag_id AND t.user_id = ?'
+      );
+      joinParams.push(userId);
+      if (tag_id !== undefined) {
+        whereClauses.push('t.id = ?');
+        whereParams.push(tag_id);
+      }
+      if (tag !== undefined) {
+        whereClauses.push('t.name = ?');
+        whereParams.push(tag);
+      }
+    }
 
     if (status !== undefined) {
-      conditions.push('status = ?');
-      params.push(status);
+      whereClauses.push('books.status = ?');
+      whereParams.push(status);
     }
 
     if (search !== undefined) {
-      conditions.push("title LIKE ? ESCAPE '\\'");
-      params.push(`%${escapeLikePattern(search)}%`);
+      whereClauses.push("books.title LIKE ? ESCAPE '\\'");
+      whereParams.push(`%${escapeLikePattern(search)}%`);
     }
 
-    const whereClause = conditions.join(' AND ');
+    const joinSql = joinClauses.join(' ');
+    const whereSql = whereClauses.join(' AND ');
+    const queryParams = [...joinParams, ...whereParams];
 
     const countRow = db
-      .prepare(`SELECT COUNT(*) AS total FROM books WHERE ${whereClause}`)
-      .get(...params) as { total: number };
+      .prepare(
+        `SELECT COUNT(DISTINCT books.id) AS total
+        FROM books
+        ${joinSql}
+        WHERE ${whereSql}`
+      )
+      .get(...queryParams) as { total: number };
 
     const offset = (page - 1) * limit;
-    const books = db
+    const rawBooks = db
       .prepare(
-        `SELECT * FROM books
-        WHERE ${whereClause}
-        ORDER BY created_at DESC, id DESC
+        `SELECT DISTINCT books.*
+        FROM books
+        ${joinSql}
+        WHERE ${whereSql}
+        ORDER BY books.created_at DESC, books.id DESC
         LIMIT ? OFFSET ?`
       )
-      .all(...params, limit, offset) as Book[];
+      .all(...queryParams, limit, offset) as Book[];
+
+    const books = attachCollectionsAndTags(db, userId, rawBooks);
 
     res.status(200).json({
       books,
@@ -229,8 +437,20 @@ export function createBooksRouter(
       return;
     }
 
+    /**
+     * Status transition defaults on creation:
+     * - Want to read: current_page defaults to 0, finished_at is null unless explicitly provided.
+     * - Reading: keeps current_page, auto-sets started_at to today if empty, clears finished_at.
+     * - Finished: sets current_page = page_count (100%) if page_count is known and current_page was not explicitly set,
+     *   auto-sets finished_at to today if empty, and backfills started_at = finished_at if empty.
+     */
     const data = parsedBody.data;
     const today = getTodayDateString();
+    const explicitCurrentPage =
+      typeof req.body === 'object' &&
+      req.body !== null &&
+      'current_page' in req.body;
+
     if (data.status === 'Reading') {
       if (data.started_at === null) {
         data.started_at = today;
@@ -239,6 +459,12 @@ export function createBooksRouter(
     } else if (data.status === 'Finished') {
       if (data.finished_at === null) {
         data.finished_at = today;
+      }
+      if (data.started_at === null) {
+        data.started_at = data.finished_at;
+      }
+      if (!explicitCurrentPage && data.page_count !== null) {
+        data.current_page = data.page_count;
       }
     }
 
@@ -259,8 +485,8 @@ export function createBooksRouter(
       const result = db
         .prepare(
           `INSERT INTO books (
-            user_id, google_id, title, author, description, cover_url, year, status, rating, notes, started_at, finished_at
-          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+            user_id, google_id, title, author, description, cover_url, year, status, rating, notes, started_at, finished_at, page_count, current_page
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
         )
         .run(
           userId,
@@ -274,7 +500,9 @@ export function createBooksRouter(
           data.rating,
           data.notes,
           data.started_at,
-          data.finished_at
+          data.finished_at,
+          data.page_count,
+          data.current_page
         );
 
       const book = db
@@ -310,7 +538,8 @@ export function createBooksRouter(
       return;
     }
 
-    res.status(200).json({ book });
+    const [bookWithRelations] = attachCollectionsAndTags(db, userId, [book]);
+    res.status(200).json({ book: bookWithRelations });
   });
 
   router.patch('/:id', (req, res) => {
@@ -336,10 +565,27 @@ export function createBooksRouter(
       return;
     }
 
+    /**
+     * Status transition rules on update:
+     * - Want to read: resets current_page = 0 and finished_at = null unless explicitly provided.
+     * - Reading: keeps existing current_page, sets started_at = today if empty, clears finished_at = null.
+     * - Finished: sets current_page = page_count (100%) if page_count is known and current_page not explicitly sent;
+     *   sets finished_at = today if empty; sets started_at = finished_at if started_at is empty.
+     */
     const updates = { ...parsedBody.data };
+    const effectivePageCount =
+      updates.page_count !== undefined ? updates.page_count : existing.page_count;
+
     if (updates.status !== undefined) {
       const today = getTodayDateString();
-      if (updates.status === 'Reading') {
+      if (updates.status === 'Want to read') {
+        if (updates.current_page === undefined) {
+          updates.current_page = 0;
+        }
+        if (updates.finished_at === undefined) {
+          updates.finished_at = null;
+        }
+      } else if (updates.status === 'Reading') {
         if (updates.started_at === undefined && existing.started_at === null) {
           updates.started_at = today;
         }
@@ -347,10 +593,39 @@ export function createBooksRouter(
           updates.finished_at = null;
         }
       } else if (updates.status === 'Finished') {
+        const resolvedFinishedAt =
+          updates.finished_at !== undefined
+            ? updates.finished_at
+            : existing.finished_at ?? today;
         if (updates.finished_at === undefined && existing.finished_at === null) {
-          updates.finished_at = today;
+          updates.finished_at = resolvedFinishedAt;
+        }
+        if (
+          updates.started_at === undefined &&
+          existing.started_at === null &&
+          resolvedFinishedAt !== null
+        ) {
+          updates.started_at = resolvedFinishedAt;
+        }
+        if (updates.current_page === undefined && effectivePageCount !== null) {
+          updates.current_page = effectivePageCount;
         }
       }
+    }
+
+    const effectiveCurrentPage =
+      updates.current_page !== undefined
+        ? updates.current_page
+        : existing.current_page;
+
+    if (
+      effectivePageCount !== null &&
+      effectiveCurrentPage > effectivePageCount
+    ) {
+      res.status(400).json({
+        error: `current_page (${effectiveCurrentPage}) cannot exceed page_count (${effectivePageCount})`,
+      });
+      return;
     }
 
     const setClauses: string[] = [];
@@ -394,17 +669,76 @@ export function createBooksRouter(
       return;
     }
 
-    const result = db
-      .prepare('DELETE FROM books WHERE id = ? AND user_id = ?')
-      .run(idResult.data, userId);
+    const existing = db
+      .prepare('SELECT id, cover_url FROM books WHERE id = ? AND user_id = ?')
+      .get(idResult.data, userId) as { id: number; cover_url: string | null } | undefined;
 
-    if (result.changes === 0) {
+    if (!existing) {
       res.status(404).json({ error: 'Book not found' });
       return;
     }
 
+    db.prepare('DELETE FROM books WHERE id = ? AND user_id = ?').run(
+      idResult.data,
+      userId
+    );
+    deleteLocalCoverIfPresent(existing.cover_url, uploadDir);
+
     res.status(200).json({ deleted: true, id: idResult.data });
   });
+
+  router.post(
+    '/:id/cover',
+    handleSingleFileUpload(
+      'cover',
+      MAX_COVER_BYTES,
+      'Cover image must be 2 MB or smaller'
+    ),
+    (req, res) => {
+      const userId = req.userId!;
+      const idResult = parsePositiveInt(req.params.id, 'id');
+      if (!idResult.ok) {
+        res.status(400).json({ error: idResult.error });
+        return;
+      }
+
+      if (!req.file) {
+        res.status(400).json({ error: 'Cover image file is required' });
+        return;
+      }
+
+      const existing = db
+        .prepare('SELECT * FROM books WHERE id = ? AND user_id = ?')
+        .get(idResult.data, userId) as Book | undefined;
+
+      if (!existing) {
+        res.status(404).json({ error: 'Book not found' });
+        return;
+      }
+
+      try {
+        const saved = saveCoverBuffer(req.file.buffer, uploadDir);
+        db.prepare(
+          "UPDATE books SET cover_url = ?, updated_at = datetime('now') WHERE id = ? AND user_id = ?"
+        ).run(saved.coverUrl, idResult.data, userId);
+
+        deleteLocalCoverIfPresent(existing.cover_url, uploadDir);
+
+        const updated = db
+          .prepare('SELECT * FROM books WHERE id = ? AND user_id = ?')
+          .get(idResult.data, userId) as Book;
+        const [bookWithRelations] = attachCollectionsAndTags(db, userId, [updated]);
+
+        res.status(200).json({ book: bookWithRelations });
+      } catch (err) {
+        if (err instanceof InvalidCoverError) {
+          res.status(400).json({ error: err.message });
+          return;
+        }
+        throw err;
+      }
+    }
+  );
 
   router.get('/:id/quotes', (req, res) => {
     const userId = req.userId!;
@@ -497,6 +831,161 @@ export function createBooksRouter(
     }
 
     res.status(200).json({ deleted: true, id: quoteIdResult.data });
+  });
+
+  router.put('/:id/collections', (req, res) => {
+    const userId = req.userId!;
+    const bookIdResult = parsePositiveInt(req.params.id, 'id');
+    if (!bookIdResult.ok) {
+      res.status(400).json({ error: bookIdResult.error });
+      return;
+    }
+
+    const parsedIds = validateSetBookCollections(req.body);
+    if (!parsedIds.ok) {
+      res.status(400).json({ error: parsedIds.error });
+      return;
+    }
+
+    const ownedBook = db
+      .prepare('SELECT id FROM books WHERE id = ? AND user_id = ?')
+      .get(bookIdResult.data, userId);
+
+    if (!ownedBook) {
+      res.status(404).json({ error: 'Book not found' });
+      return;
+    }
+
+    const collectionIds = parsedIds.data;
+    if (collectionIds.length > 0) {
+      const placeholders = collectionIds.map(() => '?').join(', ');
+      const ownedCollections = db
+        .prepare(
+          `SELECT id FROM collections WHERE user_id = ? AND id IN (${placeholders})`
+        )
+        .all(userId, ...collectionIds) as Array<{ id: number }>;
+
+      if (ownedCollections.length !== collectionIds.length) {
+        res.status(404).json({ error: 'One or more collections were not found' });
+        return;
+      }
+    }
+
+    const replaceCollections = db.transaction((ids: number[]) => {
+      db.prepare('DELETE FROM book_collections WHERE book_id = ?').run(
+        bookIdResult.data
+      );
+      const insertStmt = db.prepare(
+        'INSERT OR IGNORE INTO book_collections (book_id, collection_id) VALUES (?, ?)'
+      );
+      for (const colId of ids) {
+        insertStmt.run(bookIdResult.data, colId);
+      }
+    });
+
+    replaceCollections(collectionIds);
+
+    const collections = db
+      .prepare(
+        `SELECT c.id, c.name
+        FROM book_collections bc
+        INNER JOIN collections c ON c.id = bc.collection_id AND c.user_id = ?
+        WHERE bc.book_id = ?
+        ORDER BY c.name ASC`
+      )
+      .all(userId, bookIdResult.data) as BookCollectionRef[];
+
+    res.status(200).json({ collections });
+  });
+
+  router.post('/:id/tags', (req, res) => {
+    const userId = req.userId!;
+    const bookIdResult = parsePositiveInt(req.params.id, 'id');
+    if (!bookIdResult.ok) {
+      res.status(400).json({ error: bookIdResult.error });
+      return;
+    }
+
+    const parsedTag = validateAddTag(req.body);
+    if (!parsedTag.ok) {
+      res.status(400).json({ error: parsedTag.error });
+      return;
+    }
+
+    const ownedBook = db
+      .prepare('SELECT id FROM books WHERE id = ? AND user_id = ?')
+      .get(bookIdResult.data, userId);
+
+    if (!ownedBook) {
+      res.status(404).json({ error: 'Book not found' });
+      return;
+    }
+
+    const tagName = parsedTag.data;
+    db.prepare('INSERT OR IGNORE INTO tags (user_id, name) VALUES (?, ?)').run(
+      userId,
+      tagName
+    );
+    const tagRow = db
+      .prepare('SELECT id, name FROM tags WHERE user_id = ? AND name = ?')
+      .get(userId, tagName) as BookTagRef;
+
+    db.prepare(
+      'INSERT OR IGNORE INTO book_tags (book_id, tag_id) VALUES (?, ?)'
+    ).run(bookIdResult.data, tagRow.id);
+
+    const tags = db
+      .prepare(
+        `SELECT t.id, t.name
+        FROM book_tags bt
+        INNER JOIN tags t ON t.id = bt.tag_id AND t.user_id = ?
+        WHERE bt.book_id = ?
+        ORDER BY t.name ASC`
+      )
+      .all(userId, bookIdResult.data) as BookTagRef[];
+
+    res.status(201).json({ tag: tagRow, tags });
+  });
+
+  router.delete('/:id/tags/:tagId', (req, res) => {
+    const userId = req.userId!;
+    const bookIdResult = parsePositiveInt(req.params.id, 'id');
+    if (!bookIdResult.ok) {
+      res.status(400).json({ error: bookIdResult.error });
+      return;
+    }
+
+    const tagIdResult = parsePositiveInt(req.params.tagId, 'tagId');
+    if (!tagIdResult.ok) {
+      res.status(400).json({ error: tagIdResult.error });
+      return;
+    }
+
+    const ownedBook = db
+      .prepare('SELECT id FROM books WHERE id = ? AND user_id = ?')
+      .get(bookIdResult.data, userId);
+
+    if (!ownedBook) {
+      res.status(404).json({ error: 'Book not found' });
+      return;
+    }
+
+    const result = db
+      .prepare('DELETE FROM book_tags WHERE book_id = ? AND tag_id = ?')
+      .run(bookIdResult.data, tagIdResult.data);
+
+    if (result.changes === 0) {
+      res.status(404).json({ error: 'Tag not found on this book' });
+      return;
+    }
+
+    db.prepare(
+      `DELETE FROM tags
+      WHERE id = ? AND user_id = ?
+        AND NOT EXISTS (SELECT 1 FROM book_tags WHERE tag_id = ?)`
+    ).run(tagIdResult.data, userId, tagIdResult.data);
+
+    res.status(200).json({ deleted: true, id: tagIdResult.data });
   });
 
   return router;

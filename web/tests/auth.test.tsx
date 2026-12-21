@@ -11,6 +11,7 @@ const mockRouter = {
 
 vi.mock('next/navigation', () => ({
   useRouter: () => mockRouter,
+  usePathname: () => '/',
 }));
 
 vi.mock('next/link', () => ({
@@ -218,6 +219,17 @@ describe('Frontend Auth & Session Protection', () => {
       .mockResolvedValueOnce(
         jsonResponse({ books: [], total: 0, page: 1, limit: 6, totalPages: 0 })
       )
+      .mockResolvedValueOnce(
+        jsonResponse({
+          year: 2026,
+          target_books: 12,
+          finished_count: 0,
+          remaining: 12,
+          expected_by_now: 0,
+          on_track: true,
+          status_message: 'You are on track for this year.',
+        })
+      )
       .mockResolvedValueOnce(jsonResponse({ ok: true }, 200));
 
     const user = userEvent.setup();
@@ -284,6 +296,17 @@ describe('Frontend Auth & Session Protection', () => {
       )
       .mockResolvedValueOnce(
         jsonResponse({ books: [], total: 0, page: 1, limit: 6, totalPages: 0 })
+      )
+      .mockResolvedValueOnce(
+        jsonResponse({
+          year: 2026,
+          target_books: 12,
+          finished_count: 0,
+          remaining: 12,
+          expected_by_now: 0,
+          on_track: true,
+          status_message: 'You are on track for this year.',
+        })
       );
 
     render(<DashboardPage />);
@@ -314,6 +337,17 @@ describe('Frontend Auth & Session Protection', () => {
       )
       .mockResolvedValueOnce(
         jsonResponse({ books: [], total: 0, page: 1, limit: 6, totalPages: 0 })
+      )
+      .mockResolvedValueOnce(
+        jsonResponse({
+          year: 2026,
+          target_books: 12,
+          finished_count: 0,
+          remaining: 12,
+          expected_by_now: 0,
+          on_track: true,
+          status_message: 'You are on track for this year.',
+        })
       )
       .mockResolvedValueOnce(
         jsonResponse({ error: 'Current password is incorrect' }, 400)

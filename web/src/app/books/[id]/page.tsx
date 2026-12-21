@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { AuthGuard } from '@/components/AuthGuard';
@@ -10,9 +10,13 @@ import { PageShell } from '@/components/PageShell';
 import {
   ApiError,
   booksApi,
+  collectionsApi,
   type Book,
+  type BookCollectionRef,
   type BookQuote,
   type BookStatus,
+  type BookTagRef,
+  type CollectionSummary,
   type PublicUser,
 } from '@/lib/api';
 
@@ -73,8 +77,16 @@ function BookDetailContent({ user }: { user: PublicUser }) {
   const [notes, setNotes] = useState('');
   const [startedAt, setStartedAt] = useState('');
   const [finishedAt, setFinishedAt] = useState('');
+  const [currentPage, setCurrentPage] = useState('0');
+  const [pageCount, setPageCount] = useState('');
   const [quotes, setQuotes] = useState<BookQuote[]>([]);
   const [activeNotesTab, setActiveNotesTab] = useState<'notes' | 'quotes'>('notes');
+  const [allCollections, setAllCollections] = useState<CollectionSummary[]>([]);
+  const [bookCollections, setBookCollections] = useState<BookCollectionRef[]>([]);
+  const [bookTags, setBookTags] = useState<BookTagRef[]>([]);
+  const [newTagInput, setNewTagInput] = useState('');
+  const [updatingCollections, setUpdatingCollections] = useState(false);
+  const [updatingTags, setUpdatingTags] = useState(false);
   const [savingStatus, setSavingStatus] = useState(false);
   const [savingDetails, setSavingDetails] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
@@ -82,6 +94,9 @@ function BookDetailContent({ user }: { user: PublicUser }) {
 
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [uploadingCover, setUploadingCover] = useState(false);
+  const [coverError, setCoverError] = useState<string | null>(null);
+  const coverInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (!validId) {
@@ -97,9 +112,10 @@ function BookDetailContent({ user }: { user: PublicUser }) {
       setNotFound(false);
       setLoadError(null);
       try {
-        const [res, quotesRes] = await Promise.all([
+        const [res, quotesRes, collectionsRes] = await Promise.all([
           booksApi.get(bookId),
           booksApi.getQuotes(bookId).catch(() => ({ quotes: [] })),
+          collectionsApi.list().catch(() => ({ collections: [] })),
         ]);
         if (!active) return;
         setBook(res.book);
@@ -107,7 +123,12 @@ function BookDetailContent({ user }: { user: PublicUser }) {
         setNotes(res.book.notes ?? '');
         setStartedAt(res.book.started_at ?? '');
         setFinishedAt(res.book.finished_at ?? '');
+        setCurrentPage(String(res.book.current_page ?? 0));
+        setPageCount(res.book.page_count !== null ? String(res.book.page_count) : '');
         setQuotes(quotesRes.quotes);
+        setAllCollections(collectionsRes.collections);
+        setBookCollections(res.book.collections ?? []);
+        setBookTags(res.book.tags ?? []);
       } catch (err) {
         if (!active) return;
         if (err instanceof ApiError && err.status === 404) {
@@ -144,6 +165,10 @@ function BookDetailContent({ user }: { user: PublicUser }) {
       setBook(updated.book);
       setStartedAt(updated.book.started_at ?? '');
       setFinishedAt(updated.book.finished_at ?? '');
+      setCurrentPage(String(updated.book.current_page ?? 0));
+      setPageCount(
+        updated.book.page_count !== null ? String(updated.book.page_count) : ''
+      );
       setFeedback('Status updated.');
     } catch (err) {
       setActionError(
@@ -160,6 +185,31 @@ function BookDetailContent({ user }: { user: PublicUser }) {
     event.preventDefault();
     if (!book) return;
 
+    const trimmedPageCount = pageCount.trim();
+    const parsedPageCount =
+      trimmedPageCount.length > 0 ? Number(trimmedPageCount) : null;
+    if (
+      parsedPageCount !== null &&
+      (!Number.isInteger(parsedPageCount) || parsedPageCount < 1)
+    ) {
+      setActionError('Page count must be a positive integer.');
+      return;
+    }
+
+    const parsedCurrentPage =
+      currentPage.trim().length > 0 ? Number(currentPage.trim()) : 0;
+    if (!Number.isInteger(parsedCurrentPage) || parsedCurrentPage < 0) {
+      setActionError('Current page must be a non-negative integer.');
+      return;
+    }
+
+    if (parsedPageCount !== null && parsedCurrentPage > parsedPageCount) {
+      setActionError(
+        `Current page (${parsedCurrentPage}) cannot exceed page count (${parsedPageCount}).`
+      );
+      return;
+    }
+
     setSavingDetails(true);
     setFeedback(null);
     setActionError(null);
@@ -169,12 +219,18 @@ function BookDetailContent({ user }: { user: PublicUser }) {
         notes: notes.trim().length > 0 ? notes : null,
         started_at: startedAt || null,
         finished_at: finishedAt || null,
+        page_count: parsedPageCount,
+        current_page: parsedCurrentPage,
       });
       setBook(updated.book);
       setRating(updated.book.rating);
       setNotes(updated.book.notes ?? '');
       setStartedAt(updated.book.started_at ?? '');
       setFinishedAt(updated.book.finished_at ?? '');
+      setCurrentPage(String(updated.book.current_page ?? 0));
+      setPageCount(
+        updated.book.page_count !== null ? String(updated.book.page_count) : ''
+      );
       setFeedback('Changes saved.');
     } catch (err) {
       setActionError(
@@ -182,6 +238,34 @@ function BookDetailContent({ user }: { user: PublicUser }) {
       );
     } finally {
       setSavingDetails(false);
+    }
+  }
+
+  async function handleCoverFileChange(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file || !book) return;
+
+    setCoverError(null);
+    setFeedback(null);
+    if (file.size > 2 * 1024 * 1024) {
+      setCoverError('Cover image must be 2 MB or smaller.');
+      return;
+    }
+
+    setUploadingCover(true);
+    try {
+      const updated = await booksApi.uploadCover(book.id, file);
+      setBook(updated.book);
+      setFeedback('Cover updated.');
+    } catch (err) {
+      setCoverError(
+        err instanceof ApiError
+          ? err.message
+          : 'Could not upload cover image.'
+      );
+    } finally {
+      setUploadingCover(false);
     }
   }
 
@@ -198,6 +282,63 @@ function BookDetailContent({ user }: { user: PublicUser }) {
         err instanceof ApiError ? err.message : 'Could not delete book.'
       );
       setDeleting(false);
+    }
+  }
+
+  async function handleToggleCollection(collectionId: number) {
+    if (!book || updatingCollections) return;
+    setUpdatingCollections(true);
+    setActionError(null);
+    const hasIt = bookCollections.some((c) => c.id === collectionId);
+    const nextIds = hasIt
+      ? bookCollections.filter((c) => c.id !== collectionId).map((c) => c.id)
+      : [...bookCollections.map((c) => c.id), collectionId];
+
+    try {
+      const res = await booksApi.setCollections(book.id, nextIds);
+      setBookCollections(res.collections);
+    } catch (err) {
+      setActionError(
+        err instanceof ApiError ? err.message : 'Could not update collections.'
+      );
+    } finally {
+      setUpdatingCollections(false);
+    }
+  }
+
+  async function handleAddTag() {
+    if (!book || updatingTags) return;
+    const trimmed = newTagInput.trim();
+    if (trimmed.length === 0) return;
+
+    setUpdatingTags(true);
+    setActionError(null);
+    try {
+      const res = await booksApi.addTag(book.id, trimmed);
+      setBookTags(res.tags);
+      setNewTagInput('');
+    } catch (err) {
+      setActionError(
+        err instanceof ApiError ? err.message : 'Could not add tag.'
+      );
+    } finally {
+      setUpdatingTags(false);
+    }
+  }
+
+  async function handleRemoveTag(tagId: number) {
+    if (!book || updatingTags) return;
+    setUpdatingTags(true);
+    setActionError(null);
+    try {
+      await booksApi.removeTag(book.id, tagId);
+      setBookTags((prev) => prev.filter((t) => t.id !== tagId));
+    } catch (err) {
+      setActionError(
+        err instanceof ApiError ? err.message : 'Could not remove tag.'
+      );
+    } finally {
+      setUpdatingTags(false);
     }
   }
 
@@ -250,18 +391,46 @@ function BookDetailContent({ user }: { user: PublicUser }) {
         {!loading && book && (
           <section className="mt-8 grid gap-8 md:grid-cols-[320px_1fr] md:items-stretch">
             {/* Left decorative periwinkle cover card */}
-            <div className="relative flex min-h-[420px] items-center justify-center overflow-hidden rounded-3xl bg-[#E5E8FA] p-10 shadow-xs">
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute -top-16 -left-16 h-52 w-52 rounded-full bg-[#98A2EA]/75"
-              />
-              <div className="relative z-10 w-48 sm:w-52">
-                <BookCover
-                  coverUrl={book.cover_url}
-                  title={book.title}
-                  className="h-72 w-full rounded-2xl shadow-xl"
+            <div className="flex flex-col gap-3">
+              <div className="relative flex min-h-[420px] items-center justify-center overflow-hidden rounded-3xl bg-[#E5E8FA] p-10 shadow-xs">
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -top-16 -left-16 h-52 w-52 rounded-full bg-[#98A2EA]/75"
                 />
+                <div className="relative z-10 w-48 sm:w-52">
+                  <BookCover
+                    coverUrl={book.cover_url}
+                    title={book.title}
+                    className="h-72 w-full rounded-2xl shadow-xl"
+                  />
+                </div>
               </div>
+
+              <input
+                ref={coverInputRef}
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                aria-label="Upload cover image"
+                onChange={(e) => void handleCoverFileChange(e)}
+                className="hidden"
+              />
+              <button
+                type="button"
+                disabled={uploadingCover}
+                onClick={() => coverInputRef.current?.click()}
+                className="w-full rounded-full bg-[#E5E8FA] px-5 py-2.5 text-sm font-medium text-[#4E54C8] transition hover:bg-[#D5DAF8] disabled:opacity-60"
+              >
+                {uploadingCover ? 'Uploading cover...' : 'Change cover'}
+              </button>
+
+              {coverError && (
+                <p
+                  role="alert"
+                  className="rounded-2xl bg-[#FDEAE4] px-4 py-2 text-xs font-medium text-rose-700"
+                >
+                  {coverError}
+                </p>
+              )}
             </div>
 
             {/* Right warm peach/coral details panel */}
@@ -317,13 +486,87 @@ function BookDetailContent({ user }: { user: PublicUser }) {
                 </div>
               </div>
 
-              {/* Rating, Reading Dates & Notes form */}
+              {/* Reading progress, Rating, Collections, Tags & Notes form */}
               <form onSubmit={handleSaveDetails} className="mt-7 space-y-6">
                 <div>
-                  <p className="text-sm font-semibold text-ink-900">
-                    Reading dates
-                  </p>
-                  <div className="mt-2.5 flex flex-wrap items-end gap-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="text-sm font-semibold text-ink-900">
+                      Reading progress
+                    </p>
+                    {(() => {
+                      const totalP = Number(pageCount);
+                      const curP = Number(currentPage || 0);
+                      if (Number.isInteger(totalP) && totalP > 0 && curP >= 0) {
+                        const pct = Math.min(
+                          100,
+                          Math.round((curP / totalP) * 100)
+                        );
+                        return (
+                          <span className="text-xs font-semibold text-[#4E54C8]">
+                            Page {curP} of {totalP} ({pct}%)
+                          </span>
+                        );
+                      }
+                      return null;
+                    })()}
+                  </div>
+
+                  {(() => {
+                    const totalP = Number(pageCount);
+                    const curP = Number(currentPage || 0);
+                    if (Number.isInteger(totalP) && totalP > 0 && curP >= 0) {
+                      const pct = Math.min(
+                        100,
+                        Math.round((curP / totalP) * 100)
+                      );
+                      return (
+                        <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-white/80">
+                          <div
+                            className="h-full rounded-full bg-[#4E54C8] transition-all"
+                            style={{ width: `${pct}%` }}
+                          />
+                        </div>
+                      );
+                    }
+                    return null;
+                  })()}
+
+                  <div className="mt-3 flex flex-wrap items-end gap-3">
+                    <div>
+                      <label
+                        htmlFor="current-page"
+                        className="block text-xs font-medium text-ink-900/75"
+                      >
+                        Current page
+                      </label>
+                      <input
+                        id="current-page"
+                        type="number"
+                        min={0}
+                        value={currentPage}
+                        onChange={(e) => setCurrentPage(e.target.value)}
+                        className="mt-1 w-24 rounded-2xl border border-white/60 bg-white/95 px-3 py-1.5 text-xs font-medium text-ink-900 focus:border-[#4E54C8] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#4E54C8]/25"
+                      />
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="page-count"
+                        className="block text-xs font-medium text-ink-900/75"
+                      >
+                        Page count
+                      </label>
+                      <input
+                        id="page-count"
+                        type="number"
+                        min={1}
+                        value={pageCount}
+                        onChange={(e) => setPageCount(e.target.value)}
+                        placeholder="Optional"
+                        className="mt-1 w-24 rounded-2xl border border-white/60 bg-white/95 px-3 py-1.5 text-xs font-medium text-ink-900 placeholder:text-ink-600/50 focus:border-[#4E54C8] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#4E54C8]/25"
+                      />
+                    </div>
+
                     <div>
                       <label
                         htmlFor="started-at"
@@ -397,6 +640,100 @@ function BookDetailContent({ user }: { user: PublicUser }) {
                         </button>
                       );
                     })}
+                  </div>
+                </div>
+
+                <div>
+                  <p className="text-sm font-semibold text-ink-900">
+                    Collections
+                  </p>
+                  {allCollections.length === 0 ? (
+                    <p className="mt-1.5 text-xs text-ink-900/70">
+                      No collections yet. Create one on the{' '}
+                      <Link
+                        href="/collections"
+                        className="font-semibold text-[#4E54C8] underline"
+                      >
+                        Collections
+                      </Link>{' '}
+                      page.
+                    </p>
+                  ) : (
+                    <div
+                      role="group"
+                      aria-label="Book collections"
+                      className="mt-2 flex flex-wrap gap-2"
+                    >
+                      {allCollections.map((col) => {
+                        const assigned = bookCollections.some(
+                          (c) => c.id === col.id
+                        );
+                        return (
+                          <button
+                            key={col.id}
+                            type="button"
+                            aria-pressed={assigned}
+                            disabled={updatingCollections}
+                            onClick={() => void handleToggleCollection(col.id)}
+                            className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition ${
+                              assigned
+                                ? 'bg-[#4E54C8] text-white shadow-xs'
+                                : 'bg-white/90 text-ink-900 hover:bg-white'
+                            }`}
+                          >
+                            {assigned ? `✓ ${col.name}` : `+ ${col.name}`}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+
+                <div>
+                  <p className="text-sm font-semibold text-ink-900">Tags</p>
+                  <div className="mt-2 flex flex-wrap items-center gap-2">
+                    {bookTags.map((tag) => (
+                      <span
+                        key={tag.id}
+                        className="inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1 text-xs font-medium text-ink-900 shadow-xs"
+                      >
+                        <span>{tag.name}</span>
+                        <button
+                          type="button"
+                          aria-label={`Remove tag ${tag.name}`}
+                          disabled={updatingTags}
+                          onClick={() => void handleRemoveTag(tag.id)}
+                          className="text-ink-600 transition hover:text-rose-700"
+                        >
+                          ×
+                        </button>
+                      </span>
+                    ))}
+
+                    <div className="flex items-center gap-1.5">
+                      <input
+                        type="text"
+                        aria-label="Add a tag"
+                        value={newTagInput}
+                        onChange={(e) => setNewTagInput(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            e.preventDefault();
+                            void handleAddTag();
+                          }
+                        }}
+                        placeholder="Add a tag"
+                        className="w-32 rounded-full border border-white/60 bg-white/95 px-3 py-1 text-xs text-ink-900 placeholder:text-ink-600/60 focus:border-[#4E54C8] focus:bg-white focus:outline-none"
+                      />
+                      <button
+                        type="button"
+                        disabled={updatingTags}
+                        onClick={() => void handleAddTag()}
+                        className="rounded-full bg-[#4E54C8] px-3.5 py-1 text-xs font-medium text-white transition hover:bg-[#3F44B0] disabled:opacity-60"
+                      >
+                        Add
+                      </button>
+                    </div>
                   </div>
                 </div>
 
