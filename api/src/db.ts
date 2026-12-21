@@ -3,8 +3,10 @@ import path from 'node:path';
 import Database from 'better-sqlite3';
 
 function resolveDefaultDbPath(): string {
-  if (process.env.DB_PATH) {
-    return process.env.DB_PATH;
+  const configured =
+    process.env.DATABASE_PATH?.trim() || process.env.DB_PATH?.trim();
+  if (configured) {
+    return configured;
   }
   if (process.env.VITEST) {
     return ':memory:';

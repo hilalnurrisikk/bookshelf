@@ -37,6 +37,7 @@ export function createApp(options: CreateAppOptions = {}) {
   const uploadDir = resolveUploadDir(options.uploadDir);
   const app = express();
 
+  app.set('trust proxy', 1);
   app.locals.db = db;
   app.locals.uploadDir = uploadDir;
 
