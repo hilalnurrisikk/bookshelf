@@ -65,6 +65,21 @@ function resolveChatModel(): string {
   return process.env.OPENAI_CHAT_MODEL?.trim() || DEFAULT_CHAT_MODEL;
 }
 
+function resolveChatCompletionsUrl(override?: string): string {
+  if (override && override.trim().length > 0) {
+    return override.trim();
+  }
+  const explicitUrl = process.env.OPENAI_CHAT_COMPLETIONS_URL?.trim();
+  if (explicitUrl) {
+    return explicitUrl;
+  }
+  const baseUrl = process.env.OPENAI_BASE_URL?.trim();
+  if (baseUrl) {
+    return `${baseUrl.replace(/\/+$/, '')}/chat/completions`;
+  }
+  return DEFAULT_CHAT_URL;
+}
+
 function resolveUserAiCredential(
   db: Database.Database,
   userId: number
@@ -157,10 +172,6 @@ export function createChatRouter(
   const router = Router();
   const fetchFn: FetchLike =
     options.fetchFn ?? ((url, init) => fetch(url, init));
-  const chatUrl =
-    options.chatCompletionsUrl ??
-    process.env.OPENAI_CHAT_COMPLETIONS_URL ??
-    DEFAULT_CHAT_URL;
   const rateLimitMax = options.rateLimitMax ?? 20;
   const rateLimitWindowMs = options.rateLimitWindowMs ?? 60_000;
 
@@ -224,6 +235,7 @@ export function createChatRouter(
     res.on('close', onClientClose);
 
     const model = resolveChatModel();
+    const chatUrl = resolveChatCompletionsUrl(options.chatCompletionsUrl);
     const conversation: OpenAiMessage[] = [
       { role: 'system', content: CHAT_SYSTEM_PROMPT },
       ...history.map((m) => ({ role: m.role, content: m.content })),
@@ -255,15 +267,46 @@ export function createChatRouter(
           signal: controller.signal,
         });
 
-        let data: OpenAiCompletionResponse = {};
+        let rawBody = '';
+        let parsedJson: unknown = {};
         try {
-          data = (await upstreamRes.json()) as OpenAiCompletionResponse;
+          const maybeText = (upstreamRes as { text?: () => Promise<string> }).text;
+          if (typeof maybeText === 'function') {
+            rawBody = await maybeText.call(upstreamRes);
+            parsedJson = rawBody ? JSON.parse(rawBody) : {};
+          } else {
+            parsedJson = await upstreamRes.json();
+            rawBody = JSON.stringify(parsedJson);
+          }
         } catch {
-          data = {};
+          parsedJson = {};
         }
 
+        const data: OpenAiCompletionResponse =
+          typeof parsedJson === 'object' &&
+          parsedJson !== null &&
+          !Array.isArray(parsedJson)
+            ? (parsedJson as OpenAiCompletionResponse)
+            : {};
+
         if (!upstreamRes.ok) {
-          const errCode = data.error?.code ?? '';
+          const errorObj = Array.isArray(parsedJson)
+            ? ((parsedJson[0] as { error?: OpenAiCompletionResponse['error'] })
+                ?.error ?? undefined)
+            : data.error;
+
+          const errCode =
+            typeof errorObj?.code === 'string' ? errorObj.code : '';
+          const errMessage =
+            typeof errorObj?.message === 'string' ? errorObj.message : '';
+
+          console.error('[chat] Upstream AI error', {
+            status: upstreamRes.status,
+            url: chatUrl,
+            model,
+            body: rawBody || parsedJson,
+          });
+
           if (
             upstreamRes.status === 429 ||
             errCode === 'subscription_sharing_usage_limit_exceeded' ||
@@ -283,7 +326,7 @@ export function createChatRouter(
             type: 'error',
             code: 'upstream_error',
             message:
-              data.error?.message ||
+              errMessage ||
               'Could not get a response from OpenAI. Please try again.',
           });
           break;
@@ -361,6 +404,11 @@ export function createChatRouter(
       if (controller.signal.aborted) {
         // Client stopped the stream cleanly
       } else {
+        console.error('[chat] Upstream AI request failed', {
+          url: chatUrl,
+          model,
+          error: err instanceof Error ? err.message : err,
+        });
         sendSse(res, {
           type: 'error',
           code: 'upstream_error',

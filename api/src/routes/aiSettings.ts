@@ -87,7 +87,7 @@ export function createAiSettingsRouter(db: Database.Database): Router {
 
     if (rawKey.length < 10 || /\s/.test(rawKey)) {
       res.status(400).json({
-        error: 'Please enter a valid OpenAI API key (at least 10 characters, no spaces).',
+        error: 'Please enter a valid API key (at least 10 characters, no spaces).',
       });
       return;
     }

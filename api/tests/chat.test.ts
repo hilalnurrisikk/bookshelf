@@ -391,4 +391,115 @@ describe('Chat with Your Data ("Ask your shelf") API & Tools', () => {
     await new Promise<void>((resolve) => server.close(() => resolve()));
     db.close();
   });
+
+  it('uses OPENAI_BASE_URL and accepts Gemini AIza... API keys when configured', async () => {
+    const prevBase = process.env.OPENAI_BASE_URL;
+    const prevModel = process.env.OPENAI_CHAT_MODEL;
+    process.env.OPENAI_BASE_URL =
+      'https://generativelanguage.googleapis.com/v1beta/openai/';
+    process.env.OPENAI_CHAT_MODEL = 'gemini-2.0-flash';
+
+    const db = createDatabase(':memory:');
+    let calledUrl = '';
+    let calledModel = '';
+    let calledAuth = '';
+
+    try {
+      const app = createApp({
+        db,
+        fetchFn: async (url, init) => {
+          calledUrl = url;
+          const headers = init?.headers as Record<string, string> | undefined;
+          calledAuth = headers?.Authorization ?? '';
+          const body = JSON.parse(String(init?.body ?? '{}')) as {
+            model?: string;
+          };
+          calledModel = body.model ?? '';
+          return {
+            ok: true,
+            status: 200,
+            json: async () => ({
+              choices: [{ message: { content: 'Gemini response ok.' } }],
+            }),
+          };
+        },
+      });
+
+      const cookie = await signupAndGetCookie(
+        app,
+        'Gemini User',
+        'gemini@example.com'
+      );
+
+      const keyRes = await request(app)
+        .put('/api/settings/ai/key')
+        .set('Cookie', cookie)
+        .send({ api_key: 'AIzaSyTestGeminiKey123456' });
+      expect(keyRes.status).toBe(200);
+      expect(keyRes.body.has_api_key).toBe(true);
+      expect(keyRes.body.api_key_last4).toBe('3456');
+
+      const chatRes = await request(app)
+        .post('/api/chat')
+        .set('Cookie', cookie)
+        .send({ messages: [{ role: 'user', content: 'Hi Gemini' }] });
+
+      expect(chatRes.status).toBe(200);
+      expect(calledUrl).toBe(
+        'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions'
+      );
+      expect(calledUrl).not.toContain('//chat/completions');
+      expect(calledModel).toBe('gemini-2.0-flash');
+      expect(calledAuth).toBe('Bearer AIzaSyTestGeminiKey123456');
+
+      // Also verify Gemini array-shaped error responses log status/body and surface message
+      const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+      const errApp = createApp({
+        db,
+        fetchFn: async () => ({
+          ok: false,
+          status: 400,
+          text: async () =>
+            JSON.stringify([
+              {
+                error: {
+                  code: 400,
+                  message: 'API key not valid. Please pass a valid API key.',
+                  status: 'INVALID_ARGUMENT',
+                },
+              },
+            ]),
+          json: async () => [],
+        }),
+      });
+      const errRes = await request(errApp)
+        .post('/api/chat')
+        .set('Cookie', cookie)
+        .send({ messages: [{ role: 'user', content: 'Test error' }] });
+      expect(errRes.status).toBe(200);
+      const errEvents = parseSseEvents(errRes.text);
+      expect(errEvents).toContainEqual(
+        expect.objectContaining({
+          type: 'error',
+          code: 'upstream_error',
+          message: 'API key not valid. Please pass a valid API key.',
+        })
+      );
+      expect(errorSpy).toHaveBeenCalledWith(
+        '[chat] Upstream AI error',
+        expect.objectContaining({
+          status: 400,
+          url: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions',
+          model: 'gemini-2.0-flash',
+        })
+      );
+      errorSpy.mockRestore();
+    } finally {
+      if (prevBase === undefined) delete process.env.OPENAI_BASE_URL;
+      else process.env.OPENAI_BASE_URL = prevBase;
+      if (prevModel === undefined) delete process.env.OPENAI_CHAT_MODEL;
+      else process.env.OPENAI_CHAT_MODEL = prevModel;
+      db.close();
+    }
+  });
 });

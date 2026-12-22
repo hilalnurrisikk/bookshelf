@@ -785,7 +785,7 @@ function SettingsContent({ user }: { user: PublicUser }) {
                   aria-label="OpenAI API key"
                   value={apiKeyInput}
                   onChange={(e) => setApiKeyInput(e.target.value)}
-                  placeholder="sk-..."
+                  placeholder="sk-... or AIza..."
                   className="min-w-0 flex-1 rounded-2xl border border-periwinkle-200 bg-[#E5E8FA]/35 px-4 py-2.5 text-sm text-ink-900 focus:border-[#4E54C8] focus:bg-white focus:outline-none"
                 />
                 <button
