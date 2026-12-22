@@ -918,13 +918,6 @@ function SettingsContent({ user }: { user: PublicUser }) {
             </button>
           </div>
 
-          <p className="mt-4 rounded-2xl bg-[#E5E8FA]/45 px-4 py-3 text-xs leading-relaxed text-ink-700">
-            <span className="font-semibold text-ink-900">Shown:</span> covers,
-            titles, authors and status.{' '}
-            <span className="font-semibold text-ink-900">Never shown:</span>{' '}
-            your notes, your email, your account.
-          </p>
-
           {shareEnabled && shareToken && (
             <div className="mt-5 space-y-3">
               <div className="flex flex-wrap items-center gap-2.5">
@@ -958,18 +951,25 @@ function SettingsContent({ user }: { user: PublicUser }) {
               </div>
 
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-ink-600">
-                <span>
-                  Generating a new link immediately cancels the previous one.
-                </span>
                 <Link
                   href={`/s/${shareToken}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="font-medium text-[#4E54C8] hover:underline"
                 >
-                  Preview the public page →
+                  Preview the public page
                 </Link>
+                <span>A new link stops the old one from working.</span>
               </div>
             </div>
           )}
+
+          <p className="mt-5 rounded-2xl bg-[#E5E8FA]/45 px-4 py-3 text-xs leading-relaxed text-ink-700">
+            <span className="font-semibold text-ink-900">Shown:</span> covers,
+            titles, authors and status.{' '}
+            <span className="font-semibold text-ink-900">Never shown:</span>{' '}
+            your notes, your email, your account.
+          </p>
 
           {shareStatus && (
             <p

@@ -76,6 +76,7 @@ export function createApp(options: CreateAppOptions = {}) {
   );
   app.use('/api/auth', createAuthRouter(db, { uploadDir }));
   app.use('/api/settings/ai', requireAuth, createAiSettingsRouter(db));
+  app.use('/api/settings/public-shelf', requireAuth, createShareRouter(db));
   app.use(
     '/api/books',
     requireAuth,

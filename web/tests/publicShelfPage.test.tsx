@@ -37,10 +37,9 @@ describe('Public Shelf Page (/s/[token])', () => {
 
   it('renders public shelf without auth and filters books by status', async () => {
     mockFetch.mockImplementation((url: string) => {
-      if (url === '/api/public/shelf/valid_share_token_12345') {
+      if (url === '/api/public/shelves/valid_share_token_12345') {
         return Promise.resolve(
           jsonResponse({
-            owner_name: 'Hilal',
             counts: {
               total: 2,
               want_to_read: 0,
@@ -64,10 +63,9 @@ describe('Public Shelf Page (/s/[token])', () => {
           })
         );
       }
-      if (url === '/api/public/shelf/valid_share_token_12345?status=Reading') {
+      if (url === '/api/public/shelves/valid_share_token_12345?status=Reading') {
         return Promise.resolve(
           jsonResponse({
-            owner_name: 'Hilal',
             counts: {
               total: 2,
               want_to_read: 0,
@@ -92,7 +90,7 @@ describe('Public Shelf Page (/s/[token])', () => {
     render(<PublicShelfPage />);
 
     expect(
-      await screen.findByRole('heading', { name: "Hilal's bookshelf" })
+      await screen.findByRole('heading', { name: 'Shared bookshelf' })
     ).toBeInTheDocument();
     expect(screen.getByText('Shared shelf · read-only')).toBeInTheDocument();
     expect(
@@ -129,6 +127,9 @@ describe('Public Shelf Page (/s/[token])', () => {
 
     expect(
       await screen.findByRole('heading', { name: 'Shelf not found' })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText('Bu raf paylaşıma kapalı veya bağlantı geçersiz.')
     ).toBeInTheDocument();
   });
 });

@@ -202,4 +202,86 @@ describe('Public Share Link API', () => {
 
     db.close();
   });
+
+  it('supports /api/settings/public-shelf and /api/public/shelves/:token without leaking owner name, email, or notes', async () => {
+    const db = createDatabase(':memory:');
+    const app = createApp({ db });
+    const fullName = 'Secret Owner Name';
+    const email = 'secret.owner@example.com';
+    const secretNote = 'PRIVATE_NOTE_DO_NOT_LEAK';
+    const cookie = await signupAndGetCookie(app, fullName, email);
+
+    await request(app)
+      .post('/api/books')
+      .set('Cookie', cookie)
+      .send({
+        title: 'Jane Eyre',
+        author: 'Charlotte Bronte',
+        cover_url: 'https://covers.openlibrary.org/b/id/2-M.jpg',
+        status: 'Finished',
+        rating: 5,
+        notes: secretNote,
+      });
+
+    // GET /api/settings/public-shelf -> initially disabled
+    const initRes = await request(app)
+      .get('/api/settings/public-shelf')
+      .set('Cookie', cookie);
+    expect(initRes.status).toBe(200);
+    expect(initRes.body).toEqual({ enabled: false, token: null });
+
+    // PATCH /api/settings/public-shelf -> enable & auto-generate token
+    const patchOn = await request(app)
+      .patch('/api/settings/public-shelf')
+      .set('Cookie', cookie)
+      .send({ enabled: true });
+    expect(patchOn.status).toBe(200);
+    expect(patchOn.body.enabled).toBe(true);
+    const token1: string = patchOn.body.token;
+    expect(token1.length).toBeGreaterThanOrEqual(12);
+
+    // GET /api/public/shelves/:token (no auth cookie)
+    const pubRes = await request(app).get(`/api/public/shelves/${token1}`);
+    expect(pubRes.status).toBe(200);
+    expect(Object.keys(pubRes.body).sort()).toEqual(['books', 'counts']);
+    expect(pubRes.body.books).toEqual([
+      {
+        title: 'Jane Eyre',
+        author: 'Charlotte Bronte',
+        cover_url: 'https://covers.openlibrary.org/b/id/2-M.jpg',
+        status: 'Finished',
+      },
+    ]);
+
+    const bodyStr = JSON.stringify(pubRes.body);
+    expect(bodyStr).not.toContain(fullName);
+    expect(bodyStr).not.toContain(email);
+    expect(bodyStr).not.toContain(secretNote);
+
+    // POST /api/settings/public-shelf/regenerate -> invalidates old token
+    const regen = await request(app)
+      .post('/api/settings/public-shelf/regenerate')
+      .set('Cookie', cookie);
+    expect(regen.status).toBe(200);
+    const token2: string = regen.body.token;
+    expect(token2).not.toBe(token1);
+
+    expect((await request(app).get(`/api/public/shelves/${token1}`)).status).toBe(
+      404
+    );
+    expect((await request(app).get(`/api/public/shelves/${token2}`)).status).toBe(
+      200
+    );
+
+    // PATCH enabled: false -> 404
+    await request(app)
+      .patch('/api/settings/public-shelf')
+      .set('Cookie', cookie)
+      .send({ enabled: false });
+    expect((await request(app).get(`/api/public/shelves/${token2}`)).status).toBe(
+      404
+    );
+
+    db.close();
+  });
 });

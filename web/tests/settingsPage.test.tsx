@@ -101,10 +101,13 @@ describe('Settings Page (/settings)', () => {
           })
         );
       }
-      if (url === '/api/share' && (!init?.method || init.method === 'GET')) {
+      if (
+        url === '/api/settings/public-shelf' &&
+        (!init?.method || init.method === 'GET')
+      ) {
         return Promise.resolve(jsonResponse({ enabled: false, token: null }));
       }
-      if (url === '/api/share' && init?.method === 'PUT') {
+      if (url === '/api/settings/public-shelf' && init?.method === 'PATCH') {
         const body = JSON.parse(String(init.body));
         return Promise.resolve(
           jsonResponse({
@@ -113,7 +116,10 @@ describe('Settings Page (/settings)', () => {
           })
         );
       }
-      if (url === '/api/share/regenerate' && init?.method === 'POST') {
+      if (
+        url === '/api/settings/public-shelf/regenerate' &&
+        init?.method === 'POST'
+      ) {
         return Promise.resolve(
           jsonResponse({
             enabled: true,

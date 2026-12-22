@@ -209,7 +209,7 @@ export interface PublicShelfBook {
 }
 
 export interface PublicShelfResponse {
-  owner_name: string;
+  owner_name?: string;
   counts: {
     total: number;
     want_to_read: number;
@@ -587,22 +587,25 @@ export const statsApi = {
 
 export const shareApi = {
   get(): Promise<ShareSettingsResponse> {
-    return apiRequest<ShareSettingsResponse>('/api/share', {
+    return apiRequest<ShareSettingsResponse>('/api/settings/public-shelf', {
       method: 'GET',
     });
   },
 
   setEnabled(enabled: boolean): Promise<ShareSettingsResponse> {
-    return apiRequest<ShareSettingsResponse>('/api/share', {
-      method: 'PUT',
+    return apiRequest<ShareSettingsResponse>('/api/settings/public-shelf', {
+      method: 'PATCH',
       body: JSON.stringify({ enabled }),
     });
   },
 
   regenerate(): Promise<ShareSettingsResponse> {
-    return apiRequest<ShareSettingsResponse>('/api/share/regenerate', {
-      method: 'POST',
-    });
+    return apiRequest<ShareSettingsResponse>(
+      '/api/settings/public-shelf/regenerate',
+      {
+        method: 'POST',
+      }
+    );
   },
 };
 
@@ -610,7 +613,7 @@ export const publicShelfApi = {
   get(token: string, status?: BookStatus): Promise<PublicShelfResponse> {
     const qs = status ? `?status=${encodeURIComponent(status)}` : '';
     return apiRequest<PublicShelfResponse>(
-      `/api/public/shelf/${encodeURIComponent(token)}${qs}`,
+      `/api/public/shelves/${encodeURIComponent(token)}${qs}`,
       { method: 'GET' }
     );
   },

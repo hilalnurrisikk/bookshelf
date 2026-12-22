@@ -80,7 +80,7 @@ export function createShareRouter(db: Database.Database): Router {
     });
   });
 
-  router.put('/', (req, res) => {
+  function handleSetEnabled(req: import('express').Request, res: import('express').Response) {
     const userId = req.userId!;
     const body = (req.body ?? {}) as Record<string, unknown>;
 
@@ -127,7 +127,10 @@ export function createShareRouter(db: Database.Database): Router {
       enabled: body.enabled,
       token,
     });
-  });
+  }
+
+  router.put('/', handleSetEnabled);
+  router.patch('/', handleSetEnabled);
 
   router.post('/regenerate', (req, res) => {
     const userId = req.userId!;
@@ -238,6 +241,80 @@ export function createPublicShelfRouter(db: Database.Database): Router {
 
     res.status(200).json({
       owner_name: deriveOwnerName(owner.full_name),
+      counts,
+      books,
+    });
+  });
+
+  // Strict anonymous public shelf endpoint: returns ONLY counts and book { title, author, cover_url, status }
+  // Never returns owner name, email, user_id, notes, or any account details.
+  router.get('/shelves/:token', (req, res) => {
+    const token = req.params.token?.trim();
+    if (!token || token.length < 8) {
+      res.status(404).json({ error: 'Shelf not found' });
+      return;
+    }
+
+    const statusFilter = normalizeStatusFilter(req.query.status);
+    if (statusFilter === 'invalid') {
+      res.status(400).json({ error: 'Invalid status filter' });
+      return;
+    }
+
+    const owner = db
+      .prepare(
+        'SELECT id FROM users WHERE share_token = ? AND share_enabled = 1'
+      )
+      .get(token) as { id: number } | undefined;
+
+    if (!owner) {
+      res.status(404).json({ error: 'Shelf not found' });
+      return;
+    }
+
+    const countRows = db
+      .prepare(
+        'SELECT status, COUNT(*) AS count FROM books WHERE user_id = ? GROUP BY status'
+      )
+      .all(owner.id) as StatusCountRow[];
+
+    const counts = {
+      total: 0,
+      want_to_read: 0,
+      reading: 0,
+      finished: 0,
+    };
+
+    for (const row of countRows) {
+      counts.total += row.count;
+      if (row.status === 'Want to read') {
+        counts.want_to_read = row.count;
+      } else if (row.status === 'Reading') {
+        counts.reading = row.count;
+      } else if (row.status === 'Finished') {
+        counts.finished = row.count;
+      }
+    }
+
+    const books = statusFilter
+      ? (db
+          .prepare(
+            `SELECT title, author, cover_url, status
+             FROM books
+             WHERE user_id = ? AND status = ?
+             ORDER BY created_at DESC, id DESC`
+          )
+          .all(owner.id, statusFilter) as PublicBookRow[])
+      : (db
+          .prepare(
+            `SELECT title, author, cover_url, status
+             FROM books
+             WHERE user_id = ?
+             ORDER BY created_at DESC, id DESC`
+          )
+          .all(owner.id) as PublicBookRow[]);
+
+    res.status(200).json({
       counts,
       books,
     });

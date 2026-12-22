@@ -139,7 +139,7 @@ export default function PublicShelfPage() {
                   Shelf not found
                 </h1>
                 <p className="mt-2 text-sm text-ink-600">
-                  This share link may have been turned off, replaced, or mistyped.
+                  Bu raf paylaşıma kapalı veya bağlantı geçersiz.
                 </p>
                 <div className="mt-6 flex flex-wrap justify-center gap-3">
                   <Link
@@ -171,7 +171,7 @@ export default function PublicShelfPage() {
                     Shared shelf · read-only
                   </span>
                   <h1 className="mt-3 text-3xl font-semibold tracking-tight text-ink-900 sm:text-4xl">
-                    {data.owner_name}&apos;s bookshelf
+                    Shared bookshelf
                   </h1>
                   <div className="mt-2.5 h-1 w-14 rounded-full bg-[#4E54C8]" />
                 </div>
