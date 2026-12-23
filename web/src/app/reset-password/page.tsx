@@ -19,8 +19,30 @@ export default function ResetPasswordPage() {
     if (typeof window === 'undefined') return;
     const params = new URLSearchParams(window.location.search);
     const urlToken = params.get('token')?.trim() || '';
-    setToken(urlToken || null);
-    setCheckedToken(true);
+    if (urlToken) {
+      setToken(urlToken);
+      setCheckedToken(true);
+      return;
+    }
+
+    // Supabase Auth recovery redirects via /auth/callback?next=/reset-password with an active session cookie
+    let active = true;
+    authApi
+      .me()
+      .then(() => {
+        if (!active) return;
+        setToken('supabase-recovery-session');
+        setCheckedToken(true);
+      })
+      .catch(() => {
+        if (!active) return;
+        setToken(null);
+        setCheckedToken(true);
+      });
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -29,17 +51,17 @@ export default function ResetPasswordPage() {
     setSuccessMessage(null);
 
     if (!token) {
-      setError('Geçersiz veya eksik şifre sıfırlama bağlantısı.');
+      setError('This password reset link is invalid or missing.');
       return;
     }
 
     if (newPassword.length < MIN_PASSWORD_LENGTH) {
-      setError(`Yeni şifre en az ${MIN_PASSWORD_LENGTH} karakter olmalıdır.`);
+      setError(`New password must be at least ${MIN_PASSWORD_LENGTH} characters.`);
       return;
     }
 
     if (newPassword !== confirmPassword) {
-      setError('Şifreler birbiriyle eşleşmiyor.');
+      setError('Passwords do not match.');
       return;
     }
 
@@ -47,7 +69,7 @@ export default function ResetPasswordPage() {
     try {
       const res = await authApi.resetPassword(token, newPassword);
       setSuccessMessage(
-        res.message || 'Şifreniz güncellendi, giriş yapabilirsiniz.'
+        res.message || 'Your password has been updated. You can log in now.'
       );
       setNewPassword('');
       setConfirmPassword('');
@@ -55,7 +77,7 @@ export default function ResetPasswordPage() {
       setError(
         err instanceof ApiError
           ? err.message
-          : 'Şifre sıfırlama bağlantısı geçersiz veya süresi dolmuş.'
+          : 'This password reset link is invalid or has expired.'
       );
     } finally {
       setSubmitting(false);
@@ -83,7 +105,7 @@ export default function ResetPasswordPage() {
         </div>
 
         <h1 className="mt-6 text-2xl font-semibold tracking-tight text-ink-900">
-          Yeni şifre belirle
+          Reset password
         </h1>
 
         {checkedToken && !token ? (
@@ -92,20 +114,20 @@ export default function ResetPasswordPage() {
               role="alert"
               className="rounded-2xl bg-[#FDEAE4] px-4 py-3 text-sm font-medium text-rose-700"
             >
-              Geçersiz veya eksik şifre sıfırlama bağlantısı.
+              This password reset link is invalid or missing.
             </p>
             <div className="flex flex-wrap gap-3">
               <Link
                 href="/forgot-password"
                 className="rounded-full bg-[#4E54C8] px-5 py-2.5 text-sm font-medium text-white shadow-xs transition hover:bg-[#3F44B0]"
               >
-                Yeni bağlantı iste
+                Request a new link
               </Link>
               <Link
                 href="/login"
                 className="rounded-full bg-[#E5E8FA] px-5 py-2.5 text-sm font-medium text-[#4E54C8] transition hover:bg-[#DCE1FA]"
               >
-                Girişe dön
+                Back to log in
               </Link>
             </div>
           </div>
@@ -121,7 +143,7 @@ export default function ResetPasswordPage() {
               href="/login"
               className="inline-flex w-full items-center justify-center rounded-full bg-[#4E54C8] px-6 py-3 text-sm font-medium text-white shadow-xs transition hover:bg-[#3F44B0]"
             >
-              Giriş yap
+              Go to log in
             </Link>
           </div>
         ) : (
@@ -131,7 +153,7 @@ export default function ResetPasswordPage() {
                 htmlFor="reset-new-password"
                 className="block text-sm font-medium text-ink-900"
               >
-                Yeni şifre
+                New password
               </label>
               <input
                 id="reset-new-password"
@@ -140,7 +162,7 @@ export default function ResetPasswordPage() {
                 autoComplete="new-password"
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
-                placeholder="En az 8 karakter"
+                placeholder="At least 8 characters"
                 className="mt-1.5 w-full rounded-2xl border border-periwinkle-200 bg-periwinkle-50/40 px-4 py-3 text-sm text-ink-900 placeholder:text-ink-600/60 focus:border-periwinkle-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-periwinkle-200"
               />
             </div>
@@ -150,7 +172,7 @@ export default function ResetPasswordPage() {
                 htmlFor="reset-confirm-password"
                 className="block text-sm font-medium text-ink-900"
               >
-                Yeni şifre (tekrar)
+                Confirm password
               </label>
               <input
                 id="reset-confirm-password"
@@ -159,7 +181,7 @@ export default function ResetPasswordPage() {
                 autoComplete="new-password"
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
-                placeholder="Şifrenizi tekrar girin"
+                placeholder="Re-enter your new password"
                 className="mt-1.5 w-full rounded-2xl border border-periwinkle-200 bg-periwinkle-50/40 px-4 py-3 text-sm text-ink-900 placeholder:text-ink-600/60 focus:border-periwinkle-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-periwinkle-200"
               />
             </div>
@@ -169,7 +191,7 @@ export default function ResetPasswordPage() {
               disabled={submitting}
               className="w-full rounded-full bg-[#4E54C8] px-6 py-3 text-sm font-medium text-white shadow-xs transition hover:bg-[#3F44B0] disabled:opacity-60"
             >
-              {submitting ? 'Güncelleniyor...' : 'Şifremi güncelle'}
+              {submitting ? 'Updating...' : 'Update password'}
             </button>
 
             {error && (

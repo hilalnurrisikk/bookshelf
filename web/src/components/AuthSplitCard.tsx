@@ -234,7 +234,7 @@ export function AuthSplitCard({ mode }: AuthSplitCardProps) {
                     href="/forgot-password"
                     className="text-xs font-medium text-periwinkle-500 hover:text-periwinkle-600 hover:underline"
                   >
-                    Şifremi unuttum
+                    Forgot password?
                   </Link>
                 </div>
               )}

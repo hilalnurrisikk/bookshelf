@@ -34,25 +34,24 @@ describe('Forgot & Reset Password Pages', () => {
     mockFetch.mockResolvedValueOnce(
       jsonResponse({
         message:
-          'Eğer bu e-posta adresine kayıtlı bir hesap varsa, şifre sıfırlama bağlantısı gönderildi.',
+          "If an account exists for that email, we've sent a password reset link.",
       })
     );
 
     const user = userEvent.setup();
     render(<ForgotPasswordPage />);
 
-    await user.type(screen.getByLabelText('E-posta'), 'ada@example.com');
-    await user.click(
-      screen.getByRole('button', { name: 'Sıfırlama bağlantısı gönder' })
-    );
+    await user.type(screen.getByLabelText('Email'), 'ada@example.com');
+    await user.click(screen.getByRole('button', { name: 'Send reset link' }));
 
     expect(
-      await screen.findByText(/şifre sıfırlama bağlantısı gönderildi/i)
+      await screen.findByText(
+        "If an account exists for that email, we've sent a password reset link."
+      )
     ).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Girişe dön' })).toHaveAttribute(
-      'href',
-      '/login'
-    );
+    expect(
+      screen.getByRole('link', { name: 'Back to log in' })
+    ).toHaveAttribute('href', '/login');
   });
 
   it('shows error on /reset-password when token is missing', async () => {
@@ -60,7 +59,7 @@ describe('Forgot & Reset Password Pages', () => {
     render(<ResetPasswordPage />);
 
     expect(
-      await screen.findByText(/Geçersiz veya eksik şifre sıfırlama bağlantısı/i)
+      await screen.findByText(/This password reset link is invalid or missing/i)
     ).toBeInTheDocument();
   });
 
@@ -69,32 +68,34 @@ describe('Forgot & Reset Password Pages', () => {
     mockFetch.mockResolvedValueOnce(
       jsonResponse({
         ok: true,
-        message: 'Şifreniz güncellendi, giriş yapabilirsiniz.',
+        message: 'Your password has been updated. You can log in now.',
       })
     );
 
     const user = userEvent.setup();
     render(<ResetPasswordPage />);
 
-    await user.type(screen.getByLabelText('Yeni şifre'), 'newpassword123');
+    await user.type(screen.getByLabelText('New password'), 'newpassword123');
     await user.type(
-      screen.getByLabelText('Yeni şifre (tekrar)'),
+      screen.getByLabelText('Confirm password'),
       'mismatchpassword'
     );
-    await user.click(screen.getByRole('button', { name: 'Şifremi güncelle' }));
+    await user.click(screen.getByRole('button', { name: 'Update password' }));
     expect(
-      await screen.findByText('Şifreler birbiriyle eşleşmiyor.')
+      await screen.findByText('Passwords do not match.')
     ).toBeInTheDocument();
 
-    const confirmInput = screen.getByLabelText('Yeni şifre (tekrar)');
+    const confirmInput = screen.getByLabelText('Confirm password');
     await user.clear(confirmInput);
     await user.type(confirmInput, 'newpassword123');
-    await user.click(screen.getByRole('button', { name: 'Şifremi güncelle' }));
+    await user.click(screen.getByRole('button', { name: 'Update password' }));
 
     expect(
-      await screen.findByText('Şifreniz güncellendi, giriş yapabilirsiniz.')
+      await screen.findByText(
+        'Your password has been updated. You can log in now.'
+      )
     ).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Giriş yap' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Go to log in' })).toHaveAttribute(
       'href',
       '/login'
     );

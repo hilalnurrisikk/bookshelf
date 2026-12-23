@@ -32,6 +32,9 @@ describe('Forgot Password & Reset Password API', () => {
     expect(knownRes.status).toBe(200);
     expect(unknownRes.status).toBe(200);
     expect(knownRes.body).toEqual(unknownRes.body);
+    expect(knownRes.body.message).toBe(
+      "If an account exists for that email, we've sent a password reset link."
+    );
     expect(sent).toHaveLength(1);
     expect(sent[0].to).toBe('ada@example.com');
     expect(sent[0].resetUrl).toContain('/reset-password?token=');
@@ -97,6 +100,9 @@ describe('Forgot Password & Reset Password API', () => {
       .send({ token: secondToken, newPassword: 'newpassword456' });
     expect(resetRes.status).toBe(200);
     expect(resetRes.body.ok).toBe(true);
+    expect(resetRes.body.message).toBe(
+      'Your password has been updated. You can log in now.'
+    );
 
     // Reusing the same token must fail with 400
     const reuseRes = await request(app)

@@ -1,5 +1,5 @@
 export interface PublicUser {
-  id: number;
+  id: string | number;
   full_name: string | null;
   email: string;
   has_password?: boolean;
@@ -29,7 +29,7 @@ export interface BookTagRef {
 
 export interface CollectionSummary {
   id: number;
-  user_id: number;
+  user_id: string | number;
   name: string;
   created_at: string;
   book_count: number;
@@ -44,7 +44,7 @@ export interface TagSummary {
 
 export interface Book {
   id: number;
-  user_id: number;
+  user_id: string | number;
   google_id: string | null;
   title: string;
   author: string | null;
@@ -174,7 +174,7 @@ export interface UpdateBookPayload {
 export interface BookQuote {
   id: number;
   book_id: number;
-  user_id: number;
+  user_id: string | number;
   content: string;
   page_number: number | null;
   created_at: string;

@@ -32,7 +32,7 @@ const BCRYPT_ROUNDS = process.env.VITEST ? 4 : 10;
 const RESET_TOKEN_TTL_MINUTES = 30;
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const GENERIC_FORGOT_PASSWORD_MESSAGE =
-  'Eğer bu e-posta adresine kayıtlı bir hesap varsa, şifre sıfırlama bağlantısı gönderildi.';
+  "If an account exists for that email, we've sent a password reset link.";
 
 function hashResetToken(rawToken: string): string {
   return crypto.createHash('sha256').update(rawToken, 'utf8').digest('hex');
@@ -211,14 +211,14 @@ export function createAuthRouter(
 
       if (!rawToken) {
         res.status(400).json({
-          error: 'Şifre sıfırlama bağlantısı geçersiz veya süresi dolmuş.',
+          error: 'This password reset link is invalid or has expired.',
         });
         return;
       }
 
       if (rawNewPassword.length < 8) {
         res.status(400).json({
-          error: 'Yeni şifre en az 8 karakter olmalıdır.',
+          error: 'New password must be at least 8 characters.',
         });
         return;
       }
@@ -249,7 +249,7 @@ export function createAuthRouter(
         expiresMs <= nowMs
       ) {
         res.status(400).json({
-          error: 'Şifre sıfırlama bağlantısı geçersiz veya süresi dolmuş.',
+          error: 'This password reset link is invalid or has expired.',
         });
         return;
       }
@@ -281,7 +281,7 @@ export function createAuthRouter(
       const applied = applyResetTx();
       if (!applied) {
         res.status(400).json({
-          error: 'Şifre sıfırlama bağlantısı geçersiz veya süresi dolmuş.',
+          error: 'This password reset link is invalid or has expired.',
         });
         return;
       }
@@ -289,7 +289,7 @@ export function createAuthRouter(
       clearAuthCookie(res);
       res.status(200).json({
         ok: true,
-        message: 'Şifreniz güncellendi, giriş yapabilirsiniz.',
+        message: 'Your password has been updated. You can log in now.',
       });
     } catch (err) {
       next(err);

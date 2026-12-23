@@ -19,7 +19,7 @@ export default function ForgotPasswordPage() {
 
     const trimmed = email.trim();
     if (!EMAIL_REGEX.test(trimmed)) {
-      setError('Lütfen geçerli bir e-posta adresi girin.');
+      setError('Please enter a valid email address.');
       return;
     }
 
@@ -31,7 +31,7 @@ export default function ForgotPasswordPage() {
       setError(
         err instanceof ApiError
           ? err.message
-          : 'Bir hata oluştu. Lütfen tekrar deneyin.'
+          : 'Something went wrong. Please try again.'
       );
     } finally {
       setSubmitting(false);
@@ -59,11 +59,11 @@ export default function ForgotPasswordPage() {
         </div>
 
         <h1 className="mt-6 text-2xl font-semibold tracking-tight text-ink-900">
-          Şifremi unuttum
+          Forgot password
         </h1>
         <p className="mt-2 text-sm text-ink-600">
-          Hesabınıza kayıtlı e-posta adresinizi girin, şifre sıfırlama bağlantısı
-          gönderelim.
+          Enter the email address associated with your account and we&apos;ll send
+          you a password reset link.
         </p>
 
         <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-5">
@@ -72,7 +72,7 @@ export default function ForgotPasswordPage() {
               htmlFor="forgot-email"
               className="block text-sm font-medium text-ink-900"
             >
-              E-posta
+              Email
             </label>
             <input
               id="forgot-email"
@@ -91,7 +91,7 @@ export default function ForgotPasswordPage() {
             disabled={submitting}
             className="w-full rounded-full bg-[#4E54C8] px-6 py-3 text-sm font-medium text-white shadow-xs transition hover:bg-[#3F44B0] disabled:opacity-60"
           >
-            {submitting ? 'Gönderiliyor...' : 'Sıfırlama bağlantısı gönder'}
+            {submitting ? 'Sending...' : 'Send reset link'}
           </button>
 
           {statusMessage && (
@@ -118,7 +118,7 @@ export default function ForgotPasswordPage() {
             href="/login"
             className="font-semibold text-periwinkle-500 hover:text-periwinkle-600"
           >
-            Girişe dön
+            Back to log in
           </Link>
         </p>
       </section>
