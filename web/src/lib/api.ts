@@ -362,6 +362,26 @@ export const authApi = {
       body: JSON.stringify(mode ? { mode } : {}),
     });
   },
+
+  forgotPassword(email: string): Promise<{ message: string }> {
+    return apiRequest<{ message: string }>('/api/auth/forgot-password', {
+      method: 'POST',
+      body: JSON.stringify({ email }),
+    });
+  },
+
+  resetPassword(
+    token: string,
+    newPassword: string
+  ): Promise<{ ok: boolean; message: string }> {
+    return apiRequest<{ ok: boolean; message: string }>(
+      '/api/auth/reset-password',
+      {
+        method: 'POST',
+        body: JSON.stringify({ token, newPassword }),
+      }
+    );
+  },
 };
 
 export const booksApi = {

@@ -1,0 +1,188 @@
+'use client';
+
+import { useEffect, useState, type FormEvent } from 'react';
+import Link from 'next/link';
+import { ApiError, authApi } from '@/lib/api';
+
+const MIN_PASSWORD_LENGTH = 8;
+
+export default function ResetPasswordPage() {
+  const [token, setToken] = useState<string | null>(null);
+  const [checkedToken, setCheckedToken] = useState(false);
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    const urlToken = params.get('token')?.trim() || '';
+    setToken(urlToken || null);
+    setCheckedToken(true);
+  }, []);
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError(null);
+    setSuccessMessage(null);
+
+    if (!token) {
+      setError('Geçersiz veya eksik şifre sıfırlama bağlantısı.');
+      return;
+    }
+
+    if (newPassword.length < MIN_PASSWORD_LENGTH) {
+      setError(`Yeni şifre en az ${MIN_PASSWORD_LENGTH} karakter olmalıdır.`);
+      return;
+    }
+
+    if (newPassword !== confirmPassword) {
+      setError('Şifreler birbiriyle eşleşmiyor.');
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const res = await authApi.resetPassword(token, newPassword);
+      setSuccessMessage(
+        res.message || 'Şifreniz güncellendi, giriş yapabilirsiniz.'
+      );
+      setNewPassword('');
+      setConfirmPassword('');
+    } catch (err) {
+      setError(
+        err instanceof ApiError
+          ? err.message
+          : 'Şifre sıfırlama bağlantısı geçersiz veya süresi dolmuş.'
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  return (
+    <main className="flex min-h-screen items-center justify-center bg-gradient-to-br from-periwinkle-50 via-white to-peach-50 px-4 py-10">
+      <section className="w-full max-w-md rounded-3xl border border-periwinkle-100 bg-white p-8 shadow-sm sm:p-10">
+        <div className="flex items-center gap-2.5">
+          <span className="flex h-9 w-9 items-center justify-center rounded-2xl bg-periwinkle-50 text-periwinkle-500">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              className="h-5 w-5"
+              aria-hidden="true"
+            >
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+            </svg>
+          </span>
+          <span className="text-lg font-semibold text-ink-900">Bookshelf</span>
+        </div>
+
+        <h1 className="mt-6 text-2xl font-semibold tracking-tight text-ink-900">
+          Yeni şifre belirle
+        </h1>
+
+        {checkedToken && !token ? (
+          <div className="mt-5 space-y-4">
+            <p
+              role="alert"
+              className="rounded-2xl bg-[#FDEAE4] px-4 py-3 text-sm font-medium text-rose-700"
+            >
+              Geçersiz veya eksik şifre sıfırlama bağlantısı.
+            </p>
+            <div className="flex flex-wrap gap-3">
+              <Link
+                href="/forgot-password"
+                className="rounded-full bg-[#4E54C8] px-5 py-2.5 text-sm font-medium text-white shadow-xs transition hover:bg-[#3F44B0]"
+              >
+                Yeni bağlantı iste
+              </Link>
+              <Link
+                href="/login"
+                className="rounded-full bg-[#E5E8FA] px-5 py-2.5 text-sm font-medium text-[#4E54C8] transition hover:bg-[#DCE1FA]"
+              >
+                Girişe dön
+              </Link>
+            </div>
+          </div>
+        ) : successMessage ? (
+          <div className="mt-5 space-y-5">
+            <p
+              role="status"
+              className="rounded-2xl bg-[#DDF3EC] px-4 py-3 text-sm font-medium text-emerald-900"
+            >
+              {successMessage}
+            </p>
+            <Link
+              href="/login"
+              className="inline-flex w-full items-center justify-center rounded-full bg-[#4E54C8] px-6 py-3 text-sm font-medium text-white shadow-xs transition hover:bg-[#3F44B0]"
+            >
+              Giriş yap
+            </Link>
+          </div>
+        ) : (
+          <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-5">
+            <div>
+              <label
+                htmlFor="reset-new-password"
+                className="block text-sm font-medium text-ink-900"
+              >
+                Yeni şifre
+              </label>
+              <input
+                id="reset-new-password"
+                name="newPassword"
+                type="password"
+                autoComplete="new-password"
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+                placeholder="En az 8 karakter"
+                className="mt-1.5 w-full rounded-2xl border border-periwinkle-200 bg-periwinkle-50/40 px-4 py-3 text-sm text-ink-900 placeholder:text-ink-600/60 focus:border-periwinkle-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-periwinkle-200"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="reset-confirm-password"
+                className="block text-sm font-medium text-ink-900"
+              >
+                Yeni şifre (tekrar)
+              </label>
+              <input
+                id="reset-confirm-password"
+                name="confirmPassword"
+                type="password"
+                autoComplete="new-password"
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                placeholder="Şifrenizi tekrar girin"
+                className="mt-1.5 w-full rounded-2xl border border-periwinkle-200 bg-periwinkle-50/40 px-4 py-3 text-sm text-ink-900 placeholder:text-ink-600/60 focus:border-periwinkle-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-periwinkle-200"
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={submitting}
+              className="w-full rounded-full bg-[#4E54C8] px-6 py-3 text-sm font-medium text-white shadow-xs transition hover:bg-[#3F44B0] disabled:opacity-60"
+            >
+              {submitting ? 'Güncelleniyor...' : 'Şifremi güncelle'}
+            </button>
+
+            {error && (
+              <p
+                role="alert"
+                className="rounded-2xl bg-[#FDEAE4] px-4 py-3 text-sm font-medium text-rose-700"
+              >
+                {error}
+              </p>
+            )}
+          </form>
+        )}
+      </section>
+    </main>
+  );
+}

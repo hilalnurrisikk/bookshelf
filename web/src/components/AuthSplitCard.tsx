@@ -228,6 +228,16 @@ export function AuthSplitCard({ mode }: AuthSplitCardProps) {
                 placeholder="At least 8 characters"
                 className="mt-1.5 w-full rounded-2xl border border-periwinkle-200 bg-periwinkle-50/40 px-4 py-3 text-sm text-ink-900 placeholder:text-ink-600/60 focus:border-periwinkle-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-periwinkle-200"
               />
+              {!isSignup && (
+                <div className="mt-2 flex justify-end">
+                  <Link
+                    href="/forgot-password"
+                    className="text-xs font-medium text-periwinkle-500 hover:text-periwinkle-600 hover:underline"
+                  >
+                    Şifremi unuttum
+                  </Link>
+                </div>
+              )}
             </div>
 
             <button

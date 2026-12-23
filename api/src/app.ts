@@ -19,6 +19,7 @@ import { createPublicShelfRouter, createShareRouter } from './routes/share';
 import { createStatsRouter } from './routes/stats';
 import { createTagsRouter } from './routes/tags';
 import type { FetchLike } from './services/googleBooks';
+import type { PasswordResetSender } from './services/mailer';
 import {
   getMimeForUploadFilename,
   isValidUploadFilename,
@@ -30,6 +31,7 @@ export interface CreateAppOptions {
   fetchFn?: FetchLike;
   uploadDir?: string;
   oauthConfig?: ChatGptOAuthConfig;
+  sendResetEmail?: PasswordResetSender;
 }
 
 export function createApp(options: CreateAppOptions = {}) {
@@ -74,7 +76,13 @@ export function createApp(options: CreateAppOptions = {}) {
       oauthConfig: options.oauthConfig,
     })
   );
-  app.use('/api/auth', createAuthRouter(db, { uploadDir }));
+  app.use(
+    '/api/auth',
+    createAuthRouter(db, {
+      uploadDir,
+      sendResetEmail: options.sendResetEmail,
+    })
+  );
   app.use('/api/settings/ai', requireAuth, createAiSettingsRouter(db));
   app.use('/api/settings/public-shelf', requireAuth, createShareRouter(db));
   app.use(

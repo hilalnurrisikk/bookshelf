@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import { Router } from 'express';
 import bcrypt from 'bcrypt';
 import type Database from 'better-sqlite3';
@@ -16,13 +17,31 @@ import {
   validateSignupInput,
   validateUpdateProfileInput,
 } from '../validation/auth';
+import {
+  defaultSendPasswordResetEmail,
+  type PasswordResetSender,
+} from '../services/mailer';
 import { deleteLocalCoverIfPresent, resolveUploadDir } from '../services/uploads';
 
 export interface AuthRouterOptions {
   uploadDir?: string;
+  sendResetEmail?: PasswordResetSender;
 }
 
 const BCRYPT_ROUNDS = process.env.VITEST ? 4 : 10;
+const RESET_TOKEN_TTL_MINUTES = 30;
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const GENERIC_FORGOT_PASSWORD_MESSAGE =
+  'Eğer bu e-posta adresine kayıtlı bir hesap varsa, şifre sıfırlama bağlantısı gönderildi.';
+
+function hashResetToken(rawToken: string): string {
+  return crypto.createHash('sha256').update(rawToken, 'utf8').digest('hex');
+}
+
+function resolveFrontendUrl(): string {
+  const raw = process.env.FRONTEND_URL?.trim() || 'http://localhost:3000';
+  return raw.replace(/\/+$/, '');
+}
 
 function isUniqueConstraintError(err: unknown): boolean {
   return (
@@ -42,6 +61,7 @@ export function createAuthRouter(
 ): Router {
   const router = Router();
   const uploadDir = options.uploadDir ?? resolveUploadDir();
+  const sendResetEmail = options.sendResetEmail ?? defaultSendPasswordResetEmail;
 
   router.post('/signup', async (req, res, next) => {
     try {
@@ -130,6 +150,150 @@ export function createAuthRouter(
   router.post('/logout', (_req, res) => {
     clearAuthCookie(res);
     res.status(200).json({ ok: true });
+  });
+
+  router.post('/forgot-password', async (req, res, next) => {
+    try {
+      const body = (req.body ?? {}) as Record<string, unknown>;
+      const rawEmail = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
+
+      if (EMAIL_REGEX.test(rawEmail)) {
+        const user = db
+          .prepare('SELECT id, email FROM users WHERE email = ?')
+          .get(rawEmail) as { id: number; email: string } | undefined;
+
+        if (user) {
+          const rawToken = crypto.randomBytes(32).toString('base64url');
+          const tokenHash = hashResetToken(rawToken);
+          const nowIso = new Date().toISOString();
+          const expiresAtIso = new Date(
+            Date.now() + RESET_TOKEN_TTL_MINUTES * 60 * 1000
+          ).toISOString();
+
+          const createTokenTx = db.transaction(() => {
+            db.prepare(
+              'UPDATE password_reset_tokens SET used_at = ? WHERE user_id = ? AND used_at IS NULL'
+            ).run(nowIso, user.id);
+
+            db.prepare(
+              `INSERT INTO password_reset_tokens (user_id, token_hash, expires_at, created_at)
+               VALUES (?, ?, ?, ?)`
+            ).run(user.id, tokenHash, expiresAtIso, nowIso);
+          });
+
+          createTokenTx();
+
+          const resetUrl = `${resolveFrontendUrl()}/reset-password?token=${encodeURIComponent(rawToken)}`;
+          await sendResetEmail({
+            to: user.email,
+            resetUrl,
+            expiresInMinutes: RESET_TOKEN_TTL_MINUTES,
+          });
+        }
+      }
+
+      res.status(200).json({ message: GENERIC_FORGOT_PASSWORD_MESSAGE });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  router.post('/reset-password', async (req, res, next) => {
+    try {
+      const body = (req.body ?? {}) as Record<string, unknown>;
+      const rawToken = typeof body.token === 'string' ? body.token.trim() : '';
+      const rawNewPassword =
+        typeof body.newPassword === 'string'
+          ? body.newPassword
+          : typeof body.new_password === 'string'
+            ? body.new_password
+            : '';
+
+      if (!rawToken) {
+        res.status(400).json({
+          error: 'Şifre sıfırlama bağlantısı geçersiz veya süresi dolmuş.',
+        });
+        return;
+      }
+
+      if (rawNewPassword.length < 8) {
+        res.status(400).json({
+          error: 'Yeni şifre en az 8 karakter olmalıdır.',
+        });
+        return;
+      }
+
+      const tokenHash = hashResetToken(rawToken);
+      const tokenRow = db
+        .prepare(
+          `SELECT id, user_id, expires_at, used_at
+           FROM password_reset_tokens
+           WHERE token_hash = ?`
+        )
+        .get(tokenHash) as
+        | {
+            id: number;
+            user_id: number;
+            expires_at: string;
+            used_at: string | null;
+          }
+        | undefined;
+
+      const nowMs = Date.now();
+      const expiresMs = tokenRow ? Date.parse(tokenRow.expires_at) : NaN;
+
+      if (
+        !tokenRow ||
+        tokenRow.used_at !== null ||
+        !Number.isFinite(expiresMs) ||
+        expiresMs <= nowMs
+      ) {
+        res.status(400).json({
+          error: 'Şifre sıfırlama bağlantısı geçersiz veya süresi dolmuş.',
+        });
+        return;
+      }
+
+      const newPasswordHash = await bcrypt.hash(rawNewPassword, BCRYPT_ROUNDS);
+      const nowIso = new Date().toISOString();
+
+      const applyResetTx = db.transaction(() => {
+        const markUsed = db
+          .prepare(
+            'UPDATE password_reset_tokens SET used_at = ? WHERE id = ? AND used_at IS NULL'
+          )
+          .run(nowIso, tokenRow.id);
+
+        if (markUsed.changes === 0) {
+          return false;
+        }
+
+        // Update password and bump token_version to revoke all existing sessions
+        db.prepare(
+          `UPDATE users
+           SET password_hash = ?, has_password = 1, token_version = token_version + 1
+           WHERE id = ?`
+        ).run(newPasswordHash, tokenRow.user_id);
+
+        return true;
+      });
+
+      const applied = applyResetTx();
+      if (!applied) {
+        res.status(400).json({
+          error: 'Şifre sıfırlama bağlantısı geçersiz veya süresi dolmuş.',
+        });
+        return;
+      }
+
+      clearAuthCookie(res);
+      res.status(200).json({
+        ok: true,
+        message: 'Şifreniz güncellendi, giriş yapabilirsiniz.',
+      });
+    } catch (err) {
+      next(err);
+    }
   });
 
   router.get('/me', requireAuth, (req, res) => {
