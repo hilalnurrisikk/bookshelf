@@ -347,31 +347,31 @@ function BookDetailContent({ user }: { user: PublicUser }) {
       <div>
         <Link
           href="/"
-          className="inline-flex items-center text-sm font-medium text-[#4E54C8] hover:text-[#3F44B0]"
+          className="inline-flex items-center text-sm font-medium text-[#4E54C8] hover:text-[#3F44B0] dark:text-indigo-400 dark:hover:text-indigo-300"
         >
           ← Back to dashboard
         </Link>
 
         {loading && (
-          <div className="mt-8 h-96 animate-pulse rounded-3xl border border-periwinkle-100 bg-white/80" />
+          <div className="mt-8 h-96 animate-pulse rounded-3xl border border-periwinkle-100 bg-white/80 dark:border-slate-800 dark:bg-slate-800/70" />
         )}
 
         {!loading && notFound && (
-          <section className="mt-8 rounded-3xl border border-periwinkle-100 bg-white p-10 text-center shadow-xs">
-            <h1 className="text-2xl font-semibold text-ink-900">Book not found</h1>
-            <p className="mt-2 text-sm text-ink-600">
+          <section className="mt-8 rounded-3xl border border-periwinkle-100 bg-white p-10 text-center shadow-xs dark:border-slate-800 dark:bg-slate-800/60">
+            <h1 className="text-2xl font-semibold text-ink-900 dark:text-slate-100">Book not found</h1>
+            <p className="mt-2 text-sm text-ink-600 dark:text-slate-400">
               This book does not exist or may have been removed from your shelf.
             </p>
             <div className="mt-6 flex justify-center gap-3">
               <Link
                 href="/"
-                className="rounded-full bg-periwinkle-500 px-5 py-2.5 text-sm font-medium text-white hover:bg-periwinkle-600"
+                className="rounded-full bg-periwinkle-500 px-5 py-2.5 text-sm font-medium text-white hover:bg-periwinkle-600 dark:bg-indigo-500 dark:hover:bg-indigo-400"
               >
                 Go to dashboard
               </Link>
               <Link
                 href="/books"
-                className="rounded-full border border-periwinkle-200 bg-periwinkle-50 px-5 py-2.5 text-sm font-medium text-periwinkle-500 hover:bg-periwinkle-100"
+                className="rounded-full border border-periwinkle-200 bg-periwinkle-50 px-5 py-2.5 text-sm font-medium text-periwinkle-500 hover:bg-periwinkle-100 dark:border-slate-700 dark:bg-slate-800 dark:text-indigo-300 dark:hover:bg-slate-700"
               >
                 All books
               </Link>
@@ -382,7 +382,7 @@ function BookDetailContent({ user }: { user: PublicUser }) {
         {!loading && loadError && (
           <div
             role="alert"
-            className="mt-8 rounded-3xl border border-peach-200 bg-peach-50 p-6 text-sm font-medium text-ink-900"
+            className="mt-8 rounded-3xl border border-peach-200 bg-peach-50 p-6 text-sm font-medium text-ink-900 dark:border-rose-800/60 dark:bg-rose-950/60 dark:text-rose-200"
           >
             {loadError}
           </div>
@@ -392,10 +392,10 @@ function BookDetailContent({ user }: { user: PublicUser }) {
           <section className="mt-8 grid gap-8 md:grid-cols-[320px_1fr] md:items-stretch">
             {/* Left decorative periwinkle cover card */}
             <div className="flex flex-col gap-3">
-              <div className="relative flex min-h-[420px] items-center justify-center overflow-hidden rounded-3xl bg-[#E5E8FA] p-10 shadow-xs">
+              <div className="relative flex min-h-[420px] items-center justify-center overflow-hidden rounded-3xl bg-[#E5E8FA] p-10 shadow-xs dark:border dark:border-white/[0.12] dark:bg-white/[0.05] dark:backdrop-blur-md">
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute -top-16 -left-16 h-52 w-52 rounded-full bg-[#98A2EA]/75"
+                  className="pointer-events-none absolute -top-16 -left-16 h-52 w-52 rounded-full bg-[#98A2EA]/75 dark:hidden"
                 />
                 <div className="relative z-10 w-48 sm:w-52">
                   <BookCover
@@ -418,7 +418,7 @@ function BookDetailContent({ user }: { user: PublicUser }) {
                 type="button"
                 disabled={uploadingCover}
                 onClick={() => coverInputRef.current?.click()}
-                className="w-full rounded-full bg-[#E5E8FA] px-5 py-2.5 text-sm font-medium text-[#4E54C8] transition hover:bg-[#D5DAF8] disabled:opacity-60"
+                className="w-full rounded-full bg-[#E5E8FA] px-5 py-2.5 text-sm font-medium text-[#4E54C8] transition hover:bg-[#D5DAF8] disabled:opacity-60 dark:border dark:border-white/[0.12] dark:bg-white/[0.06] dark:text-white/90 dark:hover:bg-white/[0.12]"
               >
                 {uploadingCover ? 'Uploading cover...' : 'Change cover'}
               </button>
@@ -426,7 +426,7 @@ function BookDetailContent({ user }: { user: PublicUser }) {
               {coverError && (
                 <p
                   role="alert"
-                  className="rounded-2xl bg-[#FDEAE4] px-4 py-2 text-xs font-medium text-rose-700"
+                  className="rounded-2xl bg-[#FDEAE4] px-4 py-2 text-xs font-medium text-rose-700 dark:bg-rose-950/60 dark:text-rose-200"
                 >
                   {coverError}
                 </p>
@@ -434,22 +434,22 @@ function BookDetailContent({ user }: { user: PublicUser }) {
             </div>
 
             {/* Right warm peach/coral details panel */}
-            <div className="rounded-3xl bg-[#F7B5A5] p-7 shadow-xs sm:p-9">
+            <div className="rounded-3xl bg-[#F7B5A5] p-7 shadow-xs sm:p-9 dark:border dark:border-white/[0.12] dark:bg-white/[0.05] dark:backdrop-blur-md">
               <div>
-                <h1 className="text-2xl font-semibold tracking-tight text-ink-900 sm:text-3xl">
+                <h1 className="text-2xl font-semibold tracking-tight text-ink-900 sm:text-3xl dark:text-slate-100">
                   {book.title}
                 </h1>
-                <p className="mt-1 text-base font-medium text-ink-900/75">
+                <p className="mt-1 text-base font-medium text-ink-900/75 dark:text-slate-300">
                   {book.author ?? 'Unknown author'}
                 </p>
               </div>
 
               {/* About this book */}
               <div className="mt-6">
-                <h2 className="text-sm font-semibold text-ink-900">
+                <h2 className="text-sm font-semibold text-ink-900 dark:text-slate-100">
                   About this book
                 </h2>
-                <p className="mt-2 text-sm leading-relaxed text-ink-900/80">
+                <p className="mt-2 text-sm leading-relaxed text-ink-900/80 dark:text-slate-300">
                   {book.description?.trim()
                     ? book.description
                     : 'No description available.'}
@@ -458,7 +458,7 @@ function BookDetailContent({ user }: { user: PublicUser }) {
 
               {/* Instant Status pills */}
               <div className="mt-7">
-                <p className="text-sm font-semibold text-ink-900">Status</p>
+                <p className="text-sm font-semibold text-ink-900 dark:text-slate-100">Status</p>
                 <div
                   role="group"
                   aria-label="Reading status"
@@ -475,8 +475,8 @@ function BookDetailContent({ user }: { user: PublicUser }) {
                         onClick={() => handleStatusChange(status)}
                         className={`rounded-full px-4 py-2 text-sm font-medium transition ${
                           active
-                            ? 'bg-[#4E54C8] text-white shadow-xs'
-                            : 'bg-white/90 text-ink-900 hover:bg-white'
+                            ? 'bg-[#4E54C8] text-white shadow-xs dark:border dark:border-white/[0.18] dark:bg-white/[0.14] dark:text-white'
+                            : 'bg-white/90 text-ink-900 hover:bg-white dark:border dark:border-white/[0.10] dark:bg-white/[0.05] dark:text-white/75 dark:hover:bg-white/[0.10]'
                         }`}
                       >
                         {status}
@@ -490,7 +490,7 @@ function BookDetailContent({ user }: { user: PublicUser }) {
               <form onSubmit={handleSaveDetails} className="mt-7 space-y-6">
                 <div>
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <p className="text-sm font-semibold text-ink-900">
+                    <p className="text-sm font-semibold text-ink-900 dark:text-slate-100">
                       Reading progress
                     </p>
                     {(() => {
@@ -502,7 +502,7 @@ function BookDetailContent({ user }: { user: PublicUser }) {
                           Math.round((curP / totalP) * 100)
                         );
                         return (
-                          <span className="text-xs font-semibold text-[#4E54C8]">
+                          <span className="text-xs font-semibold text-[#4E54C8] dark:text-indigo-300">
                             Page {curP} of {totalP} ({pct}%)
                           </span>
                         );
@@ -520,9 +520,9 @@ function BookDetailContent({ user }: { user: PublicUser }) {
                         Math.round((curP / totalP) * 100)
                       );
                       return (
-                        <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-white/80">
+                        <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-white/80 dark:bg-white/10">
                           <div
-                            className="h-full rounded-full bg-[#4E54C8] transition-all"
+                            className="h-full rounded-full bg-[#4E54C8] transition-all dark:bg-gradient-to-r dark:from-indigo-400 dark:via-purple-400 dark:to-pink-400"
                             style={{ width: `${pct}%` }}
                           />
                         </div>
@@ -535,7 +535,7 @@ function BookDetailContent({ user }: { user: PublicUser }) {
                     <div>
                       <label
                         htmlFor="current-page"
-                        className="block text-xs font-medium text-ink-900/75"
+                        className="block text-xs font-medium text-ink-900/75 dark:text-slate-300"
                       >
                         Current page
                       </label>
@@ -545,14 +545,14 @@ function BookDetailContent({ user }: { user: PublicUser }) {
                         min={0}
                         value={currentPage}
                         onChange={(e) => setCurrentPage(e.target.value)}
-                        className="mt-1 w-24 rounded-2xl border border-white/60 bg-white/95 px-3 py-1.5 text-xs font-medium text-ink-900 focus:border-[#4E54C8] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#4E54C8]/25"
+                        className="mt-1 w-24 rounded-2xl border border-white/60 bg-white/95 px-3 py-1.5 text-xs font-medium text-ink-900 focus:border-[#4E54C8] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#4E54C8]/25 dark:border-white/[0.12] dark:bg-white/[0.06] dark:text-white"
                       />
                     </div>
 
                     <div>
                       <label
                         htmlFor="page-count"
-                        className="block text-xs font-medium text-ink-900/75"
+                        className="block text-xs font-medium text-ink-900/75 dark:text-slate-300"
                       >
                         Page count
                       </label>
@@ -563,14 +563,14 @@ function BookDetailContent({ user }: { user: PublicUser }) {
                         value={pageCount}
                         onChange={(e) => setPageCount(e.target.value)}
                         placeholder="Optional"
-                        className="mt-1 w-24 rounded-2xl border border-white/60 bg-white/95 px-3 py-1.5 text-xs font-medium text-ink-900 placeholder:text-ink-600/50 focus:border-[#4E54C8] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#4E54C8]/25"
+                        className="mt-1 w-24 rounded-2xl border border-white/60 bg-white/95 px-3 py-1.5 text-xs font-medium text-ink-900 placeholder:text-ink-600/50 focus:border-[#4E54C8] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#4E54C8]/25 dark:border-white/[0.12] dark:bg-white/[0.06] dark:text-white dark:placeholder:text-white/40"
                       />
                     </div>
 
                     <div>
                       <label
                         htmlFor="started-at"
-                        className="block text-xs font-medium text-ink-900/75"
+                        className="block text-xs font-medium text-ink-900/75 dark:text-slate-300"
                       >
                         Started
                       </label>
@@ -579,14 +579,14 @@ function BookDetailContent({ user }: { user: PublicUser }) {
                         type="date"
                         value={startedAt}
                         onChange={(e) => setStartedAt(e.target.value)}
-                        className="mt-1 rounded-2xl border border-white/60 bg-white/95 px-3 py-1.5 text-xs font-medium text-ink-900 focus:border-[#4E54C8] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#4E54C8]/25"
+                        className="mt-1 rounded-2xl border border-white/60 bg-white/95 px-3 py-1.5 text-xs font-medium text-ink-900 focus:border-[#4E54C8] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#4E54C8]/25 dark:border-white/[0.12] dark:bg-white/[0.06] dark:text-white"
                       />
                     </div>
 
                     <div>
                       <label
                         htmlFor="finished-at"
-                        className="block text-xs font-medium text-ink-900/75"
+                        className="block text-xs font-medium text-ink-900/75 dark:text-slate-300"
                       >
                         Finished
                       </label>
@@ -595,12 +595,12 @@ function BookDetailContent({ user }: { user: PublicUser }) {
                         type="date"
                         value={finishedAt}
                         onChange={(e) => setFinishedAt(e.target.value)}
-                        className="mt-1 rounded-2xl border border-white/60 bg-white/95 px-3 py-1.5 text-xs font-medium text-ink-900 focus:border-[#4E54C8] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#4E54C8]/25"
+                        className="mt-1 rounded-2xl border border-white/60 bg-white/95 px-3 py-1.5 text-xs font-medium text-ink-900 focus:border-[#4E54C8] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#4E54C8]/25 dark:border-white/[0.12] dark:bg-white/[0.06] dark:text-white"
                       />
                     </div>
 
                     {formatReadingDuration(startedAt, finishedAt) && (
-                      <span className="inline-flex items-center rounded-full bg-white/90 px-3.5 py-1.5 text-xs font-semibold text-[#4E54C8] shadow-xs">
+                      <span className="inline-flex items-center rounded-full bg-white/90 px-3.5 py-1.5 text-xs font-semibold text-[#4E54C8] shadow-xs dark:bg-slate-900 dark:text-indigo-300">
                         {formatReadingDuration(startedAt, finishedAt)}
                       </span>
                     )}
@@ -608,7 +608,7 @@ function BookDetailContent({ user }: { user: PublicUser }) {
                 </div>
 
                 <div>
-                  <p className="text-sm font-semibold text-ink-900">Rating</p>
+                  <p className="text-sm font-semibold text-ink-900 dark:text-slate-100">Rating</p>
                   <div
                     role="group"
                     aria-label="Book rating"
@@ -625,7 +625,7 @@ function BookDetailContent({ user }: { user: PublicUser }) {
                           onClick={() =>
                             setRating((prev) => (prev === star ? null : star))
                           }
-                          className="rounded-full p-1 text-[#4E54C8] transition hover:scale-105"
+                          className="rounded-full p-1 text-[#4E54C8] transition hover:scale-105 dark:text-indigo-400"
                         >
                           <svg
                             viewBox="0 0 24 24"
@@ -644,15 +644,15 @@ function BookDetailContent({ user }: { user: PublicUser }) {
                 </div>
 
                 <div>
-                  <p className="text-sm font-semibold text-ink-900">
+                  <p className="text-sm font-semibold text-ink-900 dark:text-slate-100">
                     Collections
                   </p>
                   {allCollections.length === 0 ? (
-                    <p className="mt-1.5 text-xs text-ink-900/70">
+                    <p className="mt-1.5 text-xs text-ink-900/70 dark:text-slate-400">
                       No collections yet. Create one on the{' '}
                       <Link
                         href="/collections"
-                        className="font-semibold text-[#4E54C8] underline"
+                        className="font-semibold text-[#4E54C8] underline dark:text-indigo-300"
                       >
                         Collections
                       </Link>{' '}
@@ -677,8 +677,8 @@ function BookDetailContent({ user }: { user: PublicUser }) {
                             onClick={() => void handleToggleCollection(col.id)}
                             className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition ${
                               assigned
-                                ? 'bg-[#4E54C8] text-white shadow-xs'
-                                : 'bg-white/90 text-ink-900 hover:bg-white'
+                                ? 'bg-[#4E54C8] text-white shadow-xs dark:bg-indigo-500'
+                                : 'bg-white/90 text-ink-900 hover:bg-white dark:bg-slate-900/90 dark:text-slate-200 dark:hover:bg-slate-900'
                             }`}
                           >
                             {assigned ? `✓ ${col.name}` : `+ ${col.name}`}
@@ -690,12 +690,12 @@ function BookDetailContent({ user }: { user: PublicUser }) {
                 </div>
 
                 <div>
-                  <p className="text-sm font-semibold text-ink-900">Tags</p>
+                  <p className="text-sm font-semibold text-ink-900 dark:text-slate-100">Tags</p>
                   <div className="mt-2 flex flex-wrap items-center gap-2">
                     {bookTags.map((tag) => (
                       <span
                         key={tag.id}
-                        className="inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1 text-xs font-medium text-ink-900 shadow-xs"
+                        className="inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1 text-xs font-medium text-ink-900 shadow-xs dark:bg-slate-900 dark:text-slate-200"
                       >
                         <span>{tag.name}</span>
                         <button
@@ -703,7 +703,7 @@ function BookDetailContent({ user }: { user: PublicUser }) {
                           aria-label={`Remove tag ${tag.name}`}
                           disabled={updatingTags}
                           onClick={() => void handleRemoveTag(tag.id)}
-                          className="text-ink-600 transition hover:text-rose-700"
+                          className="text-ink-600 transition hover:text-rose-700 dark:text-slate-400 dark:hover:text-rose-400"
                         >
                           ×
                         </button>
@@ -723,13 +723,13 @@ function BookDetailContent({ user }: { user: PublicUser }) {
                           }
                         }}
                         placeholder="Add a tag"
-                        className="w-32 rounded-full border border-white/60 bg-white/95 px-3 py-1 text-xs text-ink-900 placeholder:text-ink-600/60 focus:border-[#4E54C8] focus:bg-white focus:outline-none"
+                        className="w-32 rounded-full border border-white/60 bg-white/95 px-3 py-1 text-xs text-ink-900 placeholder:text-ink-600/60 focus:border-[#4E54C8] focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-400"
                       />
                       <button
                         type="button"
                         disabled={updatingTags}
                         onClick={() => void handleAddTag()}
-                        className="rounded-full bg-[#4E54C8] px-3.5 py-1 text-xs font-medium text-white transition hover:bg-[#3F44B0] disabled:opacity-60"
+                        className="rounded-full bg-[#4E54C8] px-3.5 py-1 text-xs font-medium text-white transition hover:bg-[#3F44B0] disabled:opacity-60 dark:bg-indigo-500 dark:hover:bg-indigo-400"
                       >
                         Add
                       </button>
@@ -751,8 +751,8 @@ function BookDetailContent({ user }: { user: PublicUser }) {
                       onClick={() => setActiveNotesTab('notes')}
                       className={`rounded-full px-4 py-1.5 text-sm font-medium transition ${
                         activeNotesTab === 'notes'
-                          ? 'bg-[#4E54C8] text-white shadow-xs'
-                          : 'bg-white/80 text-ink-900 hover:bg-white'
+                          ? 'bg-[#4E54C8] text-white shadow-xs dark:bg-indigo-500'
+                          : 'bg-white/80 text-ink-900 hover:bg-white dark:bg-slate-900/90 dark:text-slate-200 dark:hover:bg-slate-900'
                       }`}
                     >
                       Notes
@@ -764,8 +764,8 @@ function BookDetailContent({ user }: { user: PublicUser }) {
                       onClick={() => setActiveNotesTab('quotes')}
                       className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-medium transition ${
                         activeNotesTab === 'quotes'
-                          ? 'bg-[#4E54C8] text-white shadow-xs'
-                          : 'bg-white/80 text-ink-900 hover:bg-white'
+                          ? 'bg-[#4E54C8] text-white shadow-xs dark:bg-indigo-500'
+                          : 'bg-white/80 text-ink-900 hover:bg-white dark:bg-slate-900/90 dark:text-slate-200 dark:hover:bg-slate-900'
                       }`}
                     >
                       <span>Favori Cümlelerim</span>
@@ -773,7 +773,7 @@ function BookDetailContent({ user }: { user: PublicUser }) {
                         className={`rounded-full px-2 py-0.5 text-xs ${
                           activeNotesTab === 'quotes'
                             ? 'bg-white/20 text-white'
-                            : 'bg-[#E5E8FA] text-[#4E54C8]'
+                            : 'bg-[#E5E8FA] text-[#4E54C8] dark:bg-slate-800 dark:text-indigo-300'
                         }`}
                       >
                         {quotes.length}
@@ -786,11 +786,11 @@ function BookDetailContent({ user }: { user: PublicUser }) {
                       <div className="flex items-center justify-between">
                         <label
                           htmlFor="book-notes"
-                          className="block text-sm font-semibold text-ink-900"
+                          className="block text-sm font-semibold text-ink-900 dark:text-slate-100"
                         >
                           Notes
                         </label>
-                        <span className="text-xs font-medium text-ink-900/70">
+                        <span className="text-xs font-medium text-ink-900/70 dark:text-slate-400">
                           {notes.length}/{MAX_NOTES_LENGTH}
                         </span>
                       </div>
@@ -801,7 +801,7 @@ function BookDetailContent({ user }: { user: PublicUser }) {
                         value={notes}
                         onChange={(e) => setNotes(e.target.value)}
                         placeholder="Write your thoughts, favorite quotes, or reading progress..."
-                        className="mt-2 w-full rounded-2xl border border-white/60 bg-white/95 px-4 py-3 text-sm text-ink-900 placeholder:text-ink-600/60 focus:border-[#4E54C8] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#4E54C8]/25"
+                        className="mt-2 w-full rounded-2xl border border-white/60 bg-white/95 px-4 py-3 text-sm text-ink-900 placeholder:text-ink-600/60 focus:border-[#4E54C8] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#4E54C8]/25 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-400"
                       />
                     </div>
                   ) : (
@@ -816,7 +816,7 @@ function BookDetailContent({ user }: { user: PublicUser }) {
                 {feedback && (
                   <p
                     role="status"
-                    className="rounded-2xl bg-white/95 px-4 py-2.5 text-sm font-medium text-[#4E54C8]"
+                    className="rounded-2xl bg-white/95 px-4 py-2.5 text-sm font-medium text-[#4E54C8] dark:bg-indigo-950/80 dark:text-indigo-300"
                   >
                     {feedback}
                   </p>
@@ -825,7 +825,7 @@ function BookDetailContent({ user }: { user: PublicUser }) {
                 {actionError && (
                   <p
                     role="alert"
-                    className="rounded-2xl bg-white/95 px-4 py-2.5 text-sm font-medium text-rose-700"
+                    className="rounded-2xl bg-white/95 px-4 py-2.5 text-sm font-medium text-rose-700 dark:bg-rose-950/60 dark:text-rose-200"
                   >
                     {actionError}
                   </p>
@@ -835,7 +835,7 @@ function BookDetailContent({ user }: { user: PublicUser }) {
                   <button
                     type="submit"
                     disabled={savingDetails}
-                    className="rounded-full bg-[#4E54C8] px-6 py-2.5 text-sm font-medium text-white shadow-xs transition hover:bg-[#3F44B0] disabled:opacity-60"
+                    className="rounded-full bg-[#4E54C8] px-6 py-2.5 text-sm font-medium text-white shadow-xs transition hover:bg-[#3F44B0] disabled:opacity-60 dark:bg-indigo-500 dark:hover:bg-indigo-400"
                   >
                     {savingDetails ? 'Saving...' : 'Save changes'}
                   </button>
@@ -844,13 +844,13 @@ function BookDetailContent({ user }: { user: PublicUser }) {
                     <button
                       type="button"
                       onClick={() => setConfirmingDelete(true)}
-                      className="rounded-full bg-white px-5 py-2.5 text-sm font-medium text-ink-900 shadow-xs transition hover:bg-white/90"
+                      className="rounded-full bg-white px-5 py-2.5 text-sm font-medium text-ink-900 shadow-xs transition hover:bg-white/90 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-700"
                     >
                       Delete book
                     </button>
                   ) : (
-                    <div className="flex flex-wrap items-center gap-2 rounded-full bg-white px-4 py-1.5 shadow-xs">
-                      <span className="text-xs font-medium text-ink-900">
+                    <div className="flex flex-wrap items-center gap-2 rounded-full bg-white px-4 py-1.5 shadow-xs dark:bg-slate-900">
+                      <span className="text-xs font-medium text-ink-900 dark:text-slate-200">
                         Delete this book?
                       </span>
                       <button
@@ -865,7 +865,7 @@ function BookDetailContent({ user }: { user: PublicUser }) {
                         type="button"
                         disabled={deleting}
                         onClick={() => setConfirmingDelete(false)}
-                        className="rounded-full px-3 py-1 text-xs font-medium text-ink-600 hover:bg-periwinkle-50"
+                        className="rounded-full px-3 py-1 text-xs font-medium text-ink-600 hover:bg-periwinkle-50 dark:text-slate-300 dark:hover:bg-slate-800"
                       >
                         Cancel
                       </button>

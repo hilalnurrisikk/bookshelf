@@ -100,23 +100,23 @@ export function EditProfileModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="edit-profile-title"
-        className="w-full max-w-md rounded-3xl border border-periwinkle-100 bg-white p-7 shadow-xl sm:p-8"
+        className="w-full max-w-md rounded-3xl border border-periwinkle-100 bg-white p-7 shadow-xl sm:p-8 dark:border-slate-700 dark:bg-slate-900"
       >
         <div className="flex items-start justify-between gap-4">
           <div>
             <h2
               id="edit-profile-title"
-              className="text-xl font-semibold text-ink-900"
+              className="text-xl font-semibold text-ink-900 dark:text-slate-100"
             >
               Edit profile
             </h2>
-            <p className="mt-1 text-xs text-ink-600">{user.email}</p>
+            <p className="mt-1 text-xs text-ink-600 dark:text-slate-400">{user.email}</p>
           </div>
           <button
             type="button"
             aria-label="Close"
             onClick={onClose}
-            className="flex h-9 w-9 items-center justify-center rounded-full bg-[#E5E8FA]/60 text-ink-600 transition hover:bg-[#E5E8FA] hover:text-ink-900"
+            className="flex h-9 w-9 items-center justify-center rounded-full bg-[#E5E8FA]/60 text-ink-600 transition hover:bg-[#E5E8FA] hover:text-ink-900 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700 dark:hover:text-slate-100"
           >
             <svg
               viewBox="0 0 24 24"
@@ -136,7 +136,7 @@ export function EditProfileModal({
           <div>
             <label
               htmlFor="profile-full-name"
-              className="block text-sm font-medium text-ink-900"
+              className="block text-sm font-medium text-ink-900 dark:text-slate-200"
             >
               Full name
             </label>
@@ -147,19 +147,19 @@ export function EditProfileModal({
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
               placeholder="Your full name"
-              className="mt-1.5 w-full rounded-2xl border border-periwinkle-200 bg-[#E5E8FA]/35 px-4 py-2.5 text-sm text-ink-900 placeholder:text-ink-600/60 focus:border-[#4E54C8] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#4E54C8]/20"
+              className="mt-1.5 w-full rounded-2xl border border-periwinkle-200 bg-[#E5E8FA]/35 px-4 py-2.5 text-sm text-ink-900 placeholder:text-ink-600/60 focus:border-[#4E54C8] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#4E54C8]/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-indigo-400"
             />
           </div>
 
-          <div className="rounded-2xl bg-[#FDEAE4]/80 p-4 space-y-3.5">
-            <p className="text-xs font-semibold uppercase tracking-wide text-ink-900/75">
+          <div className="space-y-3.5 rounded-2xl bg-[#FDEAE4]/80 p-4 dark:bg-slate-800/80">
+            <p className="text-xs font-semibold uppercase tracking-wide text-ink-900/75 dark:text-slate-300">
               Change password (optional)
             </p>
 
             <div>
               <label
                 htmlFor="profile-current-password"
-                className="block text-sm font-medium text-ink-900"
+                className="block text-sm font-medium text-ink-900 dark:text-slate-200"
               >
                 Current password
               </label>
@@ -170,14 +170,14 @@ export function EditProfileModal({
                 value={currentPassword}
                 onChange={(e) => setCurrentPassword(e.target.value)}
                 placeholder="Enter current password"
-                className="mt-1.5 w-full rounded-2xl border border-white/80 bg-white px-4 py-2.5 text-sm text-ink-900 placeholder:text-ink-600/60 focus:border-[#4E54C8] focus:outline-none focus:ring-2 focus:ring-[#4E54C8]/20"
+                className="mt-1.5 w-full rounded-2xl border border-white/80 bg-white px-4 py-2.5 text-sm text-ink-900 placeholder:text-ink-600/60 focus:border-[#4E54C8] focus:outline-none focus:ring-2 focus:ring-[#4E54C8]/20 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-indigo-400"
               />
             </div>
 
             <div>
               <label
                 htmlFor="profile-new-password"
-                className="block text-sm font-medium text-ink-900"
+                className="block text-sm font-medium text-ink-900 dark:text-slate-200"
               >
                 New password
               </label>
@@ -188,7 +188,7 @@ export function EditProfileModal({
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
                 placeholder="At least 8 characters"
-                className="mt-1.5 w-full rounded-2xl border border-white/80 bg-white px-4 py-2.5 text-sm text-ink-900 placeholder:text-ink-600/60 focus:border-[#4E54C8] focus:outline-none focus:ring-2 focus:ring-[#4E54C8]/20"
+                className="mt-1.5 w-full rounded-2xl border border-white/80 bg-white px-4 py-2.5 text-sm text-ink-900 placeholder:text-ink-600/60 focus:border-[#4E54C8] focus:outline-none focus:ring-2 focus:ring-[#4E54C8]/20 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-indigo-400"
               />
             </div>
           </div>
@@ -196,7 +196,7 @@ export function EditProfileModal({
           {success && (
             <p
               role="status"
-              className="rounded-2xl bg-[#E5E8FA]/70 px-4 py-2.5 text-sm font-medium text-[#4E54C8]"
+              className="rounded-2xl bg-[#E5E8FA]/70 px-4 py-2.5 text-sm font-medium text-[#4E54C8] dark:bg-indigo-950/80 dark:text-indigo-300"
             >
               {success}
             </p>
@@ -205,7 +205,7 @@ export function EditProfileModal({
           {error && (
             <p
               role="alert"
-              className="rounded-2xl bg-[#FDEAE4] px-4 py-2.5 text-sm font-medium text-rose-700"
+              className="rounded-2xl bg-[#FDEAE4] px-4 py-2.5 text-sm font-medium text-rose-700 dark:bg-rose-950/60 dark:text-rose-200"
             >
               {error}
             </p>
@@ -215,14 +215,14 @@ export function EditProfileModal({
             <button
               type="submit"
               disabled={saving}
-              className="rounded-full bg-[#4E54C8] px-6 py-2.5 text-sm font-medium text-white shadow-xs transition hover:bg-[#3F44B0] disabled:opacity-60"
+              className="rounded-full bg-[#4E54C8] px-6 py-2.5 text-sm font-medium text-white shadow-xs transition hover:bg-[#3F44B0] disabled:opacity-60 dark:bg-indigo-500 dark:hover:bg-indigo-400"
             >
               {saving ? 'Saving...' : 'Save changes'}
             </button>
             <button
               type="button"
               onClick={onClose}
-              className="rounded-full bg-[#E5E8FA]/70 px-5 py-2.5 text-sm font-medium text-ink-900 transition hover:bg-[#E5E8FA]"
+              className="rounded-full bg-[#E5E8FA]/70 px-5 py-2.5 text-sm font-medium text-ink-900 transition hover:bg-[#E5E8FA] dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
             >
               Cancel
             </button>

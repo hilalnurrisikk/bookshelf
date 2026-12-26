@@ -85,10 +85,17 @@ export default function ResetPasswordPage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-gradient-to-br from-periwinkle-50 via-white to-peach-50 px-4 py-10">
-      <section className="w-full max-w-md rounded-3xl border border-periwinkle-100 bg-white p-8 shadow-sm sm:p-10">
+    <main className="relative flex min-h-screen items-center justify-center bg-gradient-to-br from-periwinkle-50 via-white to-peach-50 px-4 py-10 dark:from-[#0F1020] dark:via-[#0F1020] dark:to-[#0F1020]">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 hidden dark:block"
+      >
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(139,92,246,0.14),transparent_52%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_left,rgba(99,102,241,0.10),transparent_55%)]" />
+      </div>
+      <section className="relative z-10 w-full max-w-md rounded-3xl border border-periwinkle-100 bg-white p-8 shadow-sm sm:p-10 dark:border-white/[0.12] dark:bg-white/[0.05] dark:backdrop-blur-md">
         <div className="flex items-center gap-2.5">
-          <span className="flex h-9 w-9 items-center justify-center rounded-2xl bg-periwinkle-50 text-periwinkle-500">
+          <span className="flex h-9 w-9 items-center justify-center rounded-2xl bg-periwinkle-50 text-periwinkle-500 dark:bg-indigo-950/80 dark:text-indigo-300">
             <svg
               viewBox="0 0 24 24"
               fill="none"
@@ -101,10 +108,10 @@ export default function ResetPasswordPage() {
               <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
             </svg>
           </span>
-          <span className="text-lg font-semibold text-ink-900">Bookshelf</span>
+          <span className="text-lg font-semibold text-ink-900 dark:text-slate-100">Bookshelf</span>
         </div>
 
-        <h1 className="mt-6 text-2xl font-semibold tracking-tight text-ink-900">
+        <h1 className="mt-6 text-2xl font-semibold tracking-tight text-ink-900 dark:text-slate-100">
           Reset password
         </h1>
 
@@ -112,20 +119,20 @@ export default function ResetPasswordPage() {
           <div className="mt-5 space-y-4">
             <p
               role="alert"
-              className="rounded-2xl bg-[#FDEAE4] px-4 py-3 text-sm font-medium text-rose-700"
+              className="rounded-2xl bg-[#FDEAE4] px-4 py-3 text-sm font-medium text-rose-700 dark:bg-rose-950/60 dark:text-rose-200"
             >
               This password reset link is invalid or missing.
             </p>
             <div className="flex flex-wrap gap-3">
               <Link
                 href="/forgot-password"
-                className="rounded-full bg-[#4E54C8] px-5 py-2.5 text-sm font-medium text-white shadow-xs transition hover:bg-[#3F44B0]"
+                className="rounded-full bg-[#4E54C8] px-5 py-2.5 text-sm font-medium text-white shadow-xs transition hover:bg-[#3F44B0] dark:bg-indigo-500"
               >
                 Request a new link
               </Link>
               <Link
                 href="/login"
-                className="rounded-full bg-[#E5E8FA] px-5 py-2.5 text-sm font-medium text-[#4E54C8] transition hover:bg-[#DCE1FA]"
+                className="rounded-full bg-[#E5E8FA] px-5 py-2.5 text-sm font-medium text-[#4E54C8] transition hover:bg-[#DCE1FA] dark:bg-slate-800 dark:text-indigo-300 dark:hover:bg-slate-700"
               >
                 Back to log in
               </Link>
@@ -135,13 +142,13 @@ export default function ResetPasswordPage() {
           <div className="mt-5 space-y-5">
             <p
               role="status"
-              className="rounded-2xl bg-[#DDF3EC] px-4 py-3 text-sm font-medium text-emerald-900"
+              className="rounded-2xl bg-[#DDF3EC] px-4 py-3 text-sm font-medium text-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-200"
             >
               {successMessage}
             </p>
             <Link
               href="/login"
-              className="inline-flex w-full items-center justify-center rounded-full bg-[#4E54C8] px-6 py-3 text-sm font-medium text-white shadow-xs transition hover:bg-[#3F44B0]"
+              className="inline-flex w-full items-center justify-center rounded-full bg-[#4E54C8] px-6 py-3 text-sm font-medium text-white shadow-xs transition hover:bg-[#3F44B0] dark:bg-indigo-500"
             >
               Go to log in
             </Link>
@@ -151,7 +158,7 @@ export default function ResetPasswordPage() {
             <div>
               <label
                 htmlFor="reset-new-password"
-                className="block text-sm font-medium text-ink-900"
+                className="block text-sm font-medium text-ink-900 dark:text-slate-200"
               >
                 New password
               </label>
@@ -163,14 +170,14 @@ export default function ResetPasswordPage() {
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
                 placeholder="At least 8 characters"
-                className="mt-1.5 w-full rounded-2xl border border-periwinkle-200 bg-periwinkle-50/40 px-4 py-3 text-sm text-ink-900 placeholder:text-ink-600/60 focus:border-periwinkle-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-periwinkle-200"
+                className="mt-1.5 w-full rounded-2xl border border-periwinkle-200 bg-periwinkle-50/40 px-4 py-3 text-sm text-ink-900 placeholder:text-ink-600/60 focus:border-periwinkle-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-periwinkle-200 dark:border-white/[0.12] dark:bg-white/[0.05] dark:text-white dark:placeholder:text-white/40 dark:focus:border-indigo-300/60"
               />
             </div>
 
             <div>
               <label
                 htmlFor="reset-confirm-password"
-                className="block text-sm font-medium text-ink-900"
+                className="block text-sm font-medium text-ink-900 dark:text-slate-200"
               >
                 Confirm password
               </label>
@@ -182,14 +189,14 @@ export default function ResetPasswordPage() {
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 placeholder="Re-enter your new password"
-                className="mt-1.5 w-full rounded-2xl border border-periwinkle-200 bg-periwinkle-50/40 px-4 py-3 text-sm text-ink-900 placeholder:text-ink-600/60 focus:border-periwinkle-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-periwinkle-200"
+                className="mt-1.5 w-full rounded-2xl border border-periwinkle-200 bg-periwinkle-50/40 px-4 py-3 text-sm text-ink-900 placeholder:text-ink-600/60 focus:border-periwinkle-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-periwinkle-200 dark:border-white/[0.12] dark:bg-white/[0.05] dark:text-white dark:placeholder:text-white/40 dark:focus:border-indigo-300/60"
               />
             </div>
 
             <button
               type="submit"
               disabled={submitting}
-              className="w-full rounded-full bg-[#4E54C8] px-6 py-3 text-sm font-medium text-white shadow-xs transition hover:bg-[#3F44B0] disabled:opacity-60"
+              className="w-full rounded-full bg-[#4E54C8] px-6 py-3 text-sm font-medium text-white shadow-xs transition hover:bg-[#3F44B0] disabled:opacity-60 dark:bg-gradient-to-r dark:from-indigo-100 dark:to-purple-100 dark:text-[#0F1020] dark:hover:opacity-90"
             >
               {submitting ? 'Updating...' : 'Update password'}
             </button>
@@ -197,7 +204,7 @@ export default function ResetPasswordPage() {
             {error && (
               <p
                 role="alert"
-                className="rounded-2xl bg-[#FDEAE4] px-4 py-3 text-sm font-medium text-rose-700"
+                className="rounded-2xl bg-[#FDEAE4] px-4 py-3 text-sm font-medium text-rose-700 dark:bg-rose-950/60 dark:text-rose-200"
               >
                 {error}
               </p>

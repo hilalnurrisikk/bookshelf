@@ -216,19 +216,19 @@ function AddBookContent({ user }: { user: PublicUser }) {
       <div className="mx-auto max-w-4xl">
         <Link
           href="/"
-          className="inline-flex items-center text-sm font-medium text-[#4E54C8] hover:text-[#3F44B0]"
+          className="inline-flex items-center text-sm font-medium text-[#4E54C8] hover:text-[#3F44B0] dark:text-indigo-400 dark:hover:text-indigo-300"
         >
           ← Back to dashboard
         </Link>
 
-        <h1 className="mt-3 text-2xl font-semibold tracking-tight text-ink-900 sm:text-3xl">
+        <h1 className="mt-3 text-2xl font-semibold tracking-tight text-ink-900 sm:text-3xl dark:text-slate-100">
           Add a book
         </h1>
-        <p className="mt-1 text-sm text-ink-600">
+        <p className="mt-1 text-sm text-ink-600 dark:text-slate-400">
           Search books or enter details manually. Have a CSV from Goodreads?{' '}
           <Link
             href="/settings"
-            className="font-semibold text-[#4E54C8] underline hover:text-[#3F44B0]"
+            className="font-semibold text-[#4E54C8] underline hover:text-[#3F44B0] dark:text-indigo-400 dark:hover:text-indigo-300"
           >
             Import it in settings.
           </Link>
@@ -238,7 +238,7 @@ function AddBookContent({ user }: { user: PublicUser }) {
         <div
           role="tablist"
           aria-label="Add book methods"
-          className="mt-6 inline-flex rounded-full border border-periwinkle-200 bg-periwinkle-50/70 p-1"
+          className="mt-6 inline-flex rounded-full border border-periwinkle-200 bg-periwinkle-50/70 p-1 dark:border-slate-700 dark:bg-slate-800"
         >
           <button
             type="button"
@@ -247,8 +247,8 @@ function AddBookContent({ user }: { user: PublicUser }) {
             onClick={() => setActiveTab('search')}
             className={`rounded-full px-5 py-2 text-sm font-medium transition ${
               activeTab === 'search'
-                ? 'bg-periwinkle-500 text-white shadow-xs'
-                : 'text-ink-600 hover:text-ink-900'
+                ? 'bg-periwinkle-500 text-white shadow-xs dark:bg-indigo-500'
+                : 'text-ink-600 hover:text-ink-900 dark:text-slate-300 dark:hover:text-slate-100'
             }`}
           >
             Search Google Books
@@ -260,8 +260,8 @@ function AddBookContent({ user }: { user: PublicUser }) {
             onClick={() => setActiveTab('manual')}
             className={`rounded-full px-5 py-2 text-sm font-medium transition ${
               activeTab === 'manual'
-                ? 'bg-periwinkle-500 text-white shadow-xs'
-                : 'text-ink-600 hover:text-ink-900'
+                ? 'bg-periwinkle-500 text-white shadow-xs dark:bg-indigo-500'
+                : 'text-ink-600 hover:text-ink-900 dark:text-slate-300 dark:hover:text-slate-100'
             }`}
           >
             Add by hand
@@ -272,11 +272,11 @@ function AddBookContent({ user }: { user: PublicUser }) {
           <section
             role="tabpanel"
             aria-label="Search Google Books"
-            className="mt-6 rounded-3xl border border-periwinkle-100 bg-white p-6 shadow-xs sm:p-8"
+            className="mt-6 rounded-3xl border border-periwinkle-100 bg-white p-6 shadow-xs sm:p-8 dark:border-slate-800 dark:bg-slate-800/50"
           >
             <label
               htmlFor="google-search"
-              className="block text-sm font-medium text-ink-900"
+              className="block text-sm font-medium text-ink-900 dark:text-slate-200"
             >
               Find a book
             </label>
@@ -286,24 +286,24 @@ function AddBookContent({ user }: { user: PublicUser }) {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search by title, author, or ISBN..."
-              className="mt-2 w-full rounded-2xl border border-periwinkle-200 bg-periwinkle-50/40 px-4 py-3 text-sm text-ink-900 placeholder:text-ink-600/60 focus:border-periwinkle-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-periwinkle-200"
+              className="mt-2 w-full rounded-2xl border border-periwinkle-200 bg-periwinkle-50/40 px-4 py-3 text-sm text-ink-900 placeholder:text-ink-600/60 focus:border-periwinkle-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-periwinkle-200 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-indigo-400"
             />
 
             {searching && (
-              <p className="mt-5 text-sm text-ink-600">Searching Google Books...</p>
+              <p className="mt-5 text-sm text-ink-600 dark:text-slate-400">Searching Google Books...</p>
             )}
 
             {searchError && (
               <p
                 role="alert"
-                className="mt-5 rounded-2xl border border-peach-200 bg-peach-50 px-4 py-3 text-sm font-medium text-ink-900"
+                className="mt-5 rounded-2xl border border-peach-200 bg-peach-50 px-4 py-3 text-sm font-medium text-ink-900 dark:border-rose-800/60 dark:bg-rose-950/60 dark:text-rose-200"
               >
                 {searchError}
               </p>
             )}
 
             {!searching && !searchError && hasSearched && results.length === 0 && (
-              <p className="mt-5 text-sm text-ink-600">
+              <p className="mt-5 text-sm text-ink-600 dark:text-slate-400">
                 No matching books found. Try another search or switch to Add by hand.
               </p>
             )}
@@ -317,7 +317,7 @@ function AddBookContent({ user }: { user: PublicUser }) {
                       setPreviewError(null);
                       setPreviewBook(item);
                     }}
-                    className="flex cursor-pointer flex-col gap-4 rounded-3xl border border-periwinkle-100 bg-periwinkle-50/30 p-4 transition hover:border-periwinkle-200 hover:bg-[#E5E8FA]/45 sm:flex-row sm:items-center sm:justify-between"
+                    className="flex cursor-pointer flex-col gap-4 rounded-3xl border border-periwinkle-100 bg-periwinkle-50/30 p-4 transition hover:border-periwinkle-200 hover:bg-[#E5E8FA]/45 sm:flex-row sm:items-center sm:justify-between dark:border-slate-700 dark:bg-slate-900/70 dark:hover:border-slate-600 dark:hover:bg-slate-800"
                   >
                     <div className="flex items-start gap-4">
                       <BookCover
@@ -326,14 +326,14 @@ function AddBookContent({ user }: { user: PublicUser }) {
                         className="h-28 w-20 shrink-0"
                       />
                       <div>
-                        <h2 className="text-base font-semibold text-ink-900">
+                        <h2 className="text-base font-semibold text-ink-900 dark:text-slate-100">
                           {item.title}
                         </h2>
-                        <p className="mt-0.5 text-sm text-ink-600">
+                        <p className="mt-0.5 text-sm text-ink-600 dark:text-slate-400">
                           {item.author ?? 'Unknown author'}
                         </p>
                         {item.year !== null && (
-                          <p className="mt-1 text-xs font-medium text-ink-600">
+                          <p className="mt-1 text-xs font-medium text-ink-600 dark:text-slate-400">
                             {item.year}
                           </p>
                         )}
@@ -346,7 +346,7 @@ function AddBookContent({ user }: { user: PublicUser }) {
                           type="button"
                           disabled
                           onClick={(e) => e.stopPropagation()}
-                          className="rounded-full border border-peach-200 bg-peach-100 px-5 py-2 text-sm font-medium text-ink-600 opacity-80"
+                          className="rounded-full border border-peach-200 bg-peach-100 px-5 py-2 text-sm font-medium text-ink-600 opacity-80 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400"
                         >
                           On your shelf
                         </button>
@@ -358,7 +358,7 @@ function AddBookContent({ user }: { user: PublicUser }) {
                             e.stopPropagation();
                             void handleAddGoogleBook(item);
                           }}
-                          className="rounded-full bg-periwinkle-500 px-5 py-2 text-sm font-medium text-white shadow-xs transition hover:bg-periwinkle-600 disabled:opacity-60"
+                          className="rounded-full bg-periwinkle-500 px-5 py-2 text-sm font-medium text-white shadow-xs transition hover:bg-periwinkle-600 disabled:opacity-60 dark:bg-indigo-500 dark:hover:bg-indigo-400"
                         >
                           {addingGoogleId === item.google_id
                             ? 'Adding...'
@@ -377,15 +377,15 @@ function AddBookContent({ user }: { user: PublicUser }) {
           <section
             role="tabpanel"
             aria-label="Add by hand"
-            className="mt-6 rounded-3xl border border-periwinkle-100 bg-white p-6 shadow-xs sm:p-8"
+            className="mt-6 rounded-3xl border border-periwinkle-100 bg-white p-6 shadow-xs sm:p-8 dark:border-slate-800 dark:bg-slate-800/50"
           >
             <form onSubmit={handleManualSubmit} noValidate className="space-y-5">
               <div>
                 <label
                   htmlFor="title"
-                  className="block text-sm font-medium text-ink-900"
+                  className="block text-sm font-medium text-ink-900 dark:text-slate-200"
                 >
-                  Title <span className="text-periwinkle-500">*</span>
+                  Title <span className="text-periwinkle-500 dark:text-indigo-400">*</span>
                 </label>
                 <input
                   id="title"
@@ -394,7 +394,7 @@ function AddBookContent({ user }: { user: PublicUser }) {
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   placeholder="Book title"
-                  className="mt-1.5 w-full rounded-2xl border border-periwinkle-200 bg-periwinkle-50/40 px-4 py-3 text-sm text-ink-900 focus:border-periwinkle-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-periwinkle-200"
+                  className="mt-1.5 w-full rounded-2xl border border-periwinkle-200 bg-periwinkle-50/40 px-4 py-3 text-sm text-ink-900 focus:border-periwinkle-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-periwinkle-200 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-indigo-400"
                 />
               </div>
 
@@ -402,7 +402,7 @@ function AddBookContent({ user }: { user: PublicUser }) {
                 <div>
                   <label
                     htmlFor="author"
-                    className="block text-sm font-medium text-ink-900"
+                    className="block text-sm font-medium text-ink-900 dark:text-slate-200"
                   >
                     Author
                   </label>
@@ -413,14 +413,14 @@ function AddBookContent({ user }: { user: PublicUser }) {
                     value={author}
                     onChange={(e) => setAuthor(e.target.value)}
                     placeholder="Author name"
-                    className="mt-1.5 w-full rounded-2xl border border-periwinkle-200 bg-periwinkle-50/40 px-4 py-3 text-sm text-ink-900 focus:border-periwinkle-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-periwinkle-200"
+                    className="mt-1.5 w-full rounded-2xl border border-periwinkle-200 bg-periwinkle-50/40 px-4 py-3 text-sm text-ink-900 focus:border-periwinkle-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-periwinkle-200 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-indigo-400"
                   />
                 </div>
 
                 <div>
                   <label
                     htmlFor="year"
-                    className="block text-sm font-medium text-ink-900"
+                    className="block text-sm font-medium text-ink-900 dark:text-slate-200"
                   >
                     Year
                   </label>
@@ -432,14 +432,14 @@ function AddBookContent({ user }: { user: PublicUser }) {
                     value={year}
                     onChange={(e) => setYear(e.target.value)}
                     placeholder="2024"
-                    className="mt-1.5 w-full rounded-2xl border border-periwinkle-200 bg-periwinkle-50/40 px-4 py-3 text-sm text-ink-900 focus:border-periwinkle-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-periwinkle-200"
+                    className="mt-1.5 w-full rounded-2xl border border-periwinkle-200 bg-periwinkle-50/40 px-4 py-3 text-sm text-ink-900 focus:border-periwinkle-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-periwinkle-200 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-indigo-400"
                   />
                 </div>
 
                 <div>
                   <label
                     htmlFor="page_count"
-                    className="block text-sm font-medium text-ink-900"
+                    className="block text-sm font-medium text-ink-900 dark:text-slate-200"
                   >
                     Page count
                   </label>
@@ -451,7 +451,7 @@ function AddBookContent({ user }: { user: PublicUser }) {
                     value={pageCount}
                     onChange={(e) => setPageCount(e.target.value)}
                     placeholder="e.g. 320"
-                    className="mt-1.5 w-full rounded-2xl border border-periwinkle-200 bg-periwinkle-50/40 px-4 py-3 text-sm text-ink-900 focus:border-periwinkle-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-periwinkle-200"
+                    className="mt-1.5 w-full rounded-2xl border border-periwinkle-200 bg-periwinkle-50/40 px-4 py-3 text-sm text-ink-900 focus:border-periwinkle-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-periwinkle-200 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-indigo-400"
                   />
                 </div>
               </div>
@@ -460,7 +460,7 @@ function AddBookContent({ user }: { user: PublicUser }) {
                 <div>
                   <label
                     htmlFor="cover_url"
-                    className="block text-sm font-medium text-ink-900"
+                    className="block text-sm font-medium text-ink-900 dark:text-slate-200"
                   >
                     Cover URL
                   </label>
@@ -471,14 +471,14 @@ function AddBookContent({ user }: { user: PublicUser }) {
                     value={coverUrl}
                     onChange={(e) => setCoverUrl(e.target.value)}
                     placeholder="https://example.com/cover.jpg"
-                    className="mt-1.5 w-full rounded-2xl border border-periwinkle-200 bg-periwinkle-50/40 px-4 py-3 text-sm text-ink-900 focus:border-periwinkle-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-periwinkle-200"
+                    className="mt-1.5 w-full rounded-2xl border border-periwinkle-200 bg-periwinkle-50/40 px-4 py-3 text-sm text-ink-900 focus:border-periwinkle-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-periwinkle-200 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-indigo-400"
                   />
                 </div>
 
                 <div>
                   <label
                     htmlFor="cover_file"
-                    className="block text-sm font-medium text-ink-900"
+                    className="block text-sm font-medium text-ink-900 dark:text-slate-200"
                   >
                     Or upload cover image (JPEG, PNG, WebP · max 2 MB)
                   </label>
@@ -487,7 +487,7 @@ function AddBookContent({ user }: { user: PublicUser }) {
                     type="file"
                     accept="image/jpeg,image/png,image/webp"
                     onChange={(e) => setCoverFile(e.target.files?.[0] ?? null)}
-                    className="mt-1.5 w-full rounded-2xl border border-periwinkle-200 bg-periwinkle-50/40 px-3 py-2.5 text-xs text-ink-900 file:mr-3 file:rounded-full file:border-0 file:bg-[#4E54C8] file:px-3.5 file:py-1 file:text-xs file:font-medium file:text-white"
+                    className="mt-1.5 w-full rounded-2xl border border-periwinkle-200 bg-periwinkle-50/40 px-3 py-2.5 text-xs text-ink-900 file:mr-3 file:rounded-full file:border-0 file:bg-[#4E54C8] file:px-3.5 file:py-1 file:text-xs file:font-medium file:text-white dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:file:bg-indigo-500"
                   />
                 </div>
               </div>
@@ -495,7 +495,7 @@ function AddBookContent({ user }: { user: PublicUser }) {
               <div>
                 <label
                   htmlFor="description"
-                  className="block text-sm font-medium text-ink-900"
+                  className="block text-sm font-medium text-ink-900 dark:text-slate-200"
                 >
                   Description
                 </label>
@@ -506,14 +506,14 @@ function AddBookContent({ user }: { user: PublicUser }) {
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="Short summary or edition notes..."
-                  className="mt-1.5 w-full rounded-2xl border border-periwinkle-200 bg-periwinkle-50/40 px-4 py-3 text-sm text-ink-900 focus:border-periwinkle-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-periwinkle-200"
+                  className="mt-1.5 w-full rounded-2xl border border-periwinkle-200 bg-periwinkle-50/40 px-4 py-3 text-sm text-ink-900 focus:border-periwinkle-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-periwinkle-200 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-indigo-400"
                 />
               </div>
 
               {manualError && (
                 <p
                   role="alert"
-                  className="rounded-2xl border border-peach-200 bg-peach-50 px-4 py-3 text-sm font-medium text-ink-900"
+                  className="rounded-2xl border border-peach-200 bg-peach-50 px-4 py-3 text-sm font-medium text-ink-900 dark:border-rose-800/60 dark:bg-rose-950/60 dark:text-rose-200"
                 >
                   {manualError}
                 </p>
@@ -522,7 +522,7 @@ function AddBookContent({ user }: { user: PublicUser }) {
               <button
                 type="submit"
                 disabled={submittingManual}
-                className="rounded-full bg-periwinkle-500 px-6 py-3 text-sm font-medium text-white shadow-xs transition hover:bg-periwinkle-600 disabled:opacity-60"
+                className="rounded-full bg-periwinkle-500 px-6 py-3 text-sm font-medium text-white shadow-xs transition hover:bg-periwinkle-600 disabled:opacity-60 dark:bg-indigo-500 dark:hover:bg-indigo-400"
               >
                 {submittingManual ? 'Saving...' : 'Add book'}
               </button>

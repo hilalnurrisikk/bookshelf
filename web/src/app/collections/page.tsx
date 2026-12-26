@@ -19,7 +19,7 @@ function CoverStack({ coverUrls, name }: { coverUrls: string[]; name: string }) 
   if (coverUrls.length === 0) {
     return (
       <div className="flex h-24 items-center">
-        <div className="flex h-24 w-16 items-center justify-center rounded-xl bg-gradient-to-br from-[#E5E8FA] to-[#FDEAE4] text-[#4E54C8]/60 shadow-xs">
+        <div className="flex h-24 w-16 items-center justify-center rounded-xl bg-gradient-to-br from-[#E5E8FA] to-[#FDEAE4] text-[#4E54C8]/60 shadow-xs dark:from-white/[0.08] dark:to-white/[0.04] dark:text-indigo-200/70 dark:ring-1 dark:ring-white/10">
           <svg
             viewBox="0 0 24 24"
             fill="none"
@@ -41,7 +41,7 @@ function CoverStack({ coverUrls, name }: { coverUrls: string[]; name: string }) 
       {coverUrls.slice(0, 3).map((url, idx) => (
         <div
           key={`${url}-${idx}`}
-          className={`h-24 w-16 overflow-hidden rounded-xl border-2 border-white bg-[#E5E8FA] shadow-md ${
+          className={`h-24 w-16 overflow-hidden rounded-xl border-2 border-white bg-[#E5E8FA] shadow-md dark:border-[#0F1020] dark:bg-white/[0.06] dark:ring-1 dark:ring-white/10 ${
             idx > 0 ? '-ml-5' : ''
           }`}
           style={{ zIndex: 3 - idx }}
@@ -280,10 +280,10 @@ function CollectionsContent({ user }: { user: PublicUser }) {
         {/* Top Header */}
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-semibold tracking-tight text-ink-900 sm:text-4xl">
+            <h1 className="text-3xl font-semibold tracking-tight text-ink-900 sm:text-4xl dark:text-slate-100">
               Your collections
             </h1>
-            <div className="mt-2.5 h-1 w-14 rounded-full bg-[#4E54C8]" />
+            <div className="mt-2.5 h-1 w-14 rounded-full bg-[#4E54C8] dark:bg-indigo-400" />
           </div>
 
           <button
@@ -292,7 +292,7 @@ function CollectionsContent({ user }: { user: PublicUser }) {
               setCreating((prev) => !prev);
               setError(null);
             }}
-            className="rounded-full bg-[#4E54C8] px-5 py-2.5 text-sm font-medium text-white shadow-xs transition hover:bg-[#3F44B0]"
+            className="rounded-full bg-[#4E54C8] px-5 py-2.5 text-sm font-medium text-white shadow-xs transition hover:bg-[#3F44B0] dark:bg-gradient-to-r dark:from-indigo-100 dark:to-purple-100 dark:text-[#0F1020] dark:hover:opacity-90"
           >
             + New collection
           </button>
@@ -302,7 +302,7 @@ function CollectionsContent({ user }: { user: PublicUser }) {
         {creating && (
           <form
             onSubmit={handleCreateCollection}
-            className="flex flex-wrap items-center gap-3 rounded-3xl bg-[#E5E8FA]/60 p-5"
+            className="flex flex-wrap items-center gap-3 rounded-3xl bg-[#E5E8FA]/60 p-5 dark:border dark:border-white/[0.12] dark:bg-white/[0.05] dark:backdrop-blur-md"
           >
             <input
               type="text"
@@ -310,12 +310,12 @@ function CollectionsContent({ user }: { user: PublicUser }) {
               value={newName}
               onChange={(e) => setNewName(e.target.value)}
               placeholder="e.g. Favourites, Summer 2026..."
-              className="min-w-[220px] flex-1 rounded-full border border-periwinkle-200 bg-white px-4 py-2 text-sm text-ink-900 placeholder:text-ink-600/60 focus:border-[#4E54C8] focus:outline-none focus:ring-2 focus:ring-[#4E54C8]/20"
+              className="min-w-[220px] flex-1 rounded-full border border-periwinkle-200 bg-white px-4 py-2 text-sm text-ink-900 placeholder:text-ink-600/60 focus:border-[#4E54C8] focus:outline-none focus:ring-2 focus:ring-[#4E54C8]/20 dark:border-white/[0.12] dark:bg-white/[0.05] dark:text-white dark:placeholder:text-white/40 dark:focus:border-indigo-300/60"
             />
             <button
               type="submit"
               disabled={savingNew}
-              className="rounded-full bg-[#4E54C8] px-5 py-2 text-sm font-medium text-white hover:bg-[#3F44B0] disabled:opacity-60"
+              className="rounded-full bg-[#4E54C8] px-5 py-2 text-sm font-medium text-white hover:bg-[#3F44B0] disabled:opacity-60 dark:bg-gradient-to-r dark:from-indigo-100 dark:to-purple-100 dark:text-[#0F1020]"
             >
               {savingNew ? 'Creating...' : 'Create'}
             </button>
@@ -325,7 +325,7 @@ function CollectionsContent({ user }: { user: PublicUser }) {
                 setCreating(false);
                 setNewName('');
               }}
-              className="rounded-full bg-white px-4 py-2 text-sm font-medium text-ink-600 hover:bg-periwinkle-50"
+              className="rounded-full bg-white px-4 py-2 text-sm font-medium text-ink-600 hover:bg-periwinkle-50 dark:border dark:border-white/[0.12] dark:bg-white/[0.06] dark:text-white/80 dark:hover:bg-white/[0.12]"
             >
               Cancel
             </button>
@@ -335,7 +335,7 @@ function CollectionsContent({ user }: { user: PublicUser }) {
         {error && (
           <p
             role="alert"
-            className="rounded-2xl bg-[#FDEAE4] px-4 py-3 text-sm font-medium text-rose-700"
+            className="rounded-2xl bg-[#FDEAE4] px-4 py-3 text-sm font-medium text-rose-700 dark:bg-rose-950/60 dark:text-rose-200"
           >
             {error}
           </p>
@@ -346,16 +346,16 @@ function CollectionsContent({ user }: { user: PublicUser }) {
             {[0, 1, 2].map((i) => (
               <div
                 key={i}
-                className="h-44 animate-pulse rounded-3xl bg-[#E5E8FA]/50"
+                className="h-44 animate-pulse rounded-3xl bg-[#E5E8FA]/50 dark:bg-white/[0.05]"
               />
             ))}
           </div>
         ) : collections.length === 0 ? (
-          <div className="rounded-3xl bg-[#E5E8FA]/35 p-10 text-center">
-            <p className="text-base font-semibold text-ink-900">
+          <div className="rounded-3xl bg-[#E5E8FA]/35 p-10 text-center dark:border dark:border-white/[0.12] dark:bg-white/[0.05] dark:backdrop-blur-md">
+            <p className="text-base font-semibold text-ink-900 dark:text-white">
               No collections yet
             </p>
-            <p className="mt-1 text-sm text-ink-600">
+            <p className="mt-1 text-sm text-ink-600 dark:text-white/60">
               Group your books into custom shelves like Favourites or Summer 2026.
             </p>
           </div>
@@ -376,15 +376,15 @@ function CollectionsContent({ user }: { user: PublicUser }) {
                     onClick={() => setSelectedId(col.id)}
                     className={`flex flex-col items-start rounded-3xl p-5 text-left transition ${
                       isSelected
-                        ? 'border-2 border-[#4E54C8] bg-[#E5E8FA]/50 shadow-sm'
-                        : 'border border-periwinkle-100 bg-[#E5E8FA]/20 hover:bg-[#E5E8FA]/40'
+                        ? 'border-2 border-[#4E54C8] bg-[#E5E8FA]/50 shadow-sm dark:border-indigo-300/70 dark:bg-white/[0.10] dark:backdrop-blur-md'
+                        : 'border border-periwinkle-100 bg-[#E5E8FA]/20 hover:bg-[#E5E8FA]/40 dark:border-white/[0.12] dark:bg-white/[0.05] dark:backdrop-blur-md dark:hover:bg-white/[0.08]'
                     }`}
                   >
                     <CoverStack coverUrls={col.cover_urls} name={col.name} />
-                    <h2 className="mt-4 text-base font-semibold text-ink-900">
+                    <h2 className="mt-4 text-base font-semibold text-ink-900 dark:text-slate-100">
                       {col.name}
                     </h2>
-                    <p className="mt-0.5 text-xs font-medium text-ink-600">
+                    <p className="mt-0.5 text-xs font-medium text-ink-600 dark:text-slate-400">
                       {col.book_count} {col.book_count === 1 ? 'book' : 'books'}
                     </p>
                   </button>
@@ -396,7 +396,7 @@ function CollectionsContent({ user }: { user: PublicUser }) {
             {selectedCollection && (
               <section
                 aria-labelledby="selected-collection-heading"
-                className="rounded-3xl border border-periwinkle-100 bg-periwinkle-50/20 p-6 sm:p-8"
+                className="rounded-3xl border border-periwinkle-100 bg-periwinkle-50/20 p-6 sm:p-8 dark:border-white/[0.12] dark:bg-white/[0.04] dark:backdrop-blur-md"
               >
                 <div className="flex flex-wrap items-center justify-between gap-4">
                   {renaming ? (
@@ -409,19 +409,19 @@ function CollectionsContent({ user }: { user: PublicUser }) {
                         aria-label="Rename collection"
                         value={renameValue}
                         onChange={(e) => setRenameValue(e.target.value)}
-                        className="rounded-full border border-periwinkle-200 bg-white px-4 py-1.5 text-sm text-ink-900 focus:border-[#4E54C8] focus:outline-none"
+                        className="rounded-full border border-periwinkle-200 bg-white px-4 py-1.5 text-sm text-ink-900 focus:border-[#4E54C8] focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
                       />
                       <button
                         type="submit"
                         disabled={savingRename}
-                        className="rounded-full bg-[#4E54C8] px-4 py-1.5 text-xs font-medium text-white hover:bg-[#3F44B0] disabled:opacity-60"
+                        className="rounded-full bg-[#4E54C8] px-4 py-1.5 text-xs font-medium text-white hover:bg-[#3F44B0] disabled:opacity-60 dark:bg-indigo-500"
                       >
                         {savingRename ? 'Saving...' : 'Save'}
                       </button>
                       <button
                         type="button"
                         onClick={() => setRenaming(false)}
-                        className="rounded-full bg-white px-3.5 py-1.5 text-xs font-medium text-ink-600"
+                        className="rounded-full bg-white px-3.5 py-1.5 text-xs font-medium text-ink-600 dark:bg-slate-700 dark:text-slate-200"
                       >
                         Cancel
                       </button>
@@ -429,7 +429,7 @@ function CollectionsContent({ user }: { user: PublicUser }) {
                   ) : (
                     <h2
                       id="selected-collection-heading"
-                      className="text-xl font-semibold text-ink-900"
+                      className="text-xl font-semibold text-ink-900 dark:text-slate-100"
                     >
                       {selectedCollection.name}
                     </h2>
@@ -444,7 +444,7 @@ function CollectionsContent({ user }: { user: PublicUser }) {
                           setRenaming(true);
                           setConfirmDelete(false);
                         }}
-                        className="rounded-full bg-[#E5E8FA] px-4 py-1.5 text-xs font-medium text-[#4E54C8] transition hover:bg-[#D5DAF8]"
+                        className="rounded-full bg-[#E5E8FA] px-4 py-1.5 text-xs font-medium text-[#4E54C8] transition hover:bg-[#D5DAF8] dark:border dark:border-white/[0.12] dark:bg-white/[0.06] dark:text-white/90 dark:hover:bg-white/[0.12]"
                       >
                         Rename
                       </button>
@@ -457,13 +457,13 @@ function CollectionsContent({ user }: { user: PublicUser }) {
                           setConfirmDelete(true);
                           setRenaming(false);
                         }}
-                        className="rounded-full bg-[#FDEAE4] px-4 py-1.5 text-xs font-medium text-ink-900 transition hover:bg-[#F7B5A5]/70"
+                        className="rounded-full bg-[#FDEAE4] px-4 py-1.5 text-xs font-medium text-ink-900 transition hover:bg-[#F7B5A5]/70 dark:bg-rose-950/60 dark:text-rose-200 dark:hover:bg-rose-900/60"
                       >
                         Delete collection
                       </button>
                     ) : (
-                      <div className="flex flex-wrap items-center gap-2 rounded-full bg-white px-3.5 py-1.5 shadow-xs">
-                        <span className="text-xs font-medium text-ink-900">
+                      <div className="flex flex-wrap items-center gap-2 rounded-full bg-white px-3.5 py-1.5 shadow-xs dark:bg-slate-900">
+                        <span className="text-xs font-medium text-ink-900 dark:text-slate-200">
                           Delete collection? Books stay on your shelf.
                         </span>
                         <button
@@ -478,7 +478,7 @@ function CollectionsContent({ user }: { user: PublicUser }) {
                           type="button"
                           disabled={deleting}
                           onClick={() => setConfirmDelete(false)}
-                          className="rounded-full px-2.5 py-1 text-xs font-medium text-ink-600"
+                          className="rounded-full px-2.5 py-1 text-xs font-medium text-ink-600 dark:text-slate-300"
                         >
                           Cancel
                         </button>
@@ -492,12 +492,12 @@ function CollectionsContent({ user }: { user: PublicUser }) {
                     {[0, 1, 2, 3].map((i) => (
                       <div
                         key={i}
-                        className="aspect-[2/3] animate-pulse rounded-2xl bg-[#E5E8FA]/50"
+                        className="aspect-[2/3] animate-pulse rounded-2xl bg-[#E5E8FA]/50 dark:bg-slate-800"
                       />
                     ))}
                   </div>
                 ) : collectionBooks.length === 0 ? (
-                  <p className="mt-6 text-sm text-ink-600">
+                  <p className="mt-6 text-sm text-ink-600 dark:text-slate-400">
                     No books in this collection yet. Open any book to add it here.
                   </p>
                 ) : (
@@ -513,13 +513,13 @@ function CollectionsContent({ user }: { user: PublicUser }) {
         )}
 
         {/* Tags section */}
-        <section aria-labelledby="tags-heading" className="border-t border-periwinkle-100 pt-8">
-          <h2 id="tags-heading" className="text-xl font-semibold text-ink-900">
+        <section aria-labelledby="tags-heading" className="border-t border-periwinkle-100 pt-8 dark:border-white/[0.08]">
+          <h2 id="tags-heading" className="text-xl font-semibold text-ink-900 dark:text-white">
             Tags
           </h2>
 
           {tags.length === 0 ? (
-            <p className="mt-3 text-sm text-ink-600">
+            <p className="mt-3 text-sm text-ink-600 dark:text-white/60">
               No tags yet. Add tags on any book detail page to organize by mood or genre.
             </p>
           ) : (
@@ -539,8 +539,8 @@ function CollectionsContent({ user }: { user: PublicUser }) {
                       }
                       className={`inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-sm font-medium transition ${
                         active
-                          ? 'bg-[#4E54C8] text-white shadow-xs'
-                          : 'bg-[#FDEAE4] text-ink-900 hover:bg-[#F7B5A5]/70'
+                          ? 'bg-[#4E54C8] text-white shadow-xs dark:border dark:border-white/[0.20] dark:bg-white/[0.14] dark:text-white'
+                          : 'bg-[#FDEAE4] text-ink-900 hover:bg-[#F7B5A5]/70 dark:border dark:border-white/[0.12] dark:bg-white/[0.05] dark:text-white/80 dark:hover:bg-white/[0.10]'
                       }`}
                     >
                       <span>{tag.name}</span>
@@ -548,7 +548,7 @@ function CollectionsContent({ user }: { user: PublicUser }) {
                         className={`rounded-full px-2 py-0.5 text-xs ${
                           active
                             ? 'bg-white/20 text-white'
-                            : 'bg-white text-ink-600'
+                            : 'bg-white text-ink-600 dark:bg-white/[0.10] dark:text-white/70'
                         }`}
                       >
                         {tag.book_count}
@@ -560,14 +560,14 @@ function CollectionsContent({ user }: { user: PublicUser }) {
 
               {selectedTag && (
                 <div className="mt-6">
-                  <p className="text-sm font-medium text-ink-600">
+                  <p className="text-sm font-medium text-ink-600 dark:text-slate-400">
                     Books tagged{' '}
-                    <span className="font-semibold text-ink-900">
+                    <span className="font-semibold text-ink-900 dark:text-slate-100">
                       #{selectedTag.name}
                     </span>
                   </p>
                   {loadingTagBooks ? (
-                    <p className="mt-3 text-sm text-ink-600">Loading books...</p>
+                    <p className="mt-3 text-sm text-ink-600 dark:text-slate-400">Loading books...</p>
                   ) : (
                     <div className="mt-4 grid grid-cols-2 gap-6 sm:grid-cols-3 lg:grid-cols-4">
                       {tagBooks.map((book) => (

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { authApi, type PublicUser } from '@/lib/api';
 import { EditProfileModal } from '@/components/EditProfileModal';
+import { ThemeToggle } from '@/components/ThemeToggle';
 
 const NAV_ITEMS = [
   { label: 'Shelf', href: '/' },
@@ -92,11 +93,11 @@ export function AppHeader({ user, initialSearch = '' }: AppHeaderProps) {
 
   return (
     <>
-      <header className="border-b border-periwinkle-100/80 bg-transparent">
+      <header className="border-b border-periwinkle-100/80 bg-transparent dark:rounded-t-[32px] dark:border-white/[0.08] dark:bg-[#0F1020]/70 dark:backdrop-blur-md">
       <div className="flex flex-wrap items-center justify-between gap-4 px-6 py-5 sm:px-10">
         <div className="flex flex-wrap items-center gap-4">
           <Link href="/" className="flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#E5E8FA] text-[#4E54C8] shadow-xs">
+            <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#E5E8FA] text-[#4E54C8] shadow-xs dark:border dark:border-white/[0.12] dark:bg-white/[0.07] dark:text-indigo-200">
               <svg
                 viewBox="0 0 24 24"
                 fill="none"
@@ -109,7 +110,7 @@ export function AppHeader({ user, initialSearch = '' }: AppHeaderProps) {
                 <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
               </svg>
             </span>
-            <span className="text-xl font-semibold tracking-tight text-ink-900">
+            <span className="text-xl font-semibold tracking-tight text-ink-900 dark:text-white">
               Bookshelf
             </span>
           </Link>
@@ -124,8 +125,8 @@ export function AppHeader({ user, initialSearch = '' }: AppHeaderProps) {
                   aria-current={active ? 'page' : undefined}
                   className={`rounded-full px-4 py-2 text-sm font-medium transition ${
                     active
-                      ? 'bg-[#4E54C8] text-white shadow-xs'
-                      : 'text-ink-600 hover:bg-[#E5E8FA]/70 hover:text-ink-900'
+                      ? 'bg-[#4E54C8] text-white shadow-xs dark:border dark:border-white/[0.15] dark:bg-white/[0.10] dark:text-white dark:shadow-none'
+                      : 'text-ink-600 hover:bg-[#E5E8FA]/70 hover:text-ink-900 dark:text-white/60 dark:hover:bg-white/[0.06] dark:hover:text-white'
                   }`}
                 >
                   {item.label}
@@ -147,14 +148,14 @@ export function AppHeader({ user, initialSearch = '' }: AppHeaderProps) {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search your books..."
-              className="w-full rounded-full border border-periwinkle-200 bg-[#E5E8FA]/40 py-2 pr-4 pl-10 text-sm text-ink-900 placeholder:text-ink-600/60 focus:border-[#4E54C8] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#4E54C8]/20"
+              className="w-full rounded-full border border-periwinkle-200 bg-[#E5E8FA]/40 py-2 pr-4 pl-10 text-sm text-ink-900 placeholder:text-ink-600/60 focus:border-[#4E54C8] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#4E54C8]/20 dark:border-white/[0.12] dark:bg-white/[0.05] dark:text-white dark:placeholder:text-white/45 dark:backdrop-blur-md dark:focus:border-white/25 dark:focus:bg-white/[0.08] dark:focus:ring-white/10"
             />
             <svg
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
               strokeWidth="2"
-              className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-ink-600"
+              className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-ink-600 dark:text-white/50"
               aria-hidden="true"
             >
               <circle cx="11" cy="11" r="8" />
@@ -163,13 +164,15 @@ export function AppHeader({ user, initialSearch = '' }: AppHeaderProps) {
           </div>
         </form>
 
-        <div className="order-2 flex items-center gap-3 md:order-3">
+        <div className="order-2 flex items-center gap-2.5 md:order-3">
           <Link
             href="/books/new"
-            className="rounded-full bg-[#4E54C8] px-5 py-2.5 text-sm font-medium text-white shadow-xs transition hover:bg-[#3F44B0]"
+            className="rounded-full bg-[#4E54C8] px-5 py-2.5 text-sm font-medium text-white shadow-xs transition hover:bg-[#3F44B0] dark:bg-gradient-to-r dark:from-indigo-100 dark:to-purple-100 dark:text-[#0F1020] dark:hover:opacity-90"
           >
             Add book
           </Link>
+
+          <ThemeToggle />
 
           <div ref={menuContainerRef} className="relative">
             <button
@@ -178,7 +181,7 @@ export function AppHeader({ user, initialSearch = '' }: AppHeaderProps) {
               aria-haspopup="menu"
               aria-expanded={menuOpen}
               onClick={() => setMenuOpen((prev) => !prev)}
-              className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-[#4E54C8] shadow-sm ring-1 ring-periwinkle-100 transition hover:bg-[#E5E8FA]/60 focus:outline-none focus:ring-2 focus:ring-[#4E54C8]/30"
+              className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-[#4E54C8] shadow-sm ring-1 ring-periwinkle-100 transition hover:bg-[#E5E8FA]/60 focus:outline-none focus:ring-2 focus:ring-[#4E54C8]/30 dark:bg-white/[0.06] dark:text-white dark:ring-white/[0.12] dark:backdrop-blur-md dark:hover:bg-white/[0.12]"
             >
               <svg
                 viewBox="0 0 24 24"
@@ -199,32 +202,32 @@ export function AppHeader({ user, initialSearch = '' }: AppHeaderProps) {
               <div
                 role="menu"
                 aria-label="User account"
-                className="absolute right-0 z-30 mt-2.5 w-64 rounded-2xl border border-periwinkle-100 bg-white p-2 shadow-lg"
+                className="absolute right-0 z-30 mt-2.5 w-64 rounded-2xl border border-periwinkle-100 bg-white p-2 shadow-lg dark:border-white/[0.12] dark:bg-[#171932]/95 dark:backdrop-blur-xl"
               >
                 <div className="px-3 py-2.5">
                   {displayName ? (
                     <>
-                      <p className="truncate text-sm font-semibold text-ink-900">
+                      <p className="truncate text-sm font-semibold text-ink-900 dark:text-white">
                         {displayName}
                       </p>
-                      <p className="mt-0.5 truncate text-xs text-ink-600">
+                      <p className="mt-0.5 truncate text-xs text-ink-600 dark:text-white/60">
                         {currentUser.email}
                       </p>
                     </>
                   ) : (
-                    <p className="truncate text-sm font-semibold text-ink-900">
+                    <p className="truncate text-sm font-semibold text-ink-900 dark:text-white">
                       {currentUser.email}
                     </p>
                   )}
                 </div>
 
-                <div className="my-1 border-t border-periwinkle-100" />
+                <div className="my-1 border-t border-periwinkle-100 dark:border-white/[0.10]" />
 
                 <Link
                   href="/settings"
                   role="menuitem"
                   onClick={() => setMenuOpen(false)}
-                  className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-sm font-medium text-ink-900 transition hover:bg-[#E5E8FA]/60"
+                  className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-sm font-medium text-ink-900 transition hover:bg-[#E5E8FA]/60 dark:text-white/85 dark:hover:bg-white/[0.08]"
                 >
                   Settings
                 </Link>
@@ -236,7 +239,7 @@ export function AppHeader({ user, initialSearch = '' }: AppHeaderProps) {
                     setMenuOpen(false);
                     setEditModalOpen(true);
                   }}
-                  className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-sm font-medium text-ink-900 transition hover:bg-[#E5E8FA]/60"
+                  className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-sm font-medium text-ink-900 transition hover:bg-[#E5E8FA]/60 dark:text-white/85 dark:hover:bg-white/[0.08]"
                 >
                   Edit profile
                 </button>
@@ -246,7 +249,7 @@ export function AppHeader({ user, initialSearch = '' }: AppHeaderProps) {
                   role="menuitem"
                   onClick={handleLogout}
                   disabled={loggingOut}
-                  className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-sm font-medium text-ink-900 transition hover:bg-[#FDEAE4] disabled:opacity-60"
+                  className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-sm font-medium text-ink-900 transition hover:bg-[#FDEAE4] disabled:opacity-60 dark:text-rose-300 dark:hover:bg-rose-500/15"
                 >
                   {loggingOut ? 'Logging out...' : 'Log out'}
                 </button>

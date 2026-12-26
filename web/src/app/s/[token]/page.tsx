@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
+import { ThemeToggle } from '@/components/ThemeToggle';
 import {
   ApiError,
   publicShelfApi,
@@ -13,9 +14,12 @@ import {
 type StatusFilter = 'All' | BookStatus;
 
 const STATUS_BADGE_STYLES: Record<BookStatus, string> = {
-  'Want to read': 'bg-[#E5E8FA] text-[#4E54C8]',
-  Reading: 'bg-[#F7B5A5]/55 text-ink-900',
-  Finished: 'bg-[#DDF3EC] text-emerald-900',
+  'Want to read':
+    'bg-[#E5E8FA] text-[#4E54C8] dark:bg-indigo-950/80 dark:text-indigo-300',
+  Reading:
+    'bg-[#F7B5A5]/55 text-ink-900 dark:bg-rose-950/70 dark:text-rose-200',
+  Finished:
+    'bg-[#DDF3EC] text-emerald-900 dark:bg-emerald-950/70 dark:text-emerald-300',
 };
 
 export default function PublicShelfPage() {
@@ -86,22 +90,29 @@ export default function PublicShelfPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#DCE1FA] px-3 py-5 sm:px-6 sm:py-8 lg:px-10">
-      <div className="relative mx-auto max-w-6xl rounded-[32px] bg-white shadow-sm">
+    <div className="relative min-h-screen bg-[#DCE1FA] px-3 py-5 transition-colors sm:px-6 sm:py-8 lg:px-10 dark:bg-[#0F1020]">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 hidden dark:block"
+      >
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(139,92,246,0.13),transparent_52%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_left,rgba(99,102,241,0.10),transparent_55%)]" />
+      </div>
+      <div className="relative z-10 mx-auto max-w-6xl rounded-[32px] bg-white shadow-sm dark:border dark:border-white/[0.08] dark:bg-white/[0.03] dark:backdrop-blur-md">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 overflow-hidden rounded-[32px]"
+          className="pointer-events-none absolute inset-0 overflow-hidden rounded-[32px] dark:hidden"
         >
           <div className="absolute -top-28 -right-24 h-72 w-72 rounded-full bg-[#F8B8A8]/80" />
         </div>
 
         <div className="relative z-10">
           {/* Minimal Public Top Bar */}
-          <header className="flex flex-wrap items-center justify-between gap-4 border-b border-periwinkle-100 px-6 py-5 sm:px-10">
+          <header className="flex flex-wrap items-center justify-between gap-4 border-b border-periwinkle-100 px-6 py-5 sm:px-10 dark:rounded-t-[32px] dark:border-white/[0.08] dark:bg-[#0F1020]/70 dark:backdrop-blur-md">
             <div className="flex items-center gap-2.5">
               <span
                 aria-hidden="true"
-                className="flex h-9 w-9 items-center justify-center rounded-2xl bg-[#4E54C8] text-white shadow-xs"
+                className="flex h-9 w-9 items-center justify-center rounded-2xl bg-[#4E54C8] text-white shadow-xs dark:bg-indigo-500"
               >
                 <svg
                   viewBox="0 0 24 24"
@@ -115,42 +126,45 @@ export default function PublicShelfPage() {
                   <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20" />
                 </svg>
               </span>
-              <span className="text-lg font-semibold tracking-tight text-ink-900">
+              <span className="text-lg font-semibold tracking-tight text-ink-900 dark:text-slate-100">
                 Bookshelf
               </span>
             </div>
 
-            <Link
-              href="/signup"
-              className="rounded-full bg-[#4E54C8] px-5 py-2.5 text-sm font-medium text-white shadow-xs transition hover:bg-[#3F44B0]"
-            >
-              Make your own shelf
-            </Link>
+            <div className="flex items-center gap-2.5">
+              <ThemeToggle />
+              <Link
+                href="/signup"
+                className="rounded-full bg-[#4E54C8] px-5 py-2.5 text-sm font-medium text-white shadow-xs transition hover:bg-[#3F44B0] dark:bg-gradient-to-r dark:from-indigo-100 dark:to-purple-100 dark:text-[#0F1020] dark:hover:opacity-90"
+              >
+                Make your own shelf
+              </Link>
+            </div>
           </header>
 
           <main className="px-6 py-8 sm:px-10 sm:py-10">
             {loading && !data ? (
-              <div className="py-16 text-center text-sm text-ink-600">
+              <div className="py-16 text-center text-sm text-ink-600 dark:text-slate-400">
                 Loading shared shelf...
               </div>
             ) : notFound ? (
-              <div className="mx-auto max-w-md rounded-3xl bg-[#E5E8FA]/45 p-8 text-center">
-                <h1 className="text-2xl font-semibold text-ink-900">
+              <div className="mx-auto max-w-md rounded-3xl bg-[#E5E8FA]/45 p-8 text-center dark:bg-slate-800/70">
+                <h1 className="text-2xl font-semibold text-ink-900 dark:text-slate-100">
                   Shelf not found
                 </h1>
-                <p className="mt-2 text-sm text-ink-600">
+                <p className="mt-2 text-sm text-ink-600 dark:text-slate-400">
                   Bu raf paylaşıma kapalı veya bağlantı geçersiz.
                 </p>
                 <div className="mt-6 flex flex-wrap justify-center gap-3">
                   <Link
                     href="/signup"
-                    className="rounded-full bg-[#4E54C8] px-5 py-2.5 text-sm font-medium text-white shadow-xs transition hover:bg-[#3F44B0]"
+                    className="rounded-full bg-[#4E54C8] px-5 py-2.5 text-sm font-medium text-white shadow-xs transition hover:bg-[#3F44B0] dark:bg-indigo-500"
                   >
                     Make your own shelf
                   </Link>
                   <Link
                     href="/login"
-                    className="rounded-full bg-white px-5 py-2.5 text-sm font-medium text-ink-900 shadow-xs transition hover:bg-white/90"
+                    className="rounded-full bg-white px-5 py-2.5 text-sm font-medium text-ink-900 shadow-xs transition hover:bg-white/90 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-700"
                   >
                     Log in
                   </Link>
@@ -159,7 +173,7 @@ export default function PublicShelfPage() {
             ) : error ? (
               <div
                 role="alert"
-                className="mx-auto max-w-md rounded-3xl bg-[#FDEAE4] p-6 text-center text-sm font-medium text-rose-700"
+                className="mx-auto max-w-md rounded-3xl bg-[#FDEAE4] p-6 text-center text-sm font-medium text-rose-700 dark:bg-rose-950/60 dark:text-rose-200"
               >
                 {error}
               </div>
@@ -167,13 +181,13 @@ export default function PublicShelfPage() {
               <div className="space-y-8">
                 {/* Header */}
                 <div>
-                  <span className="inline-flex items-center rounded-full bg-[#E5E8FA] px-3.5 py-1 text-xs font-medium text-[#4E54C8]">
+                  <span className="inline-flex items-center rounded-full bg-[#E5E8FA] px-3.5 py-1 text-xs font-medium text-[#4E54C8] dark:bg-indigo-950/80 dark:text-indigo-300">
                     Shared shelf · read-only
                   </span>
-                  <h1 className="mt-3 text-3xl font-semibold tracking-tight text-ink-900 sm:text-4xl">
+                  <h1 className="mt-3 text-3xl font-semibold tracking-tight text-ink-900 sm:text-4xl dark:text-slate-100">
                     Shared bookshelf
                   </h1>
-                  <div className="mt-2.5 h-1 w-14 rounded-full bg-[#4E54C8]" />
+                  <div className="mt-2.5 h-1 w-14 rounded-full bg-[#4E54C8] dark:bg-indigo-400" />
                 </div>
 
                 {/* Status Filter Pills */}
@@ -192,8 +206,8 @@ export default function PublicShelfPage() {
                         onClick={() => setStatusFilter(option.key)}
                         className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition ${
                           active
-                            ? 'bg-[#4E54C8] text-white shadow-xs'
-                            : 'bg-[#E5E8FA]/60 text-ink-900 hover:bg-[#E5E8FA]'
+                            ? 'bg-[#4E54C8] text-white shadow-xs dark:bg-indigo-500'
+                            : 'bg-[#E5E8FA]/60 text-ink-900 hover:bg-[#E5E8FA] dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
                         }`}
                       >
                         <span>{option.label}</span>
@@ -201,7 +215,7 @@ export default function PublicShelfPage() {
                           className={`rounded-full px-2 py-0.5 text-xs ${
                             active
                               ? 'bg-white/20 text-white'
-                              : 'bg-white text-ink-600'
+                              : 'bg-white text-ink-600 dark:bg-slate-900 dark:text-slate-300'
                           }`}
                         >
                           {option.count}
@@ -213,7 +227,7 @@ export default function PublicShelfPage() {
 
                 {/* Books Grid */}
                 {data.books.length === 0 ? (
-                  <div className="rounded-3xl bg-[#E5E8FA]/35 p-10 text-center text-sm text-ink-600">
+                  <div className="rounded-3xl bg-[#E5E8FA]/35 p-10 text-center text-sm text-ink-600 dark:bg-slate-800/60 dark:text-slate-400">
                     No books in this view yet.
                   </div>
                 ) : (
@@ -223,7 +237,7 @@ export default function PublicShelfPage() {
                         key={`${book.title}-${book.author ?? ''}-${index}`}
                         className="flex flex-col"
                       >
-                        <div className="aspect-[2/3] w-full overflow-hidden rounded-2xl bg-[#E5E8FA] shadow-sm">
+                        <div className="aspect-[2/3] w-full overflow-hidden rounded-2xl bg-[#E5E8FA] shadow-sm dark:bg-white/[0.06] dark:ring-1 dark:ring-white/10 dark:shadow-lg dark:shadow-black/30">
                           {book.cover_url ? (
                             <img
                               src={book.cover_url}
@@ -232,7 +246,7 @@ export default function PublicShelfPage() {
                             />
                           ) : (
                             <div className="flex h-full w-full flex-col items-center justify-center p-4 text-center">
-                              <span className="text-sm font-semibold text-[#4E54C8] line-clamp-3">
+                              <span className="line-clamp-3 text-sm font-semibold text-[#4E54C8] dark:text-indigo-300">
                                 {book.title}
                               </span>
                             </div>
@@ -240,11 +254,11 @@ export default function PublicShelfPage() {
                         </div>
 
                         <div className="mt-3 space-y-1">
-                          <h2 className="line-clamp-2 text-sm font-semibold text-ink-900">
+                          <h2 className="line-clamp-2 text-sm font-semibold text-ink-900 dark:text-slate-100">
                             {book.title}
                           </h2>
                           {book.author && (
-                            <p className="line-clamp-1 text-xs text-ink-600">
+                            <p className="line-clamp-1 text-xs text-ink-600 dark:text-slate-400">
                               {book.author}
                             </p>
                           )}
@@ -262,7 +276,7 @@ export default function PublicShelfPage() {
                 )}
 
                 {/* Privacy Footer */}
-                <footer className="border-t border-periwinkle-100 pt-6 text-center text-xs text-ink-600">
+                <footer className="border-t border-periwinkle-100 pt-6 text-center text-xs text-ink-600 dark:border-slate-800 dark:text-slate-400">
                   This page shows covers, titles, authors and status only. Private
                   notes and account details are never shown.
                 </footer>
