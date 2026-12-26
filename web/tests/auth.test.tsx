@@ -82,6 +82,25 @@ describe('Frontend Auth & Session Protection', () => {
       'Password must be at least 8 characters.'
     );
     expect(mockFetch).toHaveBeenCalledTimes(1);
+
+    await user.clear(passwordInput);
+    await user.type(passwordInput, '12345678');
+    await user.click(submitBtn);
+
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Please agree to the Privacy Policy and Terms of Service.'
+    );
+    expect(mockFetch).toHaveBeenCalledTimes(1);
+
+    const privacyLink = screen.getByRole('link', { name: 'Privacy Policy' });
+    expect(privacyLink).toHaveAttribute('href', '/privacy');
+    expect(privacyLink).toHaveAttribute('target', '_blank');
+    expect(privacyLink).toHaveAttribute('rel', 'noopener noreferrer');
+
+    const termsLink = screen.getByRole('link', { name: 'Terms of Service' });
+    expect(termsLink).toHaveAttribute('href', '/terms');
+    expect(termsLink).toHaveAttribute('target', '_blank');
+    expect(termsLink).toHaveAttribute('rel', 'noopener noreferrer');
   });
 
   it('submits /signup with full_name and credentials include, redirects on success, and shows API errors', async () => {
@@ -108,6 +127,11 @@ describe('Frontend Auth & Session Protection', () => {
     await user.type(fullNameInput, 'Ada Lovelace');
     await user.type(emailInput, 'reader@example.com');
     await user.type(passwordInput, 'password123');
+    await user.click(
+      screen.getByRole('checkbox', {
+        name: /I agree to the Privacy Policy and Terms of Service/i,
+      })
+    );
     await user.click(submitBtn);
 
     expect(await screen.findByRole('alert')).toHaveTextContent(

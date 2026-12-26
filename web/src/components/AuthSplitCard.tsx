@@ -71,6 +71,7 @@ export function AuthSplitCard({ mode }: AuthSplitCardProps) {
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [agreedToTerms, setAgreedToTerms] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
@@ -114,6 +115,11 @@ export function AuthSplitCard({ mode }: AuthSplitCardProps) {
 
     if (isSignup && password.length < MIN_PASSWORD_LENGTH) {
       setError(`Password must be at least ${MIN_PASSWORD_LENGTH} characters.`);
+      return;
+    }
+
+    if (isSignup && !agreedToTerms) {
+      setError('Please agree to the Privacy Policy and Terms of Service.');
       return;
     }
 
@@ -250,6 +256,43 @@ export function AuthSplitCard({ mode }: AuthSplitCardProps) {
                 </div>
               )}
             </div>
+
+            {isSignup && (
+              <div className="flex items-start gap-2.5">
+                <input
+                  id="legal-consent"
+                  name="legal_consent"
+                  type="checkbox"
+                  required
+                  checked={agreedToTerms}
+                  onChange={(e) => setAgreedToTerms(e.target.checked)}
+                  className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer rounded border-periwinkle-200 accent-periwinkle-500 focus:ring-2 focus:ring-periwinkle-200 dark:border-white/20 dark:bg-white/[0.06] dark:accent-indigo-300 dark:focus:ring-indigo-400/30"
+                />
+                <label
+                  htmlFor="legal-consent"
+                  className="text-xs leading-relaxed text-ink-600 dark:text-white/65"
+                >
+                  I agree to the{' '}
+                  <Link
+                    href="/privacy"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-medium text-periwinkle-500 underline hover:text-periwinkle-600 dark:text-indigo-300 dark:hover:text-indigo-200"
+                  >
+                    Privacy Policy
+                  </Link>{' '}
+                  and{' '}
+                  <Link
+                    href="/terms"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-medium text-periwinkle-500 underline hover:text-periwinkle-600 dark:text-indigo-300 dark:hover:text-indigo-200"
+                  >
+                    Terms of Service
+                  </Link>
+                </label>
+              </div>
+            )}
 
             <button
               type="submit"
