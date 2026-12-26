@@ -472,7 +472,7 @@ function SettingsContent({ user }: { user: PublicUser }) {
         {/* Account Section */}
         <section
           aria-labelledby="account-settings-heading"
-          className="rounded-3xl border border-periwinkle-100 bg-white p-6 shadow-xs sm:p-8 dark:border-white/[0.12] dark:bg-white/[0.05] dark:backdrop-blur-md"
+          className="rounded-3xl border border-periwinkle-100 bg-white p-6 shadow-xs sm:p-8 dark:border-[#41405C] dark:bg-[#292840]"
         >
           <h2
             id="account-settings-heading"
@@ -500,7 +500,7 @@ function SettingsContent({ user }: { user: PublicUser }) {
                   type="email"
                   value={newEmail}
                   onChange={(e) => setNewEmail(e.target.value)}
-                  className="mt-1.5 w-full rounded-2xl border border-periwinkle-200 bg-[#E5E8FA]/35 px-4 py-2.5 text-sm text-ink-900 focus:border-[#4E54C8] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#4E54C8]/20 dark:border-white/[0.12] dark:bg-white/[0.05] dark:text-white dark:focus:border-indigo-300/60 dark:focus:bg-white/[0.08]"
+                  className="mt-1.5 w-full rounded-2xl border border-periwinkle-200 bg-[#E5E8FA]/35 px-4 py-2.5 text-sm text-ink-900 focus:border-[#4E54C8] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#4E54C8]/20 dark:border-[#41405C] dark:bg-[#201F37] dark:text-[#F5F3FF] dark:focus:border-[#9995F5] dark:focus:bg-[#201F37]"
                 />
               </div>
 
@@ -517,7 +517,7 @@ function SettingsContent({ user }: { user: PublicUser }) {
                   value={emailPassword}
                   onChange={(e) => setEmailPassword(e.target.value)}
                   placeholder="Enter current password"
-                  className="mt-1.5 w-full rounded-2xl border border-periwinkle-200 bg-[#E5E8FA]/35 px-4 py-2.5 text-sm text-ink-900 focus:border-[#4E54C8] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#4E54C8]/20 dark:border-white/[0.12] dark:bg-white/[0.05] dark:text-white dark:placeholder:text-white/40 dark:focus:border-indigo-300/60 dark:focus:bg-white/[0.08]"
+                  className="mt-1.5 w-full rounded-2xl border border-periwinkle-200 bg-[#E5E8FA]/35 px-4 py-2.5 text-sm text-ink-900 focus:border-[#4E54C8] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#4E54C8]/20 dark:border-[#41405C] dark:bg-[#201F37] dark:text-[#F5F3FF] dark:placeholder:text-[#918DAA] dark:focus:border-[#9995F5] dark:focus:bg-[#201F37]"
                 />
               </div>
             </div>
@@ -542,7 +542,7 @@ function SettingsContent({ user }: { user: PublicUser }) {
             <button
               type="submit"
               disabled={savingEmail}
-              className="rounded-full bg-[#4E54C8] px-5 py-2 text-sm font-medium text-white shadow-xs transition hover:bg-[#3F44B0] disabled:opacity-60 dark:bg-gradient-to-r dark:from-indigo-100 dark:to-purple-100 dark:text-[#0F1020] dark:hover:opacity-90"
+              className="rounded-full bg-[#4E54C8] px-5 py-2 text-sm font-medium text-white shadow-xs transition hover:bg-[#3F44B0] disabled:opacity-60 dark:bg-[#9995F5] dark:text-[#17172A] dark:hover:bg-[#A9A5FA]"
             >
               {savingEmail ? 'Saving...' : 'Change email'}
             </button>
@@ -570,7 +570,7 @@ function SettingsContent({ user }: { user: PublicUser }) {
                   value={currentPassword}
                   onChange={(e) => setCurrentPassword(e.target.value)}
                   placeholder="Enter current password"
-                  className="mt-1.5 w-full rounded-2xl border border-periwinkle-200 bg-[#E5E8FA]/35 px-4 py-2.5 text-sm text-ink-900 focus:border-[#4E54C8] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#4E54C8]/20 dark:border-white/[0.12] dark:bg-white/[0.05] dark:text-white dark:placeholder:text-white/40 dark:focus:border-indigo-300/60 dark:focus:bg-white/[0.08]"
+                  className="mt-1.5 w-full rounded-2xl border border-periwinkle-200 bg-[#E5E8FA]/35 px-4 py-2.5 text-sm text-ink-900 focus:border-[#4E54C8] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#4E54C8]/20 dark:border-[#41405C] dark:bg-[#201F37] dark:text-[#F5F3FF] dark:placeholder:text-[#918DAA] dark:focus:border-[#9995F5] dark:focus:bg-[#201F37]"
                 />
               </div>
 
@@ -587,7 +587,7 @@ function SettingsContent({ user }: { user: PublicUser }) {
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
                   placeholder="At least 8 characters"
-                  className="mt-1.5 w-full rounded-2xl border border-periwinkle-200 bg-[#E5E8FA]/35 px-4 py-2.5 text-sm text-ink-900 focus:border-[#4E54C8] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#4E54C8]/20 dark:border-white/[0.12] dark:bg-white/[0.05] dark:text-white dark:placeholder:text-white/40 dark:focus:border-indigo-300/60 dark:focus:bg-white/[0.08]"
+                  className="mt-1.5 w-full rounded-2xl border border-periwinkle-200 bg-[#E5E8FA]/35 px-4 py-2.5 text-sm text-ink-900 focus:border-[#4E54C8] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#4E54C8]/20 dark:border-[#41405C] dark:bg-[#201F37] dark:text-[#F5F3FF] dark:placeholder:text-[#918DAA] dark:focus:border-[#9995F5] dark:focus:bg-[#201F37]"
                 />
               </div>
             </div>
@@ -612,7 +612,7 @@ function SettingsContent({ user }: { user: PublicUser }) {
             <button
               type="submit"
               disabled={savingPassword}
-              className="rounded-full bg-[#4E54C8] px-5 py-2 text-sm font-medium text-white shadow-xs transition hover:bg-[#3F44B0] disabled:opacity-60 dark:bg-gradient-to-r dark:from-indigo-100 dark:to-purple-100 dark:text-[#0F1020] dark:hover:opacity-90"
+              className="rounded-full bg-[#4E54C8] px-5 py-2 text-sm font-medium text-white shadow-xs transition hover:bg-[#3F44B0] disabled:opacity-60 dark:bg-[#9995F5] dark:text-[#17172A] dark:hover:bg-[#A9A5FA]"
             >
               {savingPassword ? 'Updating...' : 'Update password'}
             </button>
@@ -622,7 +622,7 @@ function SettingsContent({ user }: { user: PublicUser }) {
         {/* Ways to sign in */}
         <section
           aria-labelledby="ways-to-sign-in-heading"
-          className="rounded-3xl border border-periwinkle-100 bg-white p-6 shadow-xs sm:p-8 dark:border-white/[0.12] dark:bg-white/[0.05] dark:backdrop-blur-md"
+          className="rounded-3xl border border-periwinkle-100 bg-white p-6 shadow-xs sm:p-8 dark:border-[#41405C] dark:bg-[#292840]"
         >
           <h2
             id="ways-to-sign-in-heading"
@@ -708,7 +708,7 @@ function SettingsContent({ user }: { user: PublicUser }) {
         {/* AI for the chat */}
         <section
           aria-labelledby="ai-for-chat-heading"
-          className="rounded-3xl border border-periwinkle-100 bg-white p-6 shadow-xs sm:p-8 dark:border-white/[0.12] dark:bg-white/[0.05] dark:backdrop-blur-md"
+          className="rounded-3xl border border-periwinkle-100 bg-white p-6 shadow-xs sm:p-8 dark:border-[#41405C] dark:bg-[#292840]"
         >
           <h2
             id="ai-for-chat-heading"
@@ -820,7 +820,7 @@ function SettingsContent({ user }: { user: PublicUser }) {
         {/* Yearly Reading Goal */}
         <section
           aria-labelledby="goal-settings-heading"
-          className="rounded-3xl bg-[#E5E8FA]/55 p-6 sm:p-8 dark:border dark:border-white/[0.12] dark:bg-white/[0.05] dark:backdrop-blur-md"
+          className="rounded-3xl bg-[#E5E8FA]/55 p-6 sm:p-8 dark:border dark:border-[#41405C] dark:bg-[#292840]"
         >
           <h2
             id="goal-settings-heading"
@@ -860,7 +860,7 @@ function SettingsContent({ user }: { user: PublicUser }) {
             <button
               type="submit"
               disabled={savingGoal}
-              className="rounded-full bg-[#4E54C8] px-5 py-2 text-sm font-medium text-white shadow-xs transition hover:bg-[#3F44B0] disabled:opacity-60 dark:bg-gradient-to-r dark:from-indigo-100 dark:to-purple-100 dark:text-[#0F1020] dark:hover:opacity-90"
+              className="rounded-full bg-[#4E54C8] px-5 py-2 text-sm font-medium text-white shadow-xs transition hover:bg-[#3F44B0] disabled:opacity-60 dark:bg-[#9995F5] dark:text-[#17172A] dark:hover:bg-[#A9A5FA]"
             >
               {savingGoal ? 'Saving...' : 'Save goal'}
             </button>
@@ -884,7 +884,7 @@ function SettingsContent({ user }: { user: PublicUser }) {
         {/* Public shelf link */}
         <section
           aria-labelledby="public-share-heading"
-          className="rounded-3xl border border-periwinkle-100 bg-white p-6 shadow-xs sm:p-8 dark:border-white/[0.12] dark:bg-white/[0.05] dark:backdrop-blur-md"
+          className="rounded-3xl border border-periwinkle-100 bg-white p-6 shadow-xs sm:p-8 dark:border-[#41405C] dark:bg-[#292840]"
         >
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
@@ -992,7 +992,7 @@ function SettingsContent({ user }: { user: PublicUser }) {
         {/* Import and export */}
         <section
           aria-labelledby="import-export-heading"
-          className="rounded-3xl border border-periwinkle-100 bg-white p-6 shadow-xs sm:p-8 dark:border-white/[0.12] dark:bg-white/[0.05] dark:backdrop-blur-md"
+          className="rounded-3xl border border-periwinkle-100 bg-white p-6 shadow-xs sm:p-8 dark:border-[#41405C] dark:bg-[#292840]"
         >
           <h2
             id="import-export-heading"
@@ -1147,7 +1147,7 @@ function SettingsContent({ user }: { user: PublicUser }) {
             role="dialog"
             aria-modal="true"
             aria-labelledby="delete-account-title"
-            className="w-full max-w-md rounded-3xl bg-white p-7 shadow-xl sm:p-8 dark:border dark:border-white/[0.14] dark:bg-[#171932]/95 dark:backdrop-blur-xl"
+            className="w-full max-w-md rounded-3xl bg-white p-7 shadow-xl sm:p-8 dark:border dark:border-[#41405C] dark:bg-[#292840]"
           >
             <h2
               id="delete-account-title"

@@ -392,7 +392,7 @@ function BookDetailContent({ user }: { user: PublicUser }) {
           <section className="mt-8 grid gap-8 md:grid-cols-[320px_1fr] md:items-stretch">
             {/* Left decorative periwinkle cover card */}
             <div className="flex flex-col gap-3">
-              <div className="relative flex min-h-[420px] items-center justify-center overflow-hidden rounded-3xl bg-[#E5E8FA] p-10 shadow-xs dark:border dark:border-white/[0.12] dark:bg-white/[0.05] dark:backdrop-blur-md">
+              <div className="relative flex min-h-[420px] items-center justify-center overflow-hidden rounded-3xl bg-[#E5E8FA] p-10 shadow-xs dark:border dark:border-[#41405C] dark:bg-[#292840]">
                 <div
                   aria-hidden="true"
                   className="pointer-events-none absolute -top-16 -left-16 h-52 w-52 rounded-full bg-[#98A2EA]/75 dark:hidden"
@@ -434,7 +434,7 @@ function BookDetailContent({ user }: { user: PublicUser }) {
             </div>
 
             {/* Right warm peach/coral details panel */}
-            <div className="rounded-3xl bg-[#F7B5A5] p-7 shadow-xs sm:p-9 dark:border dark:border-white/[0.12] dark:bg-white/[0.05] dark:backdrop-blur-md">
+            <div className="rounded-3xl bg-[#F7B5A5] p-7 shadow-xs sm:p-9 dark:border dark:border-[#41405C] dark:bg-[#292840]">
               <div>
                 <h1 className="text-2xl font-semibold tracking-tight text-ink-900 sm:text-3xl dark:text-slate-100">
                   {book.title}
@@ -475,8 +475,8 @@ function BookDetailContent({ user }: { user: PublicUser }) {
                         onClick={() => handleStatusChange(status)}
                         className={`rounded-full px-4 py-2 text-sm font-medium transition ${
                           active
-                            ? 'bg-[#4E54C8] text-white shadow-xs dark:border dark:border-white/[0.18] dark:bg-white/[0.14] dark:text-white'
-                            : 'bg-white/90 text-ink-900 hover:bg-white dark:border dark:border-white/[0.10] dark:bg-white/[0.05] dark:text-white/75 dark:hover:bg-white/[0.10]'
+                            ? 'bg-[#4E54C8] text-white shadow-xs dark:bg-[#9995F5] dark:text-[#17172A]'
+                            : 'bg-white/90 text-ink-900 hover:bg-white dark:border dark:border-[#41405C] dark:bg-[#34324E] dark:text-[#F5F3FF] dark:hover:bg-[#41405C]'
                         }`}
                       >
                         {status}
@@ -520,9 +520,9 @@ function BookDetailContent({ user }: { user: PublicUser }) {
                         Math.round((curP / totalP) * 100)
                       );
                       return (
-                        <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-white/80 dark:bg-white/10">
+                        <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-white/80 dark:bg-[#41405C]">
                           <div
-                            className="h-full rounded-full bg-[#4E54C8] transition-all dark:bg-gradient-to-r dark:from-indigo-400 dark:via-purple-400 dark:to-pink-400"
+                            className="h-full rounded-full bg-[#4E54C8] transition-all dark:bg-[#9995F5]"
                             style={{ width: `${pct}%` }}
                           />
                         </div>

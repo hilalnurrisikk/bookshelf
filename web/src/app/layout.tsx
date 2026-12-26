@@ -27,20 +27,20 @@ export default function RootLayout({
         <PostHogProvider>
           <ThemeProvider>
             <div className="flex-1">{children}</div>
-            <footer className="bg-[#DCE1FA] px-4 py-4 text-center text-xs text-ink-600/80 transition-colors dark:bg-[#0F1020] dark:text-white/45">
+            <footer className="bg-[#DCE1FA] px-4 py-4 text-center text-xs text-ink-600/80 transition-colors dark:bg-[#17172A] dark:text-[#918DAA]">
               <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-4 gap-y-1">
                 <span>© {new Date().getFullYear()} Bookshelf</span>
                 <span aria-hidden="true">·</span>
                 <Link
                   href="/privacy"
-                  className="transition hover:text-[#4E54C8] hover:underline dark:hover:text-indigo-300"
+                  className="transition hover:text-[#4E54C8] hover:underline dark:hover:text-[#9995F5]"
                 >
                   Privacy Policy
                 </Link>
                 <span aria-hidden="true">·</span>
                 <Link
                   href="/terms"
-                  className="transition hover:text-[#4E54C8] hover:underline dark:hover:text-indigo-300"
+                  className="transition hover:text-[#4E54C8] hover:underline dark:hover:text-[#9995F5]"
                 >
                   Terms of Service
                 </Link>

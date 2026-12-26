@@ -280,10 +280,10 @@ function AskContent({ user }: { user: PublicUser }) {
     <PageShell user={user}>
       <div className="space-y-8">
         <div>
-          <h1 className="text-3xl font-semibold tracking-tight text-ink-900 sm:text-4xl dark:text-slate-100">
+          <h1 className="text-3xl font-semibold tracking-tight text-ink-900 sm:text-4xl dark:text-[#F5F3FF]">
             Ask your shelf
           </h1>
-          <div className="mt-2.5 h-1 w-14 rounded-full bg-[#4E54C8] dark:bg-indigo-400" />
+          <div className="mt-2.5 h-1 w-14 rounded-full bg-[#4E54C8] dark:bg-[#9995F5]" />
         </div>
 
         {/* Limit Reached Banner */}
@@ -312,17 +312,17 @@ function AskContent({ user }: { user: PublicUser }) {
 
         <div className="grid gap-6 lg:grid-cols-[1fr_300px] lg:items-start">
           {/* Left Column: Chat or Not-Connected Card */}
-          <div className="rounded-3xl border border-periwinkle-100 bg-white p-6 shadow-xs sm:p-7 dark:border-white/[0.12] dark:bg-white/[0.05] dark:backdrop-blur-md">
+          <div className="rounded-3xl border border-periwinkle-100 bg-white p-6 shadow-xs sm:p-7 dark:border-[#41405C] dark:bg-[#292840]">
             {loadingStatus ? (
-              <div className="py-12 text-center text-sm text-ink-600 dark:text-white/60">
+              <div className="py-12 text-center text-sm text-ink-600 dark:text-[#918DAA]">
                 Checking AI connection...
               </div>
             ) : !isConnected ? (
               <div className="py-8 text-center">
-                <h2 className="text-xl font-semibold text-ink-900 dark:text-white">
+                <h2 className="text-xl font-semibold text-ink-900 dark:text-[#F5F3FF]">
                   Connect an AI account to ask your shelf
                 </h2>
-                <p className="mx-auto mt-2 max-w-md text-sm text-ink-600 dark:text-white/60">
+                <p className="mx-auto mt-2 max-w-md text-sm text-ink-600 dark:text-[#C6C2D9]">
                   Ask questions about your reading history, ratings, notes, and
                   collections. Connect your ChatGPT plan or add an OpenAI API
                   key in Settings.
@@ -330,13 +330,13 @@ function AskContent({ user }: { user: PublicUser }) {
                 <div className="mt-6 flex flex-wrap justify-center gap-3">
                   <a
                     href="/api/auth/chatgpt/start?purpose=plan_usage"
-                    className="rounded-full bg-[#4E54C8] px-5 py-2.5 text-sm font-medium text-white shadow-xs transition hover:bg-[#3F44B0] dark:bg-gradient-to-r dark:from-indigo-100 dark:to-purple-100 dark:text-[#0F1020] dark:hover:opacity-90"
+                    className="rounded-full bg-[#4E54C8] px-5 py-2.5 text-sm font-medium text-white shadow-xs transition hover:bg-[#3F44B0] dark:bg-[#9995F5] dark:text-[#17172A] dark:hover:bg-[#A9A5FA]"
                   >
                     Continue with ChatGPT
                   </a>
                   <Link
                     href="/settings"
-                    className="rounded-full bg-[#E5E8FA] px-5 py-2.5 text-sm font-medium text-[#4E54C8] transition hover:bg-[#DCE1FA] dark:border dark:border-white/[0.14] dark:bg-white/[0.06] dark:text-white dark:hover:bg-white/[0.12]"
+                    className="rounded-full bg-[#E5E8FA] px-5 py-2.5 text-sm font-medium text-[#4E54C8] transition hover:bg-[#DCE1FA] dark:border dark:border-[#41405C] dark:bg-[#34324E] dark:text-[#F5F3FF] dark:hover:bg-[#41405C]"
                   >
                     Use an API key
                   </Link>
@@ -345,14 +345,14 @@ function AskContent({ user }: { user: PublicUser }) {
             ) : (
               <div className="flex flex-col space-y-5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="text-xs font-medium text-ink-600 dark:text-white/60">
+                  <p className="text-xs font-medium text-ink-600 dark:text-[#918DAA]">
                     Try a question or ask anything about your books
                   </p>
                   {messages.length > 0 && (
                     <button
                       type="button"
                       onClick={handleClearChat}
-                      className="rounded-full bg-[#E5E8FA]/65 px-3.5 py-1.5 text-xs font-medium text-ink-900 transition hover:bg-[#E5E8FA] dark:border dark:border-white/[0.12] dark:bg-white/[0.06] dark:text-white/80 dark:hover:bg-white/[0.12]"
+                      className="rounded-full bg-[#E5E8FA]/65 px-3.5 py-1.5 text-xs font-medium text-ink-900 transition hover:bg-[#E5E8FA] dark:border dark:border-[#41405C] dark:bg-[#34324E] dark:text-[#F5F3FF] dark:hover:bg-[#41405C]"
                     >
                       Clear chat
                     </button>
@@ -367,7 +367,7 @@ function AskContent({ user }: { user: PublicUser }) {
                       type="button"
                       disabled={streaming}
                       onClick={() => void sendQuestion(q)}
-                      className="rounded-full bg-[#E5E8FA]/60 px-3.5 py-1.5 text-xs font-medium text-[#4E54C8] transition hover:bg-[#E5E8FA] disabled:opacity-50 dark:border dark:border-white/[0.12] dark:bg-white/[0.06] dark:text-indigo-200 dark:hover:bg-white/[0.12]"
+                      className="rounded-full bg-[#E5E8FA]/60 px-3.5 py-1.5 text-xs font-medium text-[#4E54C8] transition hover:bg-[#E5E8FA] disabled:opacity-50 dark:border dark:border-[#41405C] dark:bg-[#34324E] dark:text-[#D6B8F4] dark:hover:bg-[#41405C]"
                     >
                       {q}
                     </button>
@@ -377,10 +377,10 @@ function AskContent({ user }: { user: PublicUser }) {
                 {/* Messages */}
                 <div
                   aria-live="polite"
-                  className="min-h-[260px] max-h-[460px] space-y-4 overflow-y-auto rounded-2xl bg-[#E5E8FA]/20 p-4 dark:border dark:border-white/[0.08] dark:bg-[#0F1020]/50"
+                  className="min-h-[260px] max-h-[460px] space-y-4 overflow-y-auto rounded-2xl bg-[#E5E8FA]/20 p-4 dark:border dark:border-[#41405C] dark:bg-[#17172A]"
                 >
                   {messages.length === 0 ? (
-                    <div className="flex h-full min-h-[220px] items-center justify-center text-center text-sm text-ink-600 dark:text-white/50">
+                    <div className="flex h-full min-h-[220px] items-center justify-center text-center text-sm text-ink-600 dark:text-[#918DAA]">
                       Ask about books you&apos;ve finished, ratings, authors, or
                       collections.
                     </div>
@@ -395,8 +395,8 @@ function AskContent({ user }: { user: PublicUser }) {
                         <div
                           className={`max-w-[85%] rounded-2xl px-4 py-3 text-sm leading-relaxed whitespace-pre-wrap ${
                             msg.role === 'user'
-                              ? 'bg-[#4E54C8] text-white dark:border dark:border-white/[0.18] dark:bg-white/[0.14] dark:text-white'
-                              : 'bg-white text-ink-900 shadow-xs dark:border dark:border-white/[0.10] dark:bg-white/[0.06] dark:text-white/90'
+                              ? 'bg-[#4E54C8] text-white dark:bg-[#9995F5] dark:text-[#17172A]'
+                              : 'bg-white text-ink-900 shadow-xs dark:border dark:border-[#41405C] dark:bg-[#292840] dark:text-[#F5F3FF]'
                           }`}
                         >
                           {msg.content ||
@@ -407,7 +407,7 @@ function AskContent({ user }: { user: PublicUser }) {
                         {msg.role === 'assistant' &&
                           msg.lookedUp &&
                           msg.lookedUp.length > 0 && (
-                            <span className="mt-1.5 inline-block rounded-full bg-[#E5E8FA] px-3 py-0.5 text-[11px] font-medium text-[#4E54C8] dark:border dark:border-white/[0.12] dark:bg-white/[0.08] dark:text-indigo-200">
+                            <span className="mt-1.5 inline-block rounded-full bg-[#E5E8FA] px-3 py-0.5 text-[11px] font-medium text-[#4E54C8] dark:border dark:border-[#41405C] dark:bg-[#34324E] dark:text-[#D6B8F4]">
                               Looked up: {msg.lookedUp.join(', ')}
                             </span>
                           )}
@@ -419,7 +419,7 @@ function AskContent({ user }: { user: PublicUser }) {
                 {errorBanner && (
                   <p
                     role="alert"
-                    className="rounded-2xl bg-[#FDEAE4] px-4 py-2.5 text-sm font-medium text-rose-700 dark:border dark:border-rose-400/20 dark:bg-rose-500/10 dark:text-rose-200"
+                    className="rounded-2xl bg-[#FDEAE4] px-4 py-2.5 text-sm font-medium text-rose-700 dark:border dark:border-[#41405C] dark:bg-[#302B43] dark:text-[#F3B2A6]"
                   >
                     {errorBanner}
                   </p>
@@ -437,13 +437,13 @@ function AskContent({ user }: { user: PublicUser }) {
                     onChange={(e) => setInput(e.target.value)}
                     placeholder="Ask a question about your books..."
                     disabled={streaming}
-                    className="min-w-0 flex-1 rounded-full border border-periwinkle-200 bg-[#E5E8FA]/30 px-5 py-3 text-sm text-ink-900 focus:border-[#4E54C8] focus:bg-white focus:outline-none disabled:opacity-60 dark:border-white/[0.12] dark:bg-white/[0.05] dark:text-white dark:placeholder:text-white/40 dark:focus:border-indigo-300/60 dark:focus:bg-white/[0.08]"
+                    className="min-w-0 flex-1 rounded-full border border-periwinkle-200 bg-[#E5E8FA]/30 px-5 py-3 text-sm text-ink-900 focus:border-[#4E54C8] focus:bg-white focus:outline-none disabled:opacity-60 dark:border-[#41405C] dark:bg-[#201F37] dark:text-[#F5F3FF] dark:placeholder:text-[#918DAA] dark:focus:border-[#9995F5]"
                   />
                   {streaming ? (
                     <button
                       type="button"
                       onClick={handleStop}
-                      className="rounded-full bg-[#F7B5A5] px-5 py-3 text-sm font-medium text-ink-900 shadow-xs transition hover:bg-[#F7B5A5]/85 dark:border dark:border-rose-400/30 dark:bg-rose-500/20 dark:text-rose-100 dark:hover:bg-rose-500/30"
+                      className="rounded-full bg-[#F7B5A5] px-5 py-3 text-sm font-medium text-ink-900 shadow-xs transition hover:bg-[#F7B5A5]/85 dark:border dark:border-[#41405C] dark:bg-[#34324E] dark:text-[#F3B2A6] dark:hover:bg-[#41405C]"
                     >
                       Stop
                     </button>
@@ -451,7 +451,7 @@ function AskContent({ user }: { user: PublicUser }) {
                     <button
                       type="submit"
                       disabled={!input.trim()}
-                      className="rounded-full bg-[#4E54C8] px-6 py-3 text-sm font-medium text-white shadow-xs transition hover:bg-[#3F44B0] disabled:opacity-50 dark:bg-gradient-to-r dark:from-indigo-100 dark:to-purple-100 dark:text-[#0F1020] dark:hover:opacity-90"
+                      className="rounded-full bg-[#4E54C8] px-6 py-3 text-sm font-medium text-white shadow-xs transition hover:bg-[#3F44B0] disabled:opacity-50 dark:bg-[#9995F5] dark:text-[#17172A] dark:hover:bg-[#A9A5FA]"
                     >
                       Send
                     </button>
@@ -463,9 +463,9 @@ function AskContent({ user }: { user: PublicUser }) {
 
           {/* Right Sidebar: Connection + Privacy */}
           <aside className="space-y-5">
-            <section className="rounded-3xl bg-[#E5E8FA]/55 p-6 dark:border dark:border-white/[0.12] dark:bg-white/[0.05] dark:backdrop-blur-md">
-              <h2 className="text-sm font-semibold text-ink-900 dark:text-white">Connection</h2>
-              <p className="mt-1.5 text-sm text-ink-700 dark:text-white/70">
+            <section className="rounded-3xl bg-[#E5E8FA]/55 p-6 dark:border dark:border-[#41405C] dark:bg-[#292840]">
+              <h2 className="text-sm font-semibold text-ink-900 dark:text-[#F5F3FF]">Connection</h2>
+              <p className="mt-1.5 text-sm text-ink-700 dark:text-[#C6C2D9]">
                 {aiStatus?.active_mode === 'chatgpt'
                   ? 'Using your ChatGPT plan'
                   : aiStatus?.active_mode === 'api_key'
@@ -474,17 +474,17 @@ function AskContent({ user }: { user: PublicUser }) {
               </p>
               <Link
                 href="/settings"
-                className="mt-4 inline-flex rounded-full bg-white px-4 py-2 text-xs font-medium text-[#4E54C8] shadow-xs transition hover:bg-white/90 dark:border dark:border-white/[0.14] dark:bg-white/[0.08] dark:text-white dark:hover:bg-white/[0.14]"
+                className="mt-4 inline-flex rounded-full bg-white px-4 py-2 text-xs font-medium text-[#4E54C8] shadow-xs transition hover:bg-white/90 dark:border dark:border-[#41405C] dark:bg-[#34324E] dark:text-[#F5F3FF] dark:hover:bg-[#41405C]"
               >
                 Connection settings
               </Link>
             </section>
 
-            <section className="rounded-3xl bg-[#FDEAE4] p-6 dark:border dark:border-white/[0.12] dark:bg-white/[0.05] dark:backdrop-blur-md">
-              <h2 className="text-sm font-semibold text-ink-900 dark:text-white">
+            <section className="rounded-3xl bg-[#FDEAE4] p-6 dark:border dark:border-[#41405C] dark:bg-[#302B43]">
+              <h2 className="text-sm font-semibold text-ink-900 dark:text-[#F5F3FF]">
                 What leaves this app
               </h2>
-              <p className="mt-2 text-xs leading-relaxed text-ink-700 dark:text-white/60">
+              <p className="mt-2 text-xs leading-relaxed text-ink-700 dark:text-[#C6C2D9]">
                 Your questions and the book details needed to answer them are
                 sent to OpenAI. Nothing is changed on your shelf by the chat. It
                 can only read.

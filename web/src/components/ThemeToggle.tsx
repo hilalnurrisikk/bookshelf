@@ -23,7 +23,7 @@ export function ThemeToggle() {
       onClick={handleToggle}
       aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
       title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-      className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-ink-900 shadow-xs ring-1 ring-periwinkle-100 transition hover:bg-[#E5E8FA]/50 focus:outline-none focus:ring-2 focus:ring-[#4E54C8]/30 dark:bg-white/[0.06] dark:text-white dark:ring-white/[0.12] dark:backdrop-blur-md dark:hover:bg-white/[0.12]"
+      className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-ink-900 shadow-xs ring-1 ring-periwinkle-100 transition hover:bg-[#E5E8FA]/50 focus:outline-none focus:ring-2 focus:ring-[#4E54C8]/30 dark:bg-[#292840] dark:text-[#F5F3FF] dark:ring-[#41405C] dark:hover:bg-[#34324E]"
     >
       {!mounted ? (
         <span className="h-4 w-4" aria-hidden="true" />

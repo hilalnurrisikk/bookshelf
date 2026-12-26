@@ -1,28 +1,77 @@
 @import "tailwindcss";
 
-@custom-variant dark (&:where(.dark, .dark *));
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *, .dark, .dark *));
 
 @theme inline {
   --font-sans: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
   --color-periwinkle-50: #eef0ff;
   --color-periwinkle-100: #e0e4ff;
   --color-periwinkle-200: #c7ceff;
-  --color-periwinkle-500: #5558b3;
+  --color-periwinkle-500: #5355c9;
   --color-periwinkle-600: #46499e;
   --color-peach-50: #fdece4;
   --color-peach-100: #fad4c0;
-  --color-peach-200: #f4bda0;
-  --color-ink-900: #24263b;
-  --color-ink-600: #5a5f7d;
+  --color-peach-200: #f5b5a7;
+  --color-ink-900: #27283c;
+  --color-ink-600: #66677c;
+}
+
+/* LIGHT MODE */
+:root,
+[data-theme="light"] {
+  --bg-primary: #F8F8FF;
+  --bg-secondary: #FFFFFF;
+  --bg-card: #E4E7FA;
+  --bg-card-hover: #D9DDF5;
+
+  --accent-primary: #5355C9;
+  --accent-secondary: #F5B5A7;
+  --accent-tertiary: #D6C9F4;
+
+  --text-primary: #27283C;
+  --text-secondary: #66677C;
+  --text-muted: #89899D;
+
+  --border-color: #E1E1F0;
+
+  --progress-track: #E4E7FA;
+  --progress-fill: #5355C9;
+
+  --button-primary-bg: #5355C9;
+  --button-primary-text: #FFFFFF;
+}
+
+/* DARK MODE */
+[data-theme="dark"] {
+  --bg-primary: #17172A;
+  --bg-secondary: #201F37;
+  --bg-card: #292840;
+  --bg-card-hover: #34324E;
+
+  --accent-primary: #9995F5;
+  --accent-secondary: #F3B2A6;
+  --accent-tertiary: #D6B8F4;
+
+  --text-primary: #F5F3FF;
+  --text-secondary: #C6C2D9;
+  --text-muted: #918DAA;
+
+  --border-color: #41405C;
+
+  --progress-track: #41405C;
+  --progress-fill: #9995F5;
+
+  --button-primary-bg: #9995F5;
+  --button-primary-text: #17172A;
+
+  /* Stat cards */
+  --stat-total-bg: #292840;
+  --stat-reading-bg: #302B43;
+  --stat-goal-bg: #382D46;
 }
 
 body {
   font-family: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
-  background-color: #f8f8ff;
-  color: #24263b;
-}
-
-.dark body {
-  background-color: #0f1020;
-  color: #f8fafc;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
 }

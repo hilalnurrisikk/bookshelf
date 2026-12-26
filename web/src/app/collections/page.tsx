@@ -292,7 +292,7 @@ function CollectionsContent({ user }: { user: PublicUser }) {
               setCreating((prev) => !prev);
               setError(null);
             }}
-            className="rounded-full bg-[#4E54C8] px-5 py-2.5 text-sm font-medium text-white shadow-xs transition hover:bg-[#3F44B0] dark:bg-gradient-to-r dark:from-indigo-100 dark:to-purple-100 dark:text-[#0F1020] dark:hover:opacity-90"
+            className="rounded-full bg-[#4E54C8] px-5 py-2.5 text-sm font-medium text-white shadow-xs transition hover:bg-[#3F44B0] dark:bg-[#9995F5] dark:text-[#17172A] dark:hover:bg-[#A9A5FA]"
           >
             + New collection
           </button>
@@ -302,7 +302,7 @@ function CollectionsContent({ user }: { user: PublicUser }) {
         {creating && (
           <form
             onSubmit={handleCreateCollection}
-            className="flex flex-wrap items-center gap-3 rounded-3xl bg-[#E5E8FA]/60 p-5 dark:border dark:border-white/[0.12] dark:bg-white/[0.05] dark:backdrop-blur-md"
+            className="flex flex-wrap items-center gap-3 rounded-3xl bg-[#E5E8FA]/60 p-5 dark:border dark:border-[#41405C] dark:bg-[#292840]"
           >
             <input
               type="text"
@@ -351,7 +351,7 @@ function CollectionsContent({ user }: { user: PublicUser }) {
             ))}
           </div>
         ) : collections.length === 0 ? (
-          <div className="rounded-3xl bg-[#E5E8FA]/35 p-10 text-center dark:border dark:border-white/[0.12] dark:bg-white/[0.05] dark:backdrop-blur-md">
+          <div className="rounded-3xl bg-[#E5E8FA]/35 p-10 text-center dark:border dark:border-[#41405C] dark:bg-[#292840]">
             <p className="text-base font-semibold text-ink-900 dark:text-white">
               No collections yet
             </p>
@@ -376,8 +376,8 @@ function CollectionsContent({ user }: { user: PublicUser }) {
                     onClick={() => setSelectedId(col.id)}
                     className={`flex flex-col items-start rounded-3xl p-5 text-left transition ${
                       isSelected
-                        ? 'border-2 border-[#4E54C8] bg-[#E5E8FA]/50 shadow-sm dark:border-indigo-300/70 dark:bg-white/[0.10] dark:backdrop-blur-md'
-                        : 'border border-periwinkle-100 bg-[#E5E8FA]/20 hover:bg-[#E5E8FA]/40 dark:border-white/[0.12] dark:bg-white/[0.05] dark:backdrop-blur-md dark:hover:bg-white/[0.08]'
+                        ? 'border-2 border-[#4E54C8] bg-[#E5E8FA]/50 shadow-sm dark:border-[#9995F5] dark:bg-[#34324E]'
+                        : 'border border-periwinkle-100 bg-[#E5E8FA]/20 hover:bg-[#E5E8FA]/40 dark:border-[#41405C] dark:bg-[#292840] dark:hover:bg-[#34324E]'
                     }`}
                   >
                     <CoverStack coverUrls={col.cover_urls} name={col.name} />
@@ -396,7 +396,7 @@ function CollectionsContent({ user }: { user: PublicUser }) {
             {selectedCollection && (
               <section
                 aria-labelledby="selected-collection-heading"
-                className="rounded-3xl border border-periwinkle-100 bg-periwinkle-50/20 p-6 sm:p-8 dark:border-white/[0.12] dark:bg-white/[0.04] dark:backdrop-blur-md"
+                className="rounded-3xl border border-periwinkle-100 bg-periwinkle-50/20 p-6 sm:p-8 dark:border-[#41405C] dark:bg-[#201F37]"
               >
                 <div className="flex flex-wrap items-center justify-between gap-4">
                   {renaming ? (

@@ -15,15 +15,15 @@ const MIN_PASSWORD_LENGTH = 8;
 
 function BookshelfIllustration() {
   return (
-    <div className="relative flex h-full flex-col justify-between overflow-hidden rounded-3xl bg-gradient-to-br from-periwinkle-50 via-periwinkle-100 to-peach-100 p-8 sm:p-10 dark:border dark:border-white/[0.08] dark:from-indigo-950/60 dark:via-[#171936]/80 dark:to-purple-950/50">
+    <div className="relative flex h-full flex-col justify-between overflow-hidden rounded-3xl bg-gradient-to-br from-periwinkle-50 via-periwinkle-100 to-peach-100 p-8 sm:p-10 dark:border dark:border-[#41405C] dark:from-[#292840] dark:via-[#302B43] dark:to-[#382D46]">
       <div className="relative z-10">
-        <span className="inline-block rounded-full bg-white/80 px-3.5 py-1 text-xs font-medium text-periwinkle-500 dark:border dark:border-white/[0.12] dark:bg-white/[0.08] dark:text-indigo-200">
+        <span className="inline-block rounded-full bg-white/80 px-3.5 py-1 text-xs font-medium text-periwinkle-500 dark:border dark:border-[#41405C] dark:bg-[#201F37] dark:text-[#D6B8F4]">
           Personal Reading Space
         </span>
-        <h2 className="mt-4 text-2xl leading-snug font-semibold text-ink-900 sm:text-3xl dark:text-white">
+        <h2 className="mt-4 text-2xl leading-snug font-semibold text-ink-900 sm:text-3xl dark:text-[#F5F3FF]">
           Keep every book you read in one place.
         </h2>
-        <p className="mt-2 max-w-sm text-sm leading-relaxed text-ink-600 dark:text-white/60">
+        <p className="mt-2 max-w-sm text-sm leading-relaxed text-ink-600 dark:text-[#C6C2D9]">
           Track what you want to read, save your favorite notes, and celebrate every finished chapter.
         </p>
       </div>
@@ -148,15 +148,8 @@ export function AuthSplitCard({ mode }: AuthSplitCardProps) {
   }
 
   return (
-    <main className="relative flex min-h-screen items-center justify-center bg-gradient-to-br from-periwinkle-50 via-white to-peach-50 px-4 py-10 dark:from-[#0F1020] dark:via-[#0F1020] dark:to-[#0F1020]">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-0 hidden dark:block"
-      >
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(139,92,246,0.14),transparent_52%)]" />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_left,rgba(99,102,241,0.10),transparent_55%)]" />
-      </div>
-      <section className="relative z-10 grid w-full max-w-5xl overflow-hidden rounded-3xl border border-periwinkle-100 bg-white shadow-sm md:grid-cols-2 dark:border-white/[0.12] dark:bg-white/[0.05] dark:backdrop-blur-md">
+    <main className="relative flex min-h-screen items-center justify-center bg-gradient-to-br from-periwinkle-50 via-white to-peach-50 px-4 py-10 dark:from-[#17172A] dark:via-[#17172A] dark:to-[#17172A]">
+      <section className="relative z-10 grid w-full max-w-5xl overflow-hidden rounded-3xl border border-periwinkle-100 bg-white shadow-sm md:grid-cols-2 dark:border-[#41405C] dark:bg-[#201F37]">
         <div className="flex flex-col justify-center p-8 sm:p-12">
           <div className="flex items-center justify-between gap-2.5">
             <div className="flex items-center gap-2.5">
@@ -204,7 +197,7 @@ export function AuthSplitCard({ mode }: AuthSplitCardProps) {
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   placeholder="Your full name"
-                  className="mt-1.5 w-full rounded-2xl border border-periwinkle-200 bg-periwinkle-50/40 px-4 py-3 text-sm text-ink-900 placeholder:text-ink-600/60 focus:border-periwinkle-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-periwinkle-200 dark:border-white/[0.12] dark:bg-white/[0.05] dark:text-white dark:placeholder:text-white/40 dark:focus:border-indigo-300/60 dark:focus:bg-white/[0.08]"
+                  className="mt-1.5 w-full rounded-2xl border border-periwinkle-200 bg-periwinkle-50/40 px-4 py-3 text-sm text-ink-900 placeholder:text-ink-600/60 focus:border-periwinkle-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-periwinkle-200 dark:border-[#41405C] dark:bg-[#292840] dark:text-[#F5F3FF] dark:placeholder:text-[#918DAA] dark:focus:border-[#9995F5] dark:focus:bg-[#292840]"
                 />
               </div>
             )}
@@ -297,7 +290,7 @@ export function AuthSplitCard({ mode }: AuthSplitCardProps) {
             <button
               type="submit"
               disabled={submitting}
-              className="w-full rounded-full bg-periwinkle-500 px-6 py-3 text-sm font-medium text-white shadow-xs transition hover:bg-periwinkle-600 disabled:opacity-60 dark:bg-gradient-to-r dark:from-indigo-100 dark:to-purple-100 dark:text-[#0F1020] dark:hover:opacity-90"
+              className="w-full rounded-full bg-periwinkle-500 px-6 py-3 text-sm font-medium text-white shadow-xs transition hover:bg-periwinkle-600 disabled:opacity-60 dark:bg-[#9995F5] dark:text-[#17172A] dark:hover:bg-[#A9A5FA]"
             >
               {submitting
                 ? isSignup
@@ -320,16 +313,16 @@ export function AuthSplitCard({ mode }: AuthSplitCardProps) {
 
           <div className="mt-6">
             <div className="relative flex items-center justify-center">
-              <div className="w-full border-t border-periwinkle-100 dark:border-white/[0.10]" />
-              <span className="bg-white px-3 text-xs font-medium text-ink-600 dark:bg-transparent dark:text-white/50">
+              <div className="w-full border-t border-periwinkle-100 dark:border-[#41405C]" />
+              <span className="bg-white px-3 text-xs font-medium text-ink-600 dark:bg-transparent dark:text-[#918DAA]">
                 or
               </span>
-              <div className="w-full border-t border-periwinkle-100 dark:border-white/[0.10]" />
+              <div className="w-full border-t border-periwinkle-100 dark:border-[#41405C]" />
             </div>
 
             <a
               href="/api/auth/chatgpt/start"
-              className="mt-4 flex w-full items-center justify-center gap-2 rounded-full border border-periwinkle-200 bg-white px-6 py-3 text-sm font-medium text-ink-900 shadow-xs transition hover:bg-[#E5E8FA]/45 dark:border-white/[0.14] dark:bg-white/[0.06] dark:text-white dark:hover:bg-white/[0.12]"
+              className="mt-4 flex w-full items-center justify-center gap-2 rounded-full border border-periwinkle-200 bg-white px-6 py-3 text-sm font-medium text-ink-900 shadow-xs transition hover:bg-[#E5E8FA]/45 dark:border-[#41405C] dark:bg-[#34324E] dark:text-[#F5F3FF] dark:hover:bg-[#41405C]"
             >
               Continue with ChatGPT
             </a>
