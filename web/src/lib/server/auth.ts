@@ -1,5 +1,9 @@
+import { headers } from 'next/headers';
 import { NextResponse } from 'next/server';
-import type { User as SupabaseUser } from '@supabase/supabase-js';
+import {
+  createClient as createSupabaseJsClient,
+  type User as SupabaseUser,
+} from '@supabase/supabase-js';
 import { createClient } from '@/lib/supabase/server';
 
 export interface ProfileRow {
@@ -12,6 +16,36 @@ export interface ProfileRow {
 }
 
 export async function requireSupabaseUser() {
+  const headerStore = await headers();
+  const authHeader = headerStore.get('authorization');
+
+  if (authHeader && authHeader.toLowerCase().startsWith('bearer ')) {
+    const token = authHeader.slice(7).trim();
+    const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+
+    if (token && url && anonKey) {
+      const bearerSupabase = createSupabaseJsClient(url, anonKey, {
+        global: { headers: { Authorization: `Bearer ${token}` } },
+        auth: { persistSession: false, autoRefreshToken: false },
+      });
+      const {
+        data: { user },
+        error,
+      } = await bearerSupabase.auth.getUser(token);
+
+      if (!error && user) {
+        return {
+          supabase: bearerSupabase as unknown as Awaited<
+            ReturnType<typeof createClient>
+          >,
+          user,
+          unauthorizedResponse: null,
+        };
+      }
+    }
+  }
+
   const supabase = await createClient();
   const {
     data: { user },
