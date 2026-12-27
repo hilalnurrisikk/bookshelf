@@ -169,16 +169,16 @@ function BooksCatalogContent({ user }: { user: PublicUser }) {
       <div>
         <Link
           href="/"
-          className="inline-flex items-center text-sm font-medium text-[#4E54C8] hover:text-[#3F44B0] dark:text-indigo-400 dark:hover:text-indigo-300"
+          className="inline-flex items-center text-sm font-medium text-[#4E54C8] hover:text-[#3F44B0] dark:text-[#9995F5] dark:hover:text-[#D6B8F4]"
         >
           ← Back to dashboard
         </Link>
 
         <div className="mt-3">
-          <h1 className="text-3xl font-semibold tracking-tight text-ink-900 sm:text-4xl dark:text-slate-100">
+          <h1 className="text-3xl font-semibold tracking-tight text-ink-900 sm:text-4xl dark:text-[#F5F3FF]">
             All books
           </h1>
-          <div className="mt-2.5 h-1 w-14 rounded-full bg-[#4E54C8] dark:bg-indigo-400" />
+          <div className="mt-2.5 h-1 w-14 rounded-full bg-[#4E54C8] dark:bg-[#9995F5]" />
         </div>
 
         {/* Filter pills + Title filter */}
@@ -200,8 +200,8 @@ function BooksCatalogContent({ user }: { user: PublicUser }) {
                   onClick={() => handleStatusChange(status)}
                   className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition ${
                     active
-                      ? 'bg-[#4E54C8] text-white shadow-xs dark:bg-indigo-500'
-                      : 'bg-[#E5E8FA]/70 text-ink-900 hover:bg-[#E5E8FA] dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
+                      ? 'bg-[#4E54C8] text-white shadow-xs dark:bg-[#9995F5] dark:text-[#17172A]'
+                      : 'bg-[#E5E8FA]/70 text-ink-900 hover:bg-[#E5E8FA] dark:bg-[#292840] dark:text-[#F5F3FF] dark:hover:bg-[#34324E]'
                   }`}
                 >
                   <span>{status}</span>
@@ -211,7 +211,7 @@ function BooksCatalogContent({ user }: { user: PublicUser }) {
                       className={`rounded-full px-2 py-0.5 text-xs ${
                         active
                           ? 'bg-white/20 text-white'
-                          : 'bg-white text-ink-600 dark:bg-slate-900 dark:text-slate-300'
+                          : 'bg-white text-ink-600 dark:bg-[#201F37] dark:text-[#C6C2D9]'
                       }`}
                     >
                       {count}
@@ -229,7 +229,7 @@ function BooksCatalogContent({ user }: { user: PublicUser }) {
               value={searchInput}
               onChange={(e) => handleSearchChange(e.target.value)}
               placeholder="Filter by title..."
-              className="w-full rounded-full border border-periwinkle-200 bg-[#E5E8FA]/35 px-4 py-2 text-sm text-ink-900 placeholder:text-ink-600/60 focus:border-[#4E54C8] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#4E54C8]/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-indigo-400"
+              className="w-full rounded-full border border-periwinkle-200 bg-[#E5E8FA]/35 px-4 py-2 text-sm text-ink-900 placeholder:text-ink-600/60 focus:border-[#4E54C8] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#4E54C8]/20 dark:border-[#41405C] dark:bg-[#292840] dark:text-[#F5F3FF] dark:placeholder:text-[#A5A1BE] dark:focus:border-[#9995F5]"
             />
           </div>
         </section>
@@ -237,7 +237,7 @@ function BooksCatalogContent({ user }: { user: PublicUser }) {
         {/* Collection filter row */}
         {collections.length > 0 && (
           <section className="mt-3 flex flex-wrap items-center gap-2" aria-label="Filter by collection">
-            <span className="mr-1 text-xs font-semibold uppercase tracking-wide text-ink-600 dark:text-slate-400">
+            <span className="mr-1 text-xs font-semibold uppercase tracking-wide text-ink-600 dark:text-[#A5A1BE]">
               Collection:
             </span>
             <button
@@ -246,8 +246,8 @@ function BooksCatalogContent({ user }: { user: PublicUser }) {
               onClick={() => handleCollectionChange(null)}
               className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition ${
                 collectionFilter === null
-                  ? 'bg-[#4E54C8] text-white shadow-xs dark:bg-indigo-500'
-                  : 'bg-[#FDEAE4] text-ink-900 hover:bg-[#F7B5A5]/70 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
+                  ? 'bg-[#4E54C8] text-white shadow-xs dark:bg-[#9995F5] dark:text-[#17172A]'
+                  : 'bg-[#FDEAE4] text-ink-900 hover:bg-[#F7B5A5]/70 dark:bg-[#292840] dark:text-[#F5F3FF] dark:hover:bg-[#34324E]'
               }`}
             >
               All collections
@@ -262,8 +262,8 @@ function BooksCatalogContent({ user }: { user: PublicUser }) {
                   onClick={() => handleCollectionChange(col.id)}
                   className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition ${
                     active
-                      ? 'bg-[#4E54C8] text-white shadow-xs dark:bg-indigo-500'
-                      : 'bg-[#FDEAE4] text-ink-900 hover:bg-[#F7B5A5]/70 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
+                      ? 'bg-[#4E54C8] text-white shadow-xs dark:bg-[#9995F5] dark:text-[#17172A]'
+                      : 'bg-[#FDEAE4] text-ink-900 hover:bg-[#F7B5A5]/70 dark:bg-[#292840] dark:text-[#F5F3FF] dark:hover:bg-[#34324E]'
                   }`}
                 >
                   {col.name}
@@ -278,7 +278,7 @@ function BooksCatalogContent({ user }: { user: PublicUser }) {
             {[0, 1, 2, 3].map((idx) => (
               <div
                 key={idx}
-                className="aspect-[2/3] animate-pulse rounded-2xl bg-[#E5E8FA]/50 dark:bg-slate-800"
+                className="aspect-[2/3] animate-pulse rounded-2xl bg-[#E5E8FA]/50 dark:bg-[#292840]"
               />
             ))}
           </div>
@@ -287,18 +287,18 @@ function BooksCatalogContent({ user }: { user: PublicUser }) {
         {!loading && error && (
           <div
             role="alert"
-            className="mt-8 rounded-3xl bg-[#FDEAE4] p-6 text-sm font-medium text-ink-900 dark:bg-rose-950/60 dark:text-rose-200"
+            className="mt-8 rounded-3xl bg-[#FDEAE4] p-6 text-sm font-medium text-ink-900 dark:bg-[#302B43] dark:text-[#F3B2A6]"
           >
             {error}
           </div>
         )}
 
         {!loading && !error && books.length === 0 && (
-          <div className="mt-8 rounded-3xl bg-[#E5E8FA]/40 p-10 text-center dark:bg-slate-800/60">
-            <p className="text-base font-semibold text-ink-900 dark:text-slate-100">
+          <div className="mt-8 rounded-3xl bg-[#E5E8FA]/40 p-10 text-center dark:bg-[#292840]">
+            <p className="text-base font-semibold text-ink-900 dark:text-[#F5F3FF]">
               No books found
             </p>
-            <p className="mt-1 text-sm text-ink-600 dark:text-slate-400">
+            <p className="mt-1 text-sm text-ink-600 dark:text-[#A5A1BE]">
               Try changing your status filter or search query, or add a new book.
             </p>
           </div>
@@ -314,9 +314,9 @@ function BooksCatalogContent({ user }: { user: PublicUser }) {
 
             <nav
               aria-label="Pagination"
-              className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-periwinkle-100 pt-6 dark:border-slate-800"
+              className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-periwinkle-100 pt-6 dark:border-[#41405C]"
             >
-              <p className="text-sm text-ink-600 dark:text-slate-400">
+              <p className="text-sm text-ink-600 dark:text-[#A5A1BE]">
                 Showing {rangeStart}-{rangeEnd} of {total} books
               </p>
 
@@ -325,7 +325,7 @@ function BooksCatalogContent({ user }: { user: PublicUser }) {
                   type="button"
                   disabled={page <= 1}
                   onClick={() => setPage((p) => Math.max(1, p - 1))}
-                  className="rounded-full bg-[#E5E8FA] px-4 py-1.5 text-sm font-medium text-[#4E54C8] transition hover:bg-[#D5DAF8] disabled:opacity-40 dark:bg-slate-800 dark:text-indigo-300 dark:hover:bg-slate-700"
+                  className="rounded-full bg-[#E5E8FA] px-4 py-1.5 text-sm font-medium text-[#4E54C8] transition hover:bg-[#D5DAF8] disabled:opacity-40 dark:bg-[#292840] dark:text-[#9995F5] dark:hover:bg-[#34324E]"
                 >
                   Previous
                 </button>
@@ -338,8 +338,8 @@ function BooksCatalogContent({ user }: { user: PublicUser }) {
                     onClick={() => setPage(num)}
                     className={`h-9 min-w-9 rounded-full px-3 text-sm font-medium transition ${
                       num === page
-                        ? 'bg-[#4E54C8] text-white dark:bg-indigo-500'
-                        : 'bg-[#E5E8FA]/60 text-ink-600 hover:bg-[#E5E8FA] dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
+                        ? 'bg-[#4E54C8] text-white dark:bg-[#9995F5] dark:text-[#17172A]'
+                        : 'bg-[#E5E8FA]/60 text-ink-600 hover:bg-[#E5E8FA] dark:bg-[#292840] dark:text-[#C6C2D9] dark:hover:bg-[#34324E]'
                     }`}
                   >
                     {num}
@@ -350,7 +350,7 @@ function BooksCatalogContent({ user }: { user: PublicUser }) {
                   type="button"
                   disabled={page >= totalPages}
                   onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                  className="rounded-full bg-[#E5E8FA] px-4 py-1.5 text-sm font-medium text-[#4E54C8] transition hover:bg-[#D5DAF8] disabled:opacity-40 dark:bg-slate-800 dark:text-indigo-300 dark:hover:bg-slate-700"
+                  className="rounded-full bg-[#E5E8FA] px-4 py-1.5 text-sm font-medium text-[#4E54C8] transition hover:bg-[#D5DAF8] disabled:opacity-40 dark:bg-[#292840] dark:text-[#9995F5] dark:hover:bg-[#34324E]"
                 >
                   Next
                 </button>
@@ -369,7 +369,7 @@ export default function BooksPage() {
       {(user) => (
         <Suspense
           fallback={
-            <div className="flex min-h-screen items-center justify-center bg-[#DCE1FA] dark:bg-slate-950" />
+            <div className="flex min-h-screen items-center justify-center bg-[#DCE1FA] dark:bg-[#17172A]" />
           }
         >
           <BooksCatalogContent user={user} />

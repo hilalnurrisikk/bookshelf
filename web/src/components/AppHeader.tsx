@@ -148,14 +148,14 @@ export function AppHeader({ user, initialSearch = '' }: AppHeaderProps) {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search your books..."
-              className="w-full rounded-full border border-periwinkle-200 bg-[#E5E8FA]/40 py-2 pr-4 pl-10 text-sm text-ink-900 placeholder:text-ink-600/60 focus:border-[#4E54C8] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#4E54C8]/20 dark:border-[#41405C] dark:bg-[#292840] dark:text-[#F5F3FF] dark:placeholder:text-[#918DAA] dark:focus:border-[#9995F5] dark:focus:bg-[#292840] dark:focus:ring-[#9995F5]/25"
+              className="w-full rounded-full border border-periwinkle-200 bg-[#E5E8FA]/40 py-2 pr-4 pl-10 text-sm text-ink-900 placeholder:text-ink-600/60 focus:border-[#4E54C8] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#4E54C8]/20 dark:border-[#41405C] dark:bg-[#292840] dark:text-[#F5F3FF] dark:placeholder:text-[#A5A1BE] dark:focus:border-[#9995F5] dark:focus:bg-[#292840] dark:focus:ring-[#9995F5]/25"
             />
             <svg
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
               strokeWidth="2"
-              className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-ink-600 dark:text-[#918DAA]"
+              className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-ink-600 dark:text-[#A5A1BE]"
               aria-hidden="true"
             >
               <circle cx="11" cy="11" r="8" />
@@ -210,7 +210,7 @@ export function AppHeader({ user, initialSearch = '' }: AppHeaderProps) {
                       <p className="truncate text-sm font-semibold text-ink-900 dark:text-[#F5F3FF]">
                         {displayName}
                       </p>
-                      <p className="mt-0.5 truncate text-xs text-ink-600 dark:text-[#918DAA]">
+                      <p className="mt-0.5 truncate text-xs text-ink-600 dark:text-[#A5A1BE]">
                         {currentUser.email}
                       </p>
                     </>

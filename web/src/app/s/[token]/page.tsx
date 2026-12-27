@@ -15,11 +15,11 @@ type StatusFilter = 'All' | BookStatus;
 
 const STATUS_BADGE_STYLES: Record<BookStatus, string> = {
   'Want to read':
-    'bg-[#E5E8FA] text-[#4E54C8] dark:bg-indigo-950/80 dark:text-indigo-300',
+    'bg-[#E5E8FA] text-[#4E54C8] dark:bg-[#34324E] dark:text-[#9995F5]',
   Reading:
-    'bg-[#F7B5A5]/55 text-ink-900 dark:bg-rose-950/70 dark:text-rose-200',
+    'bg-[#F7B5A5]/55 text-ink-900 dark:bg-[#302B43] dark:text-[#F3B2A6]',
   Finished:
-    'bg-[#DDF3EC] text-emerald-900 dark:bg-emerald-950/70 dark:text-emerald-300',
+    'bg-[#DDF3EC] text-emerald-900 dark:bg-[#382D46] dark:text-[#D6B8F4]',
 };
 
 export default function PublicShelfPage() {
@@ -105,7 +105,7 @@ export default function PublicShelfPage() {
             <div className="flex items-center gap-2.5">
               <span
                 aria-hidden="true"
-                className="flex h-9 w-9 items-center justify-center rounded-2xl bg-[#4E54C8] text-white shadow-xs dark:bg-indigo-500"
+                className="flex h-9 w-9 items-center justify-center rounded-2xl bg-[#4E54C8] text-white shadow-xs dark:bg-[#9995F5] dark:text-[#17172A]"
               >
                 <svg
                   viewBox="0 0 24 24"
@@ -119,7 +119,7 @@ export default function PublicShelfPage() {
                   <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20" />
                 </svg>
               </span>
-              <span className="text-lg font-semibold tracking-tight text-ink-900 dark:text-slate-100">
+              <span className="text-lg font-semibold tracking-tight text-ink-900 dark:text-[#F5F3FF]">
                 Bookshelf
               </span>
             </div>
@@ -137,27 +137,27 @@ export default function PublicShelfPage() {
 
           <main className="px-6 py-8 sm:px-10 sm:py-10">
             {loading && !data ? (
-              <div className="py-16 text-center text-sm text-ink-600 dark:text-slate-400">
+              <div className="py-16 text-center text-sm text-ink-600 dark:text-[#A5A1BE]">
                 Loading shared shelf...
               </div>
             ) : notFound ? (
-              <div className="mx-auto max-w-md rounded-3xl bg-[#E5E8FA]/45 p-8 text-center dark:bg-slate-800/70">
-                <h1 className="text-2xl font-semibold text-ink-900 dark:text-slate-100">
+              <div className="mx-auto max-w-md rounded-3xl bg-[#E5E8FA]/45 p-8 text-center dark:bg-[#292840]">
+                <h1 className="text-2xl font-semibold text-ink-900 dark:text-[#F5F3FF]">
                   Shelf not found
                 </h1>
-                <p className="mt-2 text-sm text-ink-600 dark:text-slate-400">
+                <p className="mt-2 text-sm text-ink-600 dark:text-[#A5A1BE]">
                   Bu raf paylaşıma kapalı veya bağlantı geçersiz.
                 </p>
                 <div className="mt-6 flex flex-wrap justify-center gap-3">
                   <Link
                     href="/signup"
-                    className="rounded-full bg-[#4E54C8] px-5 py-2.5 text-sm font-medium text-white shadow-xs transition hover:bg-[#3F44B0] dark:bg-indigo-500"
+                    className="rounded-full bg-[#4E54C8] px-5 py-2.5 text-sm font-medium text-white shadow-xs transition hover:bg-[#3F44B0] dark:bg-[#9995F5] dark:text-[#17172A]"
                   >
                     Make your own shelf
                   </Link>
                   <Link
                     href="/login"
-                    className="rounded-full bg-white px-5 py-2.5 text-sm font-medium text-ink-900 shadow-xs transition hover:bg-white/90 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-700"
+                    className="rounded-full bg-white px-5 py-2.5 text-sm font-medium text-ink-900 shadow-xs transition hover:bg-white/90 dark:bg-[#201F37] dark:text-[#F5F3FF] dark:hover:bg-[#34324E]"
                   >
                     Log in
                   </Link>
@@ -166,7 +166,7 @@ export default function PublicShelfPage() {
             ) : error ? (
               <div
                 role="alert"
-                className="mx-auto max-w-md rounded-3xl bg-[#FDEAE4] p-6 text-center text-sm font-medium text-rose-700 dark:bg-rose-950/60 dark:text-rose-200"
+                className="mx-auto max-w-md rounded-3xl bg-[#FDEAE4] p-6 text-center text-sm font-medium text-rose-700 dark:bg-[#302B43] dark:text-[#F3B2A6]"
               >
                 {error}
               </div>
@@ -174,13 +174,13 @@ export default function PublicShelfPage() {
               <div className="space-y-8">
                 {/* Header */}
                 <div>
-                  <span className="inline-flex items-center rounded-full bg-[#E5E8FA] px-3.5 py-1 text-xs font-medium text-[#4E54C8] dark:bg-indigo-950/80 dark:text-indigo-300">
+                  <span className="inline-flex items-center rounded-full bg-[#E5E8FA] px-3.5 py-1 text-xs font-medium text-[#4E54C8] dark:bg-[#34324E] dark:text-[#9995F5]">
                     Shared shelf · read-only
                   </span>
-                  <h1 className="mt-3 text-3xl font-semibold tracking-tight text-ink-900 sm:text-4xl dark:text-slate-100">
+                  <h1 className="mt-3 text-3xl font-semibold tracking-tight text-ink-900 sm:text-4xl dark:text-[#F5F3FF]">
                     Shared bookshelf
                   </h1>
-                  <div className="mt-2.5 h-1 w-14 rounded-full bg-[#4E54C8] dark:bg-indigo-400" />
+                  <div className="mt-2.5 h-1 w-14 rounded-full bg-[#4E54C8] dark:bg-[#9995F5]" />
                 </div>
 
                 {/* Status Filter Pills */}
@@ -199,8 +199,8 @@ export default function PublicShelfPage() {
                         onClick={() => setStatusFilter(option.key)}
                         className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition ${
                           active
-                            ? 'bg-[#4E54C8] text-white shadow-xs dark:bg-indigo-500'
-                            : 'bg-[#E5E8FA]/60 text-ink-900 hover:bg-[#E5E8FA] dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
+                            ? 'bg-[#4E54C8] text-white shadow-xs dark:bg-[#9995F5] dark:text-[#17172A]'
+                            : 'bg-[#E5E8FA]/60 text-ink-900 hover:bg-[#E5E8FA] dark:bg-[#292840] dark:text-[#F5F3FF] dark:hover:bg-[#34324E]'
                         }`}
                       >
                         <span>{option.label}</span>
@@ -208,7 +208,7 @@ export default function PublicShelfPage() {
                           className={`rounded-full px-2 py-0.5 text-xs ${
                             active
                               ? 'bg-white/20 text-white'
-                              : 'bg-white text-ink-600 dark:bg-slate-900 dark:text-slate-300'
+                              : 'bg-white text-ink-600 dark:bg-[#201F37] dark:text-[#C6C2D9]'
                           }`}
                         >
                           {option.count}
@@ -220,7 +220,7 @@ export default function PublicShelfPage() {
 
                 {/* Books Grid */}
                 {data.books.length === 0 ? (
-                  <div className="rounded-3xl bg-[#E5E8FA]/35 p-10 text-center text-sm text-ink-600 dark:bg-slate-800/60 dark:text-slate-400">
+                  <div className="rounded-3xl bg-[#E5E8FA]/35 p-10 text-center text-sm text-ink-600 dark:bg-[#292840] dark:text-[#A5A1BE]">
                     No books in this view yet.
                   </div>
                 ) : (
@@ -230,7 +230,7 @@ export default function PublicShelfPage() {
                         key={`${book.title}-${book.author ?? ''}-${index}`}
                         className="flex flex-col"
                       >
-                        <div className="aspect-[2/3] w-full overflow-hidden rounded-2xl bg-[#E5E8FA] shadow-sm dark:bg-white/[0.06] dark:ring-1 dark:ring-white/10 dark:shadow-lg dark:shadow-black/30">
+                        <div className="aspect-[2/3] w-full overflow-hidden rounded-2xl bg-[#E5E8FA] shadow-sm dark:bg-[#292840] dark:ring-1 dark:ring-white/10 dark:shadow-lg dark:shadow-black/30">
                           {book.cover_url ? (
                             <img
                               src={book.cover_url}
@@ -239,7 +239,7 @@ export default function PublicShelfPage() {
                             />
                           ) : (
                             <div className="flex h-full w-full flex-col items-center justify-center p-4 text-center">
-                              <span className="line-clamp-3 text-sm font-semibold text-[#4E54C8] dark:text-indigo-300">
+                              <span className="line-clamp-3 text-sm font-semibold text-[#4E54C8] dark:text-[#9995F5]">
                                 {book.title}
                               </span>
                             </div>
@@ -247,11 +247,11 @@ export default function PublicShelfPage() {
                         </div>
 
                         <div className="mt-3 space-y-1">
-                          <h2 className="line-clamp-2 text-sm font-semibold text-ink-900 dark:text-slate-100">
+                          <h2 className="line-clamp-2 text-sm font-semibold text-ink-900 dark:text-[#F5F3FF]">
                             {book.title}
                           </h2>
                           {book.author && (
-                            <p className="line-clamp-1 text-xs text-ink-600 dark:text-slate-400">
+                            <p className="line-clamp-1 text-xs text-ink-600 dark:text-[#A5A1BE]">
                               {book.author}
                             </p>
                           )}
@@ -269,7 +269,7 @@ export default function PublicShelfPage() {
                 )}
 
                 {/* Privacy Footer */}
-                <footer className="border-t border-periwinkle-100 pt-6 text-center text-xs text-ink-600 dark:border-slate-800 dark:text-slate-400">
+                <footer className="border-t border-periwinkle-100 pt-6 text-center text-xs text-ink-600 dark:border-[#41405C] dark:text-[#A5A1BE]">
                   This page shows covers, titles, authors and status only. Private
                   notes and account details are never shown.
                 </footer>

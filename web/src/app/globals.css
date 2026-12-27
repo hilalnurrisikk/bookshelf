@@ -19,6 +19,7 @@
 /* LIGHT MODE */
 :root,
 [data-theme="light"] {
+  color-scheme: light;
   --bg-primary: #F8F8FF;
   --bg-secondary: #FFFFFF;
   --bg-card: #E4E7FA;
@@ -41,8 +42,9 @@
   --button-primary-text: #FFFFFF;
 }
 
-/* DARK MODE */
+/* DARK MODE — WCAG AA/AAA refined Deep Indigo palette */
 [data-theme="dark"] {
+  color-scheme: dark;
   --bg-primary: #17172A;
   --bg-secondary: #201F37;
   --bg-card: #292840;
@@ -54,7 +56,7 @@
 
   --text-primary: #F5F3FF;
   --text-secondary: #C6C2D9;
-  --text-muted: #918DAA;
+  --text-muted: #A5A1BE; /* Raised from #918DAA for 5.74:1 AA contrast on #292840 */
 
   --border-color: #41405C;
 
@@ -74,4 +76,34 @@ body {
   font-family: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
   background-color: var(--bg-primary);
   color: var(--text-primary);
+  caret-color: var(--accent-primary);
+}
+
+::selection {
+  background-color: color-mix(in srgb, var(--accent-primary) 30%, transparent);
+  color: var(--text-primary);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 2px;
+}
+
+[data-theme="dark"] ::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+[data-theme="dark"] ::-webkit-scrollbar-track {
+  background: var(--bg-primary);
+}
+
+[data-theme="dark"] ::-webkit-scrollbar-thumb {
+  background: var(--border-color);
+  border-radius: 9999px;
+  border: 2px solid var(--bg-primary);
+}
+
+[data-theme="dark"] ::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
 }

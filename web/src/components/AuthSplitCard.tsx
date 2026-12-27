@@ -153,7 +153,7 @@ export function AuthSplitCard({ mode }: AuthSplitCardProps) {
         <div className="flex flex-col justify-center p-8 sm:p-12">
           <div className="flex items-center justify-between gap-2.5">
             <div className="flex items-center gap-2.5">
-              <span className="flex h-9 w-9 items-center justify-center rounded-2xl bg-periwinkle-50 text-periwinkle-500 dark:bg-indigo-950/80 dark:text-indigo-300">
+              <span className="flex h-9 w-9 items-center justify-center rounded-2xl bg-periwinkle-50 text-periwinkle-500 dark:bg-[#34324E] dark:text-[#9995F5]">
                 <svg
                   viewBox="0 0 24 24"
                   fill="none"
@@ -166,15 +166,15 @@ export function AuthSplitCard({ mode }: AuthSplitCardProps) {
                   <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
                 </svg>
               </span>
-              <span className="text-lg font-semibold text-ink-900 dark:text-slate-100">Bookshelf</span>
+              <span className="text-lg font-semibold text-ink-900 dark:text-[#F5F3FF]">Bookshelf</span>
             </div>
             <ThemeToggle />
           </div>
 
-          <h1 className="mt-6 text-2xl font-semibold tracking-tight text-ink-900 sm:text-3xl dark:text-slate-100">
+          <h1 className="mt-6 text-2xl font-semibold tracking-tight text-ink-900 sm:text-3xl dark:text-[#F5F3FF]">
             {isSignup ? 'Create your account' : 'Welcome back'}
           </h1>
-          <p className="mt-2 text-sm text-ink-600 dark:text-slate-400">
+          <p className="mt-2 text-sm text-ink-600 dark:text-[#A5A1BE]">
             {isSignup
               ? 'Sign up to start building your reading shelf.'
               : 'Log in to continue tracking your books.'}
@@ -185,7 +185,7 @@ export function AuthSplitCard({ mode }: AuthSplitCardProps) {
               <div>
                 <label
                   htmlFor="full_name"
-                  className="block text-sm font-medium text-ink-900 dark:text-slate-200"
+                  className="block text-sm font-medium text-ink-900 dark:text-[#F5F3FF]"
                 >
                   Full name
                 </label>
@@ -197,7 +197,7 @@ export function AuthSplitCard({ mode }: AuthSplitCardProps) {
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   placeholder="Your full name"
-                  className="mt-1.5 w-full rounded-2xl border border-periwinkle-200 bg-periwinkle-50/40 px-4 py-3 text-sm text-ink-900 placeholder:text-ink-600/60 focus:border-periwinkle-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-periwinkle-200 dark:border-[#41405C] dark:bg-[#292840] dark:text-[#F5F3FF] dark:placeholder:text-[#918DAA] dark:focus:border-[#9995F5] dark:focus:bg-[#292840]"
+                  className="mt-1.5 w-full rounded-2xl border border-periwinkle-200 bg-periwinkle-50/40 px-4 py-3 text-sm text-ink-900 placeholder:text-ink-600/60 focus:border-periwinkle-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-periwinkle-200 dark:border-[#41405C] dark:bg-[#292840] dark:text-[#F5F3FF] dark:placeholder:text-[#A5A1BE] dark:focus:border-[#9995F5] dark:focus:bg-[#292840]"
                 />
               </div>
             )}
@@ -205,7 +205,7 @@ export function AuthSplitCard({ mode }: AuthSplitCardProps) {
             <div>
               <label
                 htmlFor="email"
-                className="block text-sm font-medium text-ink-900 dark:text-slate-200"
+                className="block text-sm font-medium text-ink-900 dark:text-[#F5F3FF]"
               >
                 Email
               </label>
@@ -217,14 +217,14 @@ export function AuthSplitCard({ mode }: AuthSplitCardProps) {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@example.com"
-                className="mt-1.5 w-full rounded-2xl border border-periwinkle-200 bg-periwinkle-50/40 px-4 py-3 text-sm text-ink-900 placeholder:text-ink-600/60 focus:border-periwinkle-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-periwinkle-200 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-indigo-400 dark:focus:bg-slate-800"
+                className="mt-1.5 w-full rounded-2xl border border-periwinkle-200 bg-periwinkle-50/40 px-4 py-3 text-sm text-ink-900 placeholder:text-ink-600/60 focus:border-periwinkle-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-periwinkle-200 dark:border-[#41405C] dark:bg-[#292840] dark:text-[#F5F3FF] dark:placeholder:text-[#A5A1BE] dark:focus:border-[#9995F5] dark:focus:bg-[#292840]"
               />
             </div>
 
             <div>
               <label
                 htmlFor="password"
-                className="block text-sm font-medium text-ink-900 dark:text-slate-200"
+                className="block text-sm font-medium text-ink-900 dark:text-[#F5F3FF]"
               >
                 Password
               </label>
@@ -236,13 +236,13 @@ export function AuthSplitCard({ mode }: AuthSplitCardProps) {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="At least 8 characters"
-                className="mt-1.5 w-full rounded-2xl border border-periwinkle-200 bg-periwinkle-50/40 px-4 py-3 text-sm text-ink-900 placeholder:text-ink-600/60 focus:border-periwinkle-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-periwinkle-200 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-indigo-400 dark:focus:bg-slate-800"
+                className="mt-1.5 w-full rounded-2xl border border-periwinkle-200 bg-periwinkle-50/40 px-4 py-3 text-sm text-ink-900 placeholder:text-ink-600/60 focus:border-periwinkle-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-periwinkle-200 dark:border-[#41405C] dark:bg-[#292840] dark:text-[#F5F3FF] dark:placeholder:text-[#A5A1BE] dark:focus:border-[#9995F5] dark:focus:bg-[#292840]"
               />
               {!isSignup && (
                 <div className="mt-2 flex justify-end">
                   <Link
                     href="/forgot-password"
-                    className="text-xs font-medium text-periwinkle-500 hover:text-periwinkle-600 hover:underline dark:text-indigo-400 dark:hover:text-indigo-300"
+                    className="text-xs font-medium text-periwinkle-500 hover:text-periwinkle-600 hover:underline dark:text-[#9995F5] dark:hover:text-[#D6B8F4]"
                   >
                     Forgot password?
                   </Link>
@@ -259,18 +259,18 @@ export function AuthSplitCard({ mode }: AuthSplitCardProps) {
                   required
                   checked={agreedToTerms}
                   onChange={(e) => setAgreedToTerms(e.target.checked)}
-                  className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer rounded border-periwinkle-200 accent-periwinkle-500 focus:ring-2 focus:ring-periwinkle-200 dark:border-white/20 dark:bg-white/[0.06] dark:accent-indigo-300 dark:focus:ring-indigo-400/30"
+                  className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer rounded border-periwinkle-200 accent-periwinkle-500 focus:ring-2 focus:ring-periwinkle-200 dark:border-white/20 dark:bg-[#292840] dark:accent-indigo-300 dark:focus:ring-indigo-400/30"
                 />
                 <label
                   htmlFor="legal-consent"
-                  className="text-xs leading-relaxed text-ink-600 dark:text-white/65"
+                  className="text-xs leading-relaxed text-ink-600 dark:text-[#C6C2D9]"
                 >
                   I agree to the{' '}
                   <Link
                     href="/privacy"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="font-medium text-periwinkle-500 underline hover:text-periwinkle-600 dark:text-indigo-300 dark:hover:text-indigo-200"
+                    className="font-medium text-periwinkle-500 underline hover:text-periwinkle-600 dark:text-[#9995F5] dark:hover:text-[#D6B8F4]"
                   >
                     Privacy Policy
                   </Link>{' '}
@@ -279,7 +279,7 @@ export function AuthSplitCard({ mode }: AuthSplitCardProps) {
                     href="/terms"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="font-medium text-periwinkle-500 underline hover:text-periwinkle-600 dark:text-indigo-300 dark:hover:text-indigo-200"
+                    className="font-medium text-periwinkle-500 underline hover:text-periwinkle-600 dark:text-[#9995F5] dark:hover:text-[#D6B8F4]"
                   >
                     Terms of Service
                   </Link>
@@ -304,7 +304,7 @@ export function AuthSplitCard({ mode }: AuthSplitCardProps) {
             {error && (
               <p
                 role="alert"
-                className="rounded-2xl border border-peach-200 bg-peach-50 px-4 py-3 text-sm font-medium text-ink-900 dark:border-rose-800/60 dark:bg-rose-950/60 dark:text-rose-200"
+                className="rounded-2xl border border-peach-200 bg-peach-50 px-4 py-3 text-sm font-medium text-ink-900 dark:border-[#41405C] dark:bg-[#302B43] dark:text-[#F3B2A6]"
               >
                 {error}
               </p>
@@ -314,7 +314,7 @@ export function AuthSplitCard({ mode }: AuthSplitCardProps) {
           <div className="mt-6">
             <div className="relative flex items-center justify-center">
               <div className="w-full border-t border-periwinkle-100 dark:border-[#41405C]" />
-              <span className="bg-white px-3 text-xs font-medium text-ink-600 dark:bg-transparent dark:text-[#918DAA]">
+              <span className="bg-white px-3 text-xs font-medium text-ink-600 dark:bg-transparent dark:text-[#A5A1BE]">
                 or
               </span>
               <div className="w-full border-t border-periwinkle-100 dark:border-[#41405C]" />
@@ -326,17 +326,17 @@ export function AuthSplitCard({ mode }: AuthSplitCardProps) {
             >
               Continue with ChatGPT
             </a>
-            <p className="mt-2.5 text-center text-xs leading-relaxed text-ink-600 dark:text-slate-400">
+            <p className="mt-2.5 text-center text-xs leading-relaxed text-ink-600 dark:text-[#A5A1BE]">
               ChatGPT shares only your name and email with Bookshelf. It does not
               share your chats.
             </p>
           </div>
 
-          <p className="mt-6 text-center text-sm text-ink-600 dark:text-slate-400">
+          <p className="mt-6 text-center text-sm text-ink-600 dark:text-[#A5A1BE]">
             {isSignup ? 'Already have an account? ' : "Don't have an account? "}
             <Link
               href={isSignup ? '/login' : '/signup'}
-              className="font-semibold text-periwinkle-500 hover:text-periwinkle-600 dark:text-indigo-400 dark:hover:text-indigo-300"
+              className="font-semibold text-periwinkle-500 hover:text-periwinkle-600 dark:text-[#9995F5] dark:hover:text-[#D6B8F4]"
             >
               {isSignup ? 'Log in' : 'Sign up'}
             </Link>

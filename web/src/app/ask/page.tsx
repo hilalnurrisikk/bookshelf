@@ -290,20 +290,20 @@ function AskContent({ user }: { user: PublicUser }) {
         {limitReached && (
           <div
             role="alert"
-            className="flex flex-wrap items-center justify-between gap-4 rounded-3xl bg-[#FDEAE4] px-6 py-4 text-sm text-ink-900 dark:border dark:border-rose-900/50 dark:bg-rose-950/50 dark:text-slate-100"
+            className="flex flex-wrap items-center justify-between gap-4 rounded-3xl bg-[#FDEAE4] px-6 py-4 text-sm text-ink-900 dark:border dark:border-[#41405C] dark:bg-[#302B43] dark:text-[#F5F3FF]"
           >
             <div>
-              <p className="font-semibold text-rose-800 dark:text-rose-300">
+              <p className="font-semibold text-rose-800 dark:text-[#F3B2A6]">
                 Usage limit reached
               </p>
-              <p className="mt-0.5 text-xs text-ink-700 dark:text-slate-300">
+              <p className="mt-0.5 text-xs text-ink-700 dark:text-[#C6C2D9]">
                 Your current AI plan or quota limit has been reached. You can
                 switch to your own OpenAI API key to keep chatting.
               </p>
             </div>
             <Link
               href="/settings"
-              className="rounded-full bg-[#4E54C8] px-4 py-2 text-xs font-medium text-white shadow-xs transition hover:bg-[#3F44B0] dark:bg-indigo-500 dark:hover:bg-indigo-400"
+              className="rounded-full bg-[#4E54C8] px-4 py-2 text-xs font-medium text-white shadow-xs transition hover:bg-[#3F44B0] dark:bg-[#9995F5] dark:text-[#17172A] dark:hover:bg-[#A9A5FA]"
             >
               Use an API key
             </Link>
@@ -314,7 +314,7 @@ function AskContent({ user }: { user: PublicUser }) {
           {/* Left Column: Chat or Not-Connected Card */}
           <div className="rounded-3xl border border-periwinkle-100 bg-white p-6 shadow-xs sm:p-7 dark:border-[#41405C] dark:bg-[#292840]">
             {loadingStatus ? (
-              <div className="py-12 text-center text-sm text-ink-600 dark:text-[#918DAA]">
+              <div className="py-12 text-center text-sm text-ink-600 dark:text-[#A5A1BE]">
                 Checking AI connection...
               </div>
             ) : !isConnected ? (
@@ -345,7 +345,7 @@ function AskContent({ user }: { user: PublicUser }) {
             ) : (
               <div className="flex flex-col space-y-5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="text-xs font-medium text-ink-600 dark:text-[#918DAA]">
+                  <p className="text-xs font-medium text-ink-600 dark:text-[#A5A1BE]">
                     Try a question or ask anything about your books
                   </p>
                   {messages.length > 0 && (
@@ -380,7 +380,7 @@ function AskContent({ user }: { user: PublicUser }) {
                   className="min-h-[260px] max-h-[460px] space-y-4 overflow-y-auto rounded-2xl bg-[#E5E8FA]/20 p-4 dark:border dark:border-[#41405C] dark:bg-[#17172A]"
                 >
                   {messages.length === 0 ? (
-                    <div className="flex h-full min-h-[220px] items-center justify-center text-center text-sm text-ink-600 dark:text-[#918DAA]">
+                    <div className="flex h-full min-h-[220px] items-center justify-center text-center text-sm text-ink-600 dark:text-[#A5A1BE]">
                       Ask about books you&apos;ve finished, ratings, authors, or
                       collections.
                     </div>
@@ -437,7 +437,7 @@ function AskContent({ user }: { user: PublicUser }) {
                     onChange={(e) => setInput(e.target.value)}
                     placeholder="Ask a question about your books..."
                     disabled={streaming}
-                    className="min-w-0 flex-1 rounded-full border border-periwinkle-200 bg-[#E5E8FA]/30 px-5 py-3 text-sm text-ink-900 focus:border-[#4E54C8] focus:bg-white focus:outline-none disabled:opacity-60 dark:border-[#41405C] dark:bg-[#201F37] dark:text-[#F5F3FF] dark:placeholder:text-[#918DAA] dark:focus:border-[#9995F5]"
+                    className="min-w-0 flex-1 rounded-full border border-periwinkle-200 bg-[#E5E8FA]/30 px-5 py-3 text-sm text-ink-900 focus:border-[#4E54C8] focus:bg-white focus:outline-none disabled:opacity-60 dark:border-[#41405C] dark:bg-[#201F37] dark:text-[#F5F3FF] dark:placeholder:text-[#A5A1BE] dark:focus:border-[#9995F5]"
                   />
                   {streaming ? (
                     <button

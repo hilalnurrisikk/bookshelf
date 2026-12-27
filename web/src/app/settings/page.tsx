@@ -463,10 +463,10 @@ function SettingsContent({ user }: { user: PublicUser }) {
     <PageShell user={currentUser}>
       <div className="mx-auto max-w-3xl space-y-8">
         <div>
-          <h1 className="text-3xl font-semibold tracking-tight text-ink-900 sm:text-4xl dark:text-slate-100">
+          <h1 className="text-3xl font-semibold tracking-tight text-ink-900 sm:text-4xl dark:text-[#F5F3FF]">
             Settings
           </h1>
-          <div className="mt-2.5 h-1 w-14 rounded-full bg-[#4E54C8] dark:bg-indigo-400" />
+          <div className="mt-2.5 h-1 w-14 rounded-full bg-[#4E54C8] dark:bg-[#9995F5]" />
         </div>
 
         {/* Account Section */}
@@ -476,7 +476,7 @@ function SettingsContent({ user }: { user: PublicUser }) {
         >
           <h2
             id="account-settings-heading"
-            className="text-lg font-semibold text-ink-900 dark:text-slate-100"
+            className="text-lg font-semibold text-ink-900 dark:text-[#F5F3FF]"
           >
             Account
           </h2>
@@ -491,7 +491,7 @@ function SettingsContent({ user }: { user: PublicUser }) {
               <div>
                 <label
                   htmlFor="settings-email"
-                  className="block text-sm font-medium text-ink-900 dark:text-slate-200"
+                  className="block text-sm font-medium text-ink-900 dark:text-[#F5F3FF]"
                 >
                   Email
                 </label>
@@ -507,7 +507,7 @@ function SettingsContent({ user }: { user: PublicUser }) {
               <div>
                 <label
                   htmlFor="settings-email-password"
-                  className="block text-sm font-medium text-ink-900 dark:text-slate-200"
+                  className="block text-sm font-medium text-ink-900 dark:text-[#F5F3FF]"
                 >
                   Current password (for email)
                 </label>
@@ -517,7 +517,7 @@ function SettingsContent({ user }: { user: PublicUser }) {
                   value={emailPassword}
                   onChange={(e) => setEmailPassword(e.target.value)}
                   placeholder="Enter current password"
-                  className="mt-1.5 w-full rounded-2xl border border-periwinkle-200 bg-[#E5E8FA]/35 px-4 py-2.5 text-sm text-ink-900 focus:border-[#4E54C8] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#4E54C8]/20 dark:border-[#41405C] dark:bg-[#201F37] dark:text-[#F5F3FF] dark:placeholder:text-[#918DAA] dark:focus:border-[#9995F5] dark:focus:bg-[#201F37]"
+                  className="mt-1.5 w-full rounded-2xl border border-periwinkle-200 bg-[#E5E8FA]/35 px-4 py-2.5 text-sm text-ink-900 focus:border-[#4E54C8] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#4E54C8]/20 dark:border-[#41405C] dark:bg-[#201F37] dark:text-[#F5F3FF] dark:placeholder:text-[#A5A1BE] dark:focus:border-[#9995F5] dark:focus:bg-[#201F37]"
                 />
               </div>
             </div>
@@ -525,7 +525,7 @@ function SettingsContent({ user }: { user: PublicUser }) {
             {emailStatus && (
               <p
                 role="status"
-                className="rounded-2xl bg-[#E5E8FA]/70 px-4 py-2 text-sm font-medium text-[#4E54C8] dark:bg-indigo-950/80 dark:text-indigo-300"
+                className="rounded-2xl bg-[#E5E8FA]/70 px-4 py-2 text-sm font-medium text-[#4E54C8] dark:bg-[#34324E] dark:text-[#9995F5]"
               >
                 {emailStatus}
               </p>
@@ -533,7 +533,7 @@ function SettingsContent({ user }: { user: PublicUser }) {
             {emailError && (
               <p
                 role="alert"
-                className="rounded-2xl bg-[#FDEAE4] px-4 py-2 text-sm font-medium text-rose-700 dark:bg-rose-950/60 dark:text-rose-200"
+                className="rounded-2xl bg-[#FDEAE4] px-4 py-2 text-sm font-medium text-rose-700 dark:bg-[#302B43] dark:text-[#F3B2A6]"
               >
                 {emailError}
               </p>
@@ -548,7 +548,7 @@ function SettingsContent({ user }: { user: PublicUser }) {
             </button>
           </form>
 
-          <div className="my-7 border-t border-periwinkle-100 dark:border-white/[0.08]" />
+          <div className="my-7 border-t border-periwinkle-100 dark:border-[#41405C]" />
 
           {/* Change Password */}
           <form
@@ -560,7 +560,7 @@ function SettingsContent({ user }: { user: PublicUser }) {
               <div>
                 <label
                   htmlFor="settings-current-password"
-                  className="block text-sm font-medium text-ink-900 dark:text-slate-200"
+                  className="block text-sm font-medium text-ink-900 dark:text-[#F5F3FF]"
                 >
                   Current password
                 </label>
@@ -570,14 +570,14 @@ function SettingsContent({ user }: { user: PublicUser }) {
                   value={currentPassword}
                   onChange={(e) => setCurrentPassword(e.target.value)}
                   placeholder="Enter current password"
-                  className="mt-1.5 w-full rounded-2xl border border-periwinkle-200 bg-[#E5E8FA]/35 px-4 py-2.5 text-sm text-ink-900 focus:border-[#4E54C8] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#4E54C8]/20 dark:border-[#41405C] dark:bg-[#201F37] dark:text-[#F5F3FF] dark:placeholder:text-[#918DAA] dark:focus:border-[#9995F5] dark:focus:bg-[#201F37]"
+                  className="mt-1.5 w-full rounded-2xl border border-periwinkle-200 bg-[#E5E8FA]/35 px-4 py-2.5 text-sm text-ink-900 focus:border-[#4E54C8] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#4E54C8]/20 dark:border-[#41405C] dark:bg-[#201F37] dark:text-[#F5F3FF] dark:placeholder:text-[#A5A1BE] dark:focus:border-[#9995F5] dark:focus:bg-[#201F37]"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="settings-new-password"
-                  className="block text-sm font-medium text-ink-900 dark:text-slate-200"
+                  className="block text-sm font-medium text-ink-900 dark:text-[#F5F3FF]"
                 >
                   New password
                 </label>
@@ -587,7 +587,7 @@ function SettingsContent({ user }: { user: PublicUser }) {
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
                   placeholder="At least 8 characters"
-                  className="mt-1.5 w-full rounded-2xl border border-periwinkle-200 bg-[#E5E8FA]/35 px-4 py-2.5 text-sm text-ink-900 focus:border-[#4E54C8] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#4E54C8]/20 dark:border-[#41405C] dark:bg-[#201F37] dark:text-[#F5F3FF] dark:placeholder:text-[#918DAA] dark:focus:border-[#9995F5] dark:focus:bg-[#201F37]"
+                  className="mt-1.5 w-full rounded-2xl border border-periwinkle-200 bg-[#E5E8FA]/35 px-4 py-2.5 text-sm text-ink-900 focus:border-[#4E54C8] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#4E54C8]/20 dark:border-[#41405C] dark:bg-[#201F37] dark:text-[#F5F3FF] dark:placeholder:text-[#A5A1BE] dark:focus:border-[#9995F5] dark:focus:bg-[#201F37]"
                 />
               </div>
             </div>
@@ -595,7 +595,7 @@ function SettingsContent({ user }: { user: PublicUser }) {
             {passwordStatus && (
               <p
                 role="status"
-                className="rounded-2xl bg-[#E5E8FA]/70 px-4 py-2 text-sm font-medium text-[#4E54C8] dark:bg-indigo-950/80 dark:text-indigo-300"
+                className="rounded-2xl bg-[#E5E8FA]/70 px-4 py-2 text-sm font-medium text-[#4E54C8] dark:bg-[#34324E] dark:text-[#9995F5]"
               >
                 {passwordStatus}
               </p>
@@ -603,7 +603,7 @@ function SettingsContent({ user }: { user: PublicUser }) {
             {passwordError && (
               <p
                 role="alert"
-                className="rounded-2xl bg-[#FDEAE4] px-4 py-2 text-sm font-medium text-rose-700 dark:bg-rose-950/60 dark:text-rose-200"
+                className="rounded-2xl bg-[#FDEAE4] px-4 py-2 text-sm font-medium text-rose-700 dark:bg-[#302B43] dark:text-[#F3B2A6]"
               >
                 {passwordError}
               </p>
@@ -626,31 +626,31 @@ function SettingsContent({ user }: { user: PublicUser }) {
         >
           <h2
             id="ways-to-sign-in-heading"
-            className="text-lg font-semibold text-ink-900 dark:text-slate-100"
+            className="text-lg font-semibold text-ink-900 dark:text-[#F5F3FF]"
           >
             Ways to sign in
           </h2>
-          <p className="mt-1 text-sm text-ink-600 dark:text-slate-400">
+          <p className="mt-1 text-sm text-ink-600 dark:text-[#A5A1BE]">
             Manage how you access your Bookshelf account.
           </p>
 
-          <div className="mt-5 divide-y divide-periwinkle-100 dark:divide-white/[0.08]">
+          <div className="mt-5 divide-y divide-periwinkle-100 dark:divide-[#41405C]">
             <div className="flex flex-wrap items-center justify-between gap-3 py-3.5">
               <div>
-                <p className="text-sm font-medium text-ink-900 dark:text-slate-100">
+                <p className="text-sm font-medium text-ink-900 dark:text-[#F5F3FF]">
                   Email and password
                 </p>
-                <p className="text-xs text-ink-600 dark:text-slate-400">{currentUser.email}</p>
+                <p className="text-xs text-ink-600 dark:text-[#A5A1BE]">{currentUser.email}</p>
               </div>
-              <span className="rounded-full bg-[#DDF3EC] px-3 py-1 text-xs font-medium text-emerald-900 dark:bg-emerald-950/70 dark:text-emerald-300">
+              <span className="rounded-full bg-[#DDF3EC] px-3 py-1 text-xs font-medium text-emerald-900 dark:bg-[#382D46] dark:text-[#D6B8F4]">
                 {currentUser.has_password === false ? 'Not set' : 'Set up'}
               </span>
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-3 py-3.5">
               <div>
-                <p className="text-sm font-medium text-ink-900 dark:text-slate-100">ChatGPT</p>
-                <p className="text-xs text-ink-600 dark:text-slate-400">
+                <p className="text-sm font-medium text-ink-900 dark:text-[#F5F3FF]">ChatGPT</p>
+                <p className="text-xs text-ink-600 dark:text-[#A5A1BE]">
                   {currentUser.chatgpt_linked
                     ? currentUser.chatgpt_email
                       ? `Linked (${currentUser.chatgpt_email})`
@@ -659,7 +659,7 @@ function SettingsContent({ user }: { user: PublicUser }) {
                 </p>
                 {currentUser.chatgpt_linked &&
                   currentUser.has_password === false && (
-                    <p className="mt-1 text-xs font-medium text-rose-700 dark:text-rose-300">
+                    <p className="mt-1 text-xs font-medium text-rose-700 dark:text-[#F3B2A6]">
                       You cannot remove your only way to sign in.
                     </p>
                   )}
@@ -672,14 +672,14 @@ function SettingsContent({ user }: { user: PublicUser }) {
                     disconnectingChatGpt || currentUser.has_password === false
                   }
                   onClick={() => void handleDisconnectChatGpt()}
-                  className="rounded-full bg-[#FDEAE4] px-4 py-2 text-xs font-medium text-ink-900 transition hover:bg-[#F7B5A5]/60 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-rose-950/60 dark:text-rose-200 dark:hover:bg-rose-900/60"
+                  className="rounded-full bg-[#FDEAE4] px-4 py-2 text-xs font-medium text-ink-900 transition hover:bg-[#F7B5A5]/60 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-[#302B43] dark:text-[#F3B2A6] dark:hover:bg-[#382D46]"
                 >
                   Unlink
                 </button>
               ) : (
                 <a
                   href="/api/auth/chatgpt/start?purpose=link"
-                  className="rounded-full bg-[#E5E8FA] px-4 py-2 text-xs font-medium text-[#4E54C8] transition hover:bg-[#DCE1FA] dark:bg-slate-800 dark:text-indigo-300 dark:hover:bg-slate-700"
+                  className="rounded-full bg-[#E5E8FA] px-4 py-2 text-xs font-medium text-[#4E54C8] transition hover:bg-[#DCE1FA] dark:bg-[#292840] dark:text-[#9995F5] dark:hover:bg-[#34324E]"
                 >
                   Link
                 </a>
@@ -690,7 +690,7 @@ function SettingsContent({ user }: { user: PublicUser }) {
           {signInStatusMessage && (
             <p
               role="status"
-              className="mt-3 rounded-2xl bg-[#E5E8FA]/70 px-4 py-2 text-sm font-medium text-[#4E54C8] dark:bg-indigo-950/80 dark:text-indigo-300"
+              className="mt-3 rounded-2xl bg-[#E5E8FA]/70 px-4 py-2 text-sm font-medium text-[#4E54C8] dark:bg-[#34324E] dark:text-[#9995F5]"
             >
               {signInStatusMessage}
             </p>
@@ -698,7 +698,7 @@ function SettingsContent({ user }: { user: PublicUser }) {
           {signInErrorMessage && (
             <p
               role="alert"
-              className="mt-3 rounded-2xl bg-[#FDEAE4] px-4 py-2 text-sm font-medium text-rose-700 dark:bg-rose-950/60 dark:text-rose-200"
+              className="mt-3 rounded-2xl bg-[#FDEAE4] px-4 py-2 text-sm font-medium text-rose-700 dark:bg-[#302B43] dark:text-[#F3B2A6]"
             >
               {signInErrorMessage}
             </p>
@@ -712,21 +712,21 @@ function SettingsContent({ user }: { user: PublicUser }) {
         >
           <h2
             id="ai-for-chat-heading"
-            className="text-lg font-semibold text-ink-900 dark:text-slate-100"
+            className="text-lg font-semibold text-ink-900 dark:text-[#F5F3FF]"
           >
             AI for the chat
           </h2>
-          <p className="mt-1 text-sm text-ink-600 dark:text-slate-400">
+          <p className="mt-1 text-sm text-ink-600 dark:text-[#A5A1BE]">
             Choose how Ask your shelf connects to OpenAI.
           </p>
 
           {/* Option 1: ChatGPT plan */}
-          <div className="mt-5 flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-[#E5E8FA]/40 p-4 dark:border dark:border-white/[0.10] dark:bg-white/[0.04]">
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-[#E5E8FA]/40 p-4 dark:border dark:border-[#41405C] dark:bg-[#201F37]">
             <div>
-              <p className="text-sm font-semibold text-ink-900 dark:text-slate-100">
+              <p className="text-sm font-semibold text-ink-900 dark:text-[#F5F3FF]">
                 Use my ChatGPT plan
               </p>
-              <p className="mt-0.5 text-xs text-ink-600 dark:text-slate-400">
+              <p className="mt-0.5 text-xs text-ink-600 dark:text-[#A5A1BE]">
                 {aiSettings.chatgpt_connected
                   ? `Connected${aiSettings.chatgpt_email ? ` (${aiSettings.chatgpt_email})` : ''}`
                   : 'Connect your eligible ChatGPT subscription for chat.'}
@@ -737,14 +737,14 @@ function SettingsContent({ user }: { user: PublicUser }) {
                 type="button"
                 disabled={disconnectingChatGpt}
                 onClick={() => void handleDisconnectChatGpt('plan_only')}
-                className="rounded-full bg-white px-4 py-2 text-xs font-medium text-ink-900 shadow-xs transition hover:bg-white/80 disabled:opacity-60 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                className="rounded-full bg-white px-4 py-2 text-xs font-medium text-ink-900 shadow-xs transition hover:bg-white/80 disabled:opacity-60 dark:bg-[#292840] dark:text-[#F5F3FF] dark:hover:bg-[#34324E]"
               >
                 Disconnect
               </button>
             ) : (
               <a
                 href="/api/auth/chatgpt/start?purpose=plan_usage"
-                className="rounded-full bg-[#4E54C8] px-4 py-2 text-xs font-medium text-white shadow-xs transition hover:bg-[#3F44B0] dark:bg-indigo-500 dark:hover:bg-indigo-400"
+                className="rounded-full bg-[#4E54C8] px-4 py-2 text-xs font-medium text-white shadow-xs transition hover:bg-[#3F44B0] dark:bg-[#9995F5] dark:text-[#17172A] dark:hover:bg-[#A9A5FA]"
               >
                 Connect
               </a>
@@ -752,25 +752,25 @@ function SettingsContent({ user }: { user: PublicUser }) {
           </div>
 
           {/* Option 2: OpenAI API key */}
-          <div className="mt-5 rounded-2xl border border-periwinkle-100 p-4 dark:border-white/[0.10]">
-            <p className="text-sm font-semibold text-ink-900 dark:text-slate-100">
+          <div className="mt-5 rounded-2xl border border-periwinkle-100 p-4 dark:border-[#41405C]">
+            <p className="text-sm font-semibold text-ink-900 dark:text-[#F5F3FF]">
               Or use my OpenAI API key
             </p>
-            <p className="mt-1 text-xs text-ink-600 dark:text-slate-400">
+            <p className="mt-1 text-xs text-ink-600 dark:text-[#A5A1BE]">
               Keys are stored encrypted and only the last four characters are
               shown.
             </p>
 
             {aiSettings.has_api_key && aiSettings.api_key_last4 ? (
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[#E5E8FA]/35 px-4 py-3 dark:border dark:border-white/[0.10] dark:bg-white/[0.04]">
-                <span className="font-mono text-sm font-medium text-ink-900 dark:text-slate-100">
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[#E5E8FA]/35 px-4 py-3 dark:border dark:border-[#41405C] dark:bg-[#201F37]">
+                <span className="font-mono text-sm font-medium text-ink-900 dark:text-[#F5F3FF]">
                   ••••{aiSettings.api_key_last4}
                 </span>
                 <button
                   type="button"
                   disabled={savingApiKey}
                   onClick={() => void handleRemoveApiKey()}
-                  className="rounded-full bg-[#FDEAE4] px-4 py-1.5 text-xs font-medium text-ink-900 transition hover:bg-[#F7B5A5]/60 disabled:opacity-60 dark:bg-rose-950/60 dark:text-rose-200 dark:hover:bg-rose-900/60"
+                  className="rounded-full bg-[#FDEAE4] px-4 py-1.5 text-xs font-medium text-ink-900 transition hover:bg-[#F7B5A5]/60 disabled:opacity-60 dark:bg-[#302B43] dark:text-[#F3B2A6] dark:hover:bg-[#382D46]"
                 >
                   Remove key
                 </button>
@@ -786,12 +786,12 @@ function SettingsContent({ user }: { user: PublicUser }) {
                   value={apiKeyInput}
                   onChange={(e) => setApiKeyInput(e.target.value)}
                   placeholder="sk-... or AIza..."
-                  className="min-w-0 flex-1 rounded-2xl border border-periwinkle-200 bg-[#E5E8FA]/35 px-4 py-2.5 text-sm text-ink-900 focus:border-[#4E54C8] focus:bg-white focus:outline-none dark:border-white/[0.12] dark:bg-white/[0.05] dark:text-white dark:placeholder:text-white/40 dark:focus:border-indigo-300/60"
+                  className="min-w-0 flex-1 rounded-2xl border border-periwinkle-200 bg-[#E5E8FA]/35 px-4 py-2.5 text-sm text-ink-900 focus:border-[#4E54C8] focus:bg-white focus:outline-none dark:border-[#41405C] dark:bg-[#292840] dark:text-white dark:placeholder:text-[#A5A1BE] dark:focus:border-[#9995F5]"
                 />
                 <button
                   type="submit"
                   disabled={savingApiKey}
-                  className="rounded-full bg-[#4E54C8] px-5 py-2.5 text-sm font-medium text-white shadow-xs transition hover:bg-[#3F44B0] disabled:opacity-60 dark:bg-indigo-500 dark:hover:bg-indigo-400"
+                  className="rounded-full bg-[#4E54C8] px-5 py-2.5 text-sm font-medium text-white shadow-xs transition hover:bg-[#3F44B0] disabled:opacity-60 dark:bg-[#9995F5] dark:text-[#17172A] dark:hover:bg-[#A9A5FA]"
                 >
                   {savingApiKey ? 'Saving...' : 'Add key'}
                 </button>
@@ -802,7 +802,7 @@ function SettingsContent({ user }: { user: PublicUser }) {
           {aiStatusMessage && (
             <p
               role="status"
-              className="mt-3 rounded-2xl bg-[#E5E8FA]/70 px-4 py-2 text-sm font-medium text-[#4E54C8] dark:bg-indigo-950/80 dark:text-indigo-300"
+              className="mt-3 rounded-2xl bg-[#E5E8FA]/70 px-4 py-2 text-sm font-medium text-[#4E54C8] dark:bg-[#34324E] dark:text-[#9995F5]"
             >
               {aiStatusMessage}
             </p>
@@ -810,7 +810,7 @@ function SettingsContent({ user }: { user: PublicUser }) {
           {aiErrorMessage && (
             <p
               role="alert"
-              className="mt-3 rounded-2xl bg-[#FDEAE4] px-4 py-2 text-sm font-medium text-rose-700 dark:bg-rose-950/60 dark:text-rose-200"
+              className="mt-3 rounded-2xl bg-[#FDEAE4] px-4 py-2 text-sm font-medium text-rose-700 dark:bg-[#302B43] dark:text-[#F3B2A6]"
             >
               {aiErrorMessage}
             </p>
@@ -824,12 +824,12 @@ function SettingsContent({ user }: { user: PublicUser }) {
         >
           <h2
             id="goal-settings-heading"
-            className="text-lg font-semibold text-ink-900 dark:text-slate-100"
+            className="text-lg font-semibold text-ink-900 dark:text-[#F5F3FF]"
           >
             {currentYear} Reading Goal
           </h2>
           {goal && (
-            <p className="mt-1 text-sm text-ink-600 dark:text-slate-400">
+            <p className="mt-1 text-sm text-ink-600 dark:text-[#A5A1BE]">
               {goal.finished_count} of {goal.target_books} books finished.{' '}
               {goal.status_message}
             </p>
@@ -842,7 +842,7 @@ function SettingsContent({ user }: { user: PublicUser }) {
             <div>
               <label
                 htmlFor="settings-reading-goal"
-                className="block text-xs font-medium text-ink-900 dark:text-slate-200"
+                className="block text-xs font-medium text-ink-900 dark:text-[#F5F3FF]"
               >
                 Books to finish in {currentYear}
               </label>
@@ -853,7 +853,7 @@ function SettingsContent({ user }: { user: PublicUser }) {
                 max={1000}
                 value={goalTarget}
                 onChange={(e) => setGoalTarget(e.target.value)}
-                className="mt-1.5 w-28 rounded-full border border-periwinkle-200 bg-white px-4 py-2 text-sm font-semibold text-ink-900 focus:border-[#4E54C8] focus:outline-none dark:border-white/[0.12] dark:bg-white/[0.05] dark:text-white"
+                className="mt-1.5 w-28 rounded-full border border-periwinkle-200 bg-white px-4 py-2 text-sm font-semibold text-ink-900 focus:border-[#4E54C8] focus:outline-none dark:border-[#41405C] dark:bg-[#292840] dark:text-white"
               />
             </div>
 
@@ -869,13 +869,13 @@ function SettingsContent({ user }: { user: PublicUser }) {
           {goalStatus && (
             <p
               role="status"
-              className="mt-3 text-sm font-medium text-[#4E54C8] dark:text-indigo-300"
+              className="mt-3 text-sm font-medium text-[#4E54C8] dark:text-[#9995F5]"
             >
               {goalStatus}
             </p>
           )}
           {goalError && (
-            <p role="alert" className="mt-3 text-sm font-medium text-rose-700 dark:text-rose-300">
+            <p role="alert" className="mt-3 text-sm font-medium text-rose-700 dark:text-[#F3B2A6]">
               {goalError}
             </p>
           )}
@@ -890,11 +890,11 @@ function SettingsContent({ user }: { user: PublicUser }) {
             <div>
               <h2
                 id="public-share-heading"
-                className="text-lg font-semibold text-ink-900 dark:text-slate-100"
+                className="text-lg font-semibold text-ink-900 dark:text-[#F5F3FF]"
               >
                 Public shelf link
               </h2>
-              <p className="mt-1 text-sm text-ink-600 dark:text-slate-400">
+              <p className="mt-1 text-sm text-ink-600 dark:text-[#A5A1BE]">
                 Share a read-only view of your shelf with friends using a private link.
               </p>
             </div>
@@ -907,7 +907,7 @@ function SettingsContent({ user }: { user: PublicUser }) {
               disabled={updatingShare}
               onClick={() => void handleToggleShare()}
               className={`relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-[#4E54C8]/30 disabled:opacity-60 ${
-                shareEnabled ? 'bg-[#4E54C8] dark:bg-indigo-500' : 'bg-periwinkle-200 dark:bg-slate-700'
+                shareEnabled ? 'bg-[#4E54C8] dark:bg-[#9995F5] dark:text-[#17172A]' : 'bg-periwinkle-200 dark:bg-[#34324E]'
               }`}
             >
               <span
@@ -931,12 +931,12 @@ function SettingsContent({ user }: { user: PublicUser }) {
                       : `/s/${shareToken}`
                   }
                   onFocus={(e) => e.currentTarget.select()}
-                  className="min-w-0 flex-1 rounded-2xl border border-periwinkle-200 bg-[#E5E8FA]/25 px-4 py-2.5 text-sm text-ink-900 focus:border-[#4E54C8] focus:outline-none dark:border-white/[0.12] dark:bg-white/[0.05] dark:text-white"
+                  className="min-w-0 flex-1 rounded-2xl border border-periwinkle-200 bg-[#E5E8FA]/25 px-4 py-2.5 text-sm text-ink-900 focus:border-[#4E54C8] focus:outline-none dark:border-[#41405C] dark:bg-[#292840] dark:text-white"
                 />
                 <button
                   type="button"
                   onClick={() => void handleCopyShareLink()}
-                  className="rounded-full bg-[#4E54C8] px-5 py-2.5 text-sm font-medium text-white shadow-xs transition hover:bg-[#3F44B0] dark:bg-indigo-500 dark:hover:bg-indigo-400"
+                  className="rounded-full bg-[#4E54C8] px-5 py-2.5 text-sm font-medium text-white shadow-xs transition hover:bg-[#3F44B0] dark:bg-[#9995F5] dark:text-[#17172A] dark:hover:bg-[#A9A5FA]"
                 >
                   {shareCopied ? 'Copied!' : 'Copy link'}
                 </button>
@@ -944,18 +944,18 @@ function SettingsContent({ user }: { user: PublicUser }) {
                   type="button"
                   disabled={updatingShare}
                   onClick={() => void handleRegenerateShare()}
-                  className="rounded-full bg-[#FDEAE4] px-4 py-2.5 text-sm font-medium text-ink-900 transition hover:bg-[#F7B5A5]/60 disabled:opacity-60 dark:bg-slate-700 dark:text-slate-100 dark:hover:bg-slate-600"
+                  className="rounded-full bg-[#FDEAE4] px-4 py-2.5 text-sm font-medium text-ink-900 transition hover:bg-[#F7B5A5]/60 disabled:opacity-60 dark:bg-[#34324E] dark:text-[#F5F3FF] dark:hover:bg-[#41405C]"
                 >
                   New link
                 </button>
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-ink-600 dark:text-slate-400">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-ink-600 dark:text-[#A5A1BE]">
                 <Link
                   href={`/s/${shareToken}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="font-medium text-[#4E54C8] hover:underline dark:text-indigo-300"
+                  className="font-medium text-[#4E54C8] hover:underline dark:text-[#9995F5]"
                 >
                   Preview the public page
                 </Link>
@@ -964,17 +964,17 @@ function SettingsContent({ user }: { user: PublicUser }) {
             </div>
           )}
 
-          <p className="mt-5 rounded-2xl bg-[#E5E8FA]/45 px-4 py-3 text-xs leading-relaxed text-ink-700 dark:border dark:border-white/[0.08] dark:bg-white/[0.04] dark:text-white/70">
-            <span className="font-semibold text-ink-900 dark:text-slate-100">Shown:</span> covers,
+          <p className="mt-5 rounded-2xl bg-[#E5E8FA]/45 px-4 py-3 text-xs leading-relaxed text-ink-700 dark:border dark:border-[#41405C] dark:bg-[#201F37] dark:text-[#C6C2D9]">
+            <span className="font-semibold text-ink-900 dark:text-[#F5F3FF]">Shown:</span> covers,
             titles, authors and status.{' '}
-            <span className="font-semibold text-ink-900 dark:text-slate-100">Never shown:</span>{' '}
+            <span className="font-semibold text-ink-900 dark:text-[#F5F3FF]">Never shown:</span>{' '}
             your notes, your email, your account.
           </p>
 
           {shareStatus && (
             <p
               role="status"
-              className="mt-3 rounded-2xl bg-[#E5E8FA]/70 px-4 py-2 text-sm font-medium text-[#4E54C8] dark:bg-indigo-950/80 dark:text-indigo-300"
+              className="mt-3 rounded-2xl bg-[#E5E8FA]/70 px-4 py-2 text-sm font-medium text-[#4E54C8] dark:bg-[#34324E] dark:text-[#9995F5]"
             >
               {shareStatus}
             </p>
@@ -982,7 +982,7 @@ function SettingsContent({ user }: { user: PublicUser }) {
           {shareError && (
             <p
               role="alert"
-              className="mt-3 rounded-2xl bg-[#FDEAE4] px-4 py-2 text-sm font-medium text-rose-700 dark:bg-rose-950/60 dark:text-rose-200"
+              className="mt-3 rounded-2xl bg-[#FDEAE4] px-4 py-2 text-sm font-medium text-rose-700 dark:bg-[#302B43] dark:text-[#F3B2A6]"
             >
               {shareError}
             </p>
@@ -996,14 +996,14 @@ function SettingsContent({ user }: { user: PublicUser }) {
         >
           <h2
             id="import-export-heading"
-            className="text-lg font-semibold text-ink-900 dark:text-slate-100"
+            className="text-lg font-semibold text-ink-900 dark:text-[#F5F3FF]"
           >
             Import and export
           </h2>
-          <p className="mt-1 text-sm text-ink-600 dark:text-slate-400">
+          <p className="mt-1 text-sm text-ink-600 dark:text-[#A5A1BE]">
             Download a backup of your shelf or import books from a CSV file.
             Duplicate books are skipped by matching{' '}
-            <span className="font-medium text-ink-900 dark:text-slate-200">title and author</span>.
+            <span className="font-medium text-ink-900 dark:text-[#F5F3FF]">title and author</span>.
           </p>
 
           <div className="mt-6 grid gap-6 md:grid-cols-[200px_1fr] md:items-start">
@@ -1011,11 +1011,11 @@ function SettingsContent({ user }: { user: PublicUser }) {
               <a
                 href={booksApi.exportCsvUrl}
                 download="bookshelf-export.csv"
-                className="inline-flex w-full items-center justify-center rounded-full bg-[#4E54C8] px-5 py-2.5 text-sm font-medium text-white shadow-xs transition hover:bg-[#3F44B0] dark:bg-indigo-500 dark:hover:bg-indigo-400"
+                className="inline-flex w-full items-center justify-center rounded-full bg-[#4E54C8] px-5 py-2.5 text-sm font-medium text-white shadow-xs transition hover:bg-[#3F44B0] dark:bg-[#9995F5] dark:text-[#17172A] dark:hover:bg-[#A9A5FA]"
               >
                 Download CSV
               </a>
-              <p className="mt-2 text-xs text-ink-600 dark:text-slate-400">
+              <p className="mt-2 text-xs text-ink-600 dark:text-[#A5A1BE]">
                 Exports all your books, dates, ratings, and notes.
               </p>
             </div>
@@ -1047,11 +1047,11 @@ function SettingsContent({ user }: { user: PublicUser }) {
                 }}
                 className={`cursor-pointer rounded-3xl border-2 border-dashed p-6 text-center transition ${
                   dragActive
-                    ? 'border-[#4E54C8] bg-[#E5E8FA]/60 dark:border-indigo-300/60 dark:bg-white/[0.10]'
-                    : 'border-[#98A2EA] bg-[#E5E8FA]/25 hover:bg-[#E5E8FA]/45 dark:border-white/15 dark:bg-white/[0.03] dark:hover:bg-white/[0.06]'
+                    ? 'border-[#4E54C8] bg-[#E5E8FA]/60 dark:border-[#9995F5] dark:bg-[#34324E]'
+                    : 'border-[#98A2EA] bg-[#E5E8FA]/25 hover:bg-[#E5E8FA]/45 dark:border-[#41405C] dark:bg-[#201F37] dark:hover:bg-[#34324E]'
                 }`}
               >
-                <p className="text-sm font-medium text-ink-900 dark:text-slate-200">
+                <p className="text-sm font-medium text-ink-900 dark:text-[#F5F3FF]">
                   {importingCsv
                     ? 'Importing CSV...'
                     : 'Choose a CSV file, or drop it here — Goodreads exports work. Up to 2 MB'}
@@ -1061,7 +1061,7 @@ function SettingsContent({ user }: { user: PublicUser }) {
               {importError && (
                 <p
                   role="alert"
-                  className="mt-3 rounded-2xl bg-[#FDEAE4] px-4 py-2.5 text-sm font-medium text-rose-700 dark:bg-rose-950/60 dark:text-rose-200"
+                  className="mt-3 rounded-2xl bg-[#FDEAE4] px-4 py-2.5 text-sm font-medium text-rose-700 dark:bg-[#302B43] dark:text-[#F3B2A6]"
                 >
                   {importError}
                 </p>
@@ -1070,9 +1070,9 @@ function SettingsContent({ user }: { user: PublicUser }) {
               {importSummary && (
                 <div
                   role="status"
-                  className="mt-4 rounded-2xl bg-[#E5E8FA]/50 p-4 text-sm text-ink-900 dark:bg-slate-900/80 dark:text-slate-100"
+                  className="mt-4 rounded-2xl bg-[#E5E8FA]/50 p-4 text-sm text-ink-900 dark:bg-[#201F37] dark:text-[#F5F3FF]"
                 >
-                  <p className="font-semibold text-[#4E54C8] dark:text-indigo-300">
+                  <p className="font-semibold text-[#4E54C8] dark:text-[#9995F5]">
                     Import complete: {importSummary.added} added,{' '}
                     {importSummary.duplicates} duplicates skipped
                     {importSummary.failed.length > 0
@@ -1081,7 +1081,7 @@ function SettingsContent({ user }: { user: PublicUser }) {
                     .
                   </p>
                   {importSummary.failed.length > 0 && (
-                    <ul className="mt-2 list-disc space-y-1 pl-5 text-xs text-rose-700 dark:text-rose-300">
+                    <ul className="mt-2 list-disc space-y-1 pl-5 text-xs text-rose-700 dark:text-[#F3B2A6]">
                       {importSummary.failed.map((item) => (
                         <li key={`${item.row}-${item.reason}`}>
                           Row {item.row}: {item.reason}
@@ -1098,12 +1098,12 @@ function SettingsContent({ user }: { user: PublicUser }) {
         {/* Leave Bookshelf */}
         <section
           aria-labelledby="leave-heading"
-          className="rounded-3xl bg-[#FDEAE4] p-6 sm:p-8 dark:border dark:border-rose-400/20 dark:bg-white/[0.05] dark:backdrop-blur-md"
+          className="rounded-3xl bg-[#FDEAE4] p-6 sm:p-8 dark:border dark:border-[#41405C] dark:bg-[#292840] dark:backdrop-blur-md"
         >
-          <h2 id="leave-heading" className="text-lg font-semibold text-ink-900 dark:text-slate-100">
+          <h2 id="leave-heading" className="text-lg font-semibold text-ink-900 dark:text-[#F5F3FF]">
             Leave Bookshelf
           </h2>
-          <p className="mt-1 text-sm text-ink-600 dark:text-slate-300">
+          <p className="mt-1 text-sm text-ink-600 dark:text-[#C6C2D9]">
             Sign out of your account or permanently delete your profile and all saved books.
           </p>
 
@@ -1112,7 +1112,7 @@ function SettingsContent({ user }: { user: PublicUser }) {
               type="button"
               disabled={loggingOut}
               onClick={() => void handleLogout()}
-              className="rounded-full bg-white px-5 py-2.5 text-sm font-medium text-ink-900 shadow-xs transition hover:bg-white/90 disabled:opacity-60 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
+              className="rounded-full bg-white px-5 py-2.5 text-sm font-medium text-ink-900 shadow-xs transition hover:bg-white/90 disabled:opacity-60 dark:bg-[#292840] dark:text-[#F5F3FF] dark:hover:bg-[#34324E]"
             >
               {loggingOut ? 'Logging out...' : 'Log out'}
             </button>
@@ -1151,11 +1151,11 @@ function SettingsContent({ user }: { user: PublicUser }) {
           >
             <h2
               id="delete-account-title"
-              className="text-xl font-semibold text-ink-900 dark:text-slate-100"
+              className="text-xl font-semibold text-ink-900 dark:text-[#F5F3FF]"
             >
               Delete your account
             </h2>
-            <p className="mt-2 text-sm leading-relaxed text-ink-600 dark:text-slate-400">
+            <p className="mt-2 text-sm leading-relaxed text-ink-600 dark:text-[#A5A1BE]">
               This will permanently remove your account, books, collections, tags, quotes, and reading goals. This action cannot be undone.
             </p>
 
@@ -1167,7 +1167,7 @@ function SettingsContent({ user }: { user: PublicUser }) {
               <div>
                 <label
                   htmlFor="delete-confirm-text"
-                  className="block text-sm font-medium text-ink-900 dark:text-slate-200"
+                  className="block text-sm font-medium text-ink-900 dark:text-[#F5F3FF]"
                 >
                   Type <span className="font-semibold">DELETE</span> to confirm
                 </label>
@@ -1177,14 +1177,14 @@ function SettingsContent({ user }: { user: PublicUser }) {
                   value={deleteConfirmation}
                   onChange={(e) => setDeleteConfirmation(e.target.value)}
                   placeholder="DELETE"
-                  className="mt-1.5 w-full rounded-2xl border border-periwinkle-200 bg-[#E5E8FA]/35 px-4 py-2.5 text-sm text-ink-900 focus:border-rose-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                  className="mt-1.5 w-full rounded-2xl border border-periwinkle-200 bg-[#E5E8FA]/35 px-4 py-2.5 text-sm text-ink-900 focus:border-rose-500 focus:bg-white focus:outline-none dark:border-[#41405C] dark:bg-[#292840] dark:text-[#F5F3FF]"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="delete-confirm-password"
-                  className="block text-sm font-medium text-ink-900 dark:text-slate-200"
+                  className="block text-sm font-medium text-ink-900 dark:text-[#F5F3FF]"
                 >
                   Current password
                 </label>
@@ -1194,14 +1194,14 @@ function SettingsContent({ user }: { user: PublicUser }) {
                   value={deletePassword}
                   onChange={(e) => setDeletePassword(e.target.value)}
                   placeholder="Enter your password"
-                  className="mt-1.5 w-full rounded-2xl border border-periwinkle-200 bg-[#E5E8FA]/35 px-4 py-2.5 text-sm text-ink-900 focus:border-rose-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                  className="mt-1.5 w-full rounded-2xl border border-periwinkle-200 bg-[#E5E8FA]/35 px-4 py-2.5 text-sm text-ink-900 focus:border-rose-500 focus:bg-white focus:outline-none dark:border-[#41405C] dark:bg-[#292840] dark:text-[#F5F3FF]"
                 />
               </div>
 
               {deleteError && (
                 <p
                   role="alert"
-                  className="rounded-2xl bg-[#FDEAE4] px-4 py-2.5 text-sm font-medium text-rose-700 dark:bg-rose-950/60 dark:text-rose-200"
+                  className="rounded-2xl bg-[#FDEAE4] px-4 py-2.5 text-sm font-medium text-rose-700 dark:bg-[#302B43] dark:text-[#F3B2A6]"
                 >
                   {deleteError}
                 </p>
@@ -1219,7 +1219,7 @@ function SettingsContent({ user }: { user: PublicUser }) {
                   type="button"
                   disabled={deletingAccount}
                   onClick={() => setDeleteModalOpen(false)}
-                  className="rounded-full bg-[#E5E8FA]/70 px-5 py-2.5 text-sm font-medium text-ink-900 hover:bg-[#E5E8FA] dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                  className="rounded-full bg-[#E5E8FA]/70 px-5 py-2.5 text-sm font-medium text-ink-900 hover:bg-[#E5E8FA] dark:bg-[#292840] dark:text-[#F5F3FF] dark:hover:bg-[#34324E]"
                 >
                   Cancel
                 </button>

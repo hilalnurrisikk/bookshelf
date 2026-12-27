@@ -111,7 +111,7 @@ function DashboardContent({ user }: { user: PublicUser }) {
         {!loading && error && (
           <div
             role="alert"
-            className="rounded-3xl bg-[#FDEAE4] p-6 text-sm font-medium text-ink-900 dark:bg-rose-950/60 dark:text-rose-200"
+            className="rounded-3xl bg-[#FDEAE4] p-6 text-sm font-medium text-ink-900 dark:bg-[#302B43] dark:text-[#F3B2A6]"
           >
             {error}
           </div>
@@ -160,7 +160,7 @@ function DashboardContent({ user }: { user: PublicUser }) {
                 <p className="text-xs font-medium uppercase tracking-wide text-ink-900/70 dark:text-[#C6C2D9]">
                   Total books
                 </p>
-                <p className="mt-2 text-3xl font-semibold text-ink-900 dark:text-[#F5F3FF]">
+                <p className="mt-2 text-3xl font-semibold tabular-nums text-ink-900 dark:text-[#F5F3FF]">
                   {stats.totalCount}
                 </p>
               </div>
@@ -168,7 +168,7 @@ function DashboardContent({ user }: { user: PublicUser }) {
                 <p className="text-xs font-medium uppercase tracking-wide text-ink-900/75 dark:text-[#C6C2D9]">
                   Reading now
                 </p>
-                <p className="mt-2 text-3xl font-semibold text-ink-900 dark:text-[#F3B2A6]">
+                <p className="mt-2 text-3xl font-semibold tabular-nums text-ink-900 dark:text-[#F3B2A6]">
                   {stats.readingCount}
                 </p>
               </div>
@@ -247,7 +247,7 @@ function DashboardContent({ user }: { user: PublicUser }) {
 
                     return (
                       <>
-                        <p className="mt-2 text-2xl font-semibold text-ink-900 dark:text-[#D6B8F4]">
+                        <p className="mt-2 text-2xl font-semibold tabular-nums text-ink-900 dark:text-[#D6B8F4]">
                           {finished} of {target} books
                         </p>
                         <div className="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-white/80 dark:bg-[#41405C]">
@@ -310,7 +310,7 @@ function DashboardContent({ user }: { user: PublicUser }) {
                               style={{ width: `${pct}%` }}
                             />
                           </div>
-                          <p className="mt-1 text-[11px] font-medium text-ink-600 dark:text-[#918DAA]">
+                          <p className="mt-1 text-[11px] font-medium text-ink-600 dark:text-[#A5A1BE]">
                             Page {book.current_page} of {book.page_count}
                           </p>
                         </div>

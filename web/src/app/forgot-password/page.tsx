@@ -42,7 +42,7 @@ export default function ForgotPasswordPage() {
     <main className="relative flex min-h-screen items-center justify-center bg-gradient-to-br from-periwinkle-50 via-white to-peach-50 px-4 py-10 dark:from-[#17172A] dark:via-[#17172A] dark:to-[#17172A]">
       <section className="relative z-10 w-full max-w-md rounded-3xl border border-periwinkle-100 bg-white p-8 shadow-sm sm:p-10 dark:border-[#41405C] dark:bg-[#201F37]">
         <div className="flex items-center gap-2.5">
-          <span className="flex h-9 w-9 items-center justify-center rounded-2xl bg-periwinkle-50 text-periwinkle-500 dark:bg-indigo-950/80 dark:text-indigo-300">
+          <span className="flex h-9 w-9 items-center justify-center rounded-2xl bg-periwinkle-50 text-periwinkle-500 dark:bg-[#34324E] dark:text-[#9995F5]">
             <svg
               viewBox="0 0 24 24"
               fill="none"
@@ -55,13 +55,13 @@ export default function ForgotPasswordPage() {
               <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
             </svg>
           </span>
-          <span className="text-lg font-semibold text-ink-900 dark:text-slate-100">Bookshelf</span>
+          <span className="text-lg font-semibold text-ink-900 dark:text-[#F5F3FF]">Bookshelf</span>
         </div>
 
-        <h1 className="mt-6 text-2xl font-semibold tracking-tight text-ink-900 dark:text-slate-100">
+        <h1 className="mt-6 text-2xl font-semibold tracking-tight text-ink-900 dark:text-[#F5F3FF]">
           Forgot password
         </h1>
-        <p className="mt-2 text-sm text-ink-600 dark:text-slate-400">
+        <p className="mt-2 text-sm text-ink-600 dark:text-[#A5A1BE]">
           Enter the email address associated with your account and we&apos;ll send
           you a password reset link.
         </p>
@@ -70,7 +70,7 @@ export default function ForgotPasswordPage() {
           <div>
             <label
               htmlFor="forgot-email"
-              className="block text-sm font-medium text-ink-900 dark:text-slate-200"
+              className="block text-sm font-medium text-ink-900 dark:text-[#F5F3FF]"
             >
               Email
             </label>
@@ -82,7 +82,7 @@ export default function ForgotPasswordPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@example.com"
-              className="mt-1.5 w-full rounded-2xl border border-periwinkle-200 bg-periwinkle-50/40 px-4 py-3 text-sm text-ink-900 placeholder:text-ink-600/60 focus:border-periwinkle-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-periwinkle-200 dark:border-[#41405C] dark:bg-[#292840] dark:text-[#F5F3FF] dark:placeholder:text-[#918DAA] dark:focus:border-[#9995F5]"
+              className="mt-1.5 w-full rounded-2xl border border-periwinkle-200 bg-periwinkle-50/40 px-4 py-3 text-sm text-ink-900 placeholder:text-ink-600/60 focus:border-periwinkle-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-periwinkle-200 dark:border-[#41405C] dark:bg-[#292840] dark:text-[#F5F3FF] dark:placeholder:text-[#A5A1BE] dark:focus:border-[#9995F5]"
             />
           </div>
 
@@ -97,7 +97,7 @@ export default function ForgotPasswordPage() {
           {statusMessage && (
             <p
               role="status"
-              className="rounded-2xl bg-[#E5E8FA]/70 px-4 py-3 text-sm font-medium text-[#4E54C8] dark:bg-indigo-950/80 dark:text-indigo-300"
+              className="rounded-2xl bg-[#E5E8FA]/70 px-4 py-3 text-sm font-medium text-[#4E54C8] dark:bg-[#34324E] dark:text-[#9995F5]"
             >
               {statusMessage}
             </p>
@@ -106,17 +106,17 @@ export default function ForgotPasswordPage() {
           {error && (
             <p
               role="alert"
-              className="rounded-2xl bg-[#FDEAE4] px-4 py-3 text-sm font-medium text-rose-700 dark:bg-rose-950/60 dark:text-rose-200"
+              className="rounded-2xl bg-[#FDEAE4] px-4 py-3 text-sm font-medium text-rose-700 dark:bg-[#302B43] dark:text-[#F3B2A6]"
             >
               {error}
             </p>
           )}
         </form>
 
-        <p className="mt-6 text-center text-sm text-ink-600 dark:text-slate-400">
+        <p className="mt-6 text-center text-sm text-ink-600 dark:text-[#A5A1BE]">
           <Link
             href="/login"
-            className="font-semibold text-periwinkle-500 hover:text-periwinkle-600 dark:text-indigo-400 dark:hover:text-indigo-300"
+            className="font-semibold text-periwinkle-500 hover:text-periwinkle-600 dark:text-[#9995F5] dark:hover:text-[#D6B8F4]"
           >
             Back to log in
           </Link>

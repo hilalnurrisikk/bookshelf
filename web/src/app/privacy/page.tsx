@@ -39,7 +39,7 @@ export default function PrivacyPolicyPage() {
                 Privacy Policy
               </h1>
               <div className="mt-2.5 h-1 w-14 rounded-full bg-[#4E54C8] dark:bg-[#9995F5]" />
-              <p className="pt-2 text-sm text-ink-600 dark:text-[#918DAA]">
+              <p className="pt-2 text-sm text-ink-600 dark:text-[#A5A1BE]">
                 Last updated: December 26, 2026
               </p>
             </div>
@@ -55,7 +55,7 @@ export default function PrivacyPolicyPage() {
                     href="https://bookshelf-theta-ten.vercel.app"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="font-medium text-[#4E54C8] underline hover:text-[#3F44B0] dark:text-[#9995F5] dark:hover:text-indigo-200"
+                    className="font-medium text-[#4E54C8] underline hover:text-[#3F44B0] dark:text-[#9995F5] dark:hover:text-[#D6B8F4]"
                   >
                     https://bookshelf-theta-ten.vercel.app
                   </a>
@@ -219,7 +219,7 @@ export default function PrivacyPolicyPage() {
                   to request assistance with your data, please email{' '}
                   <a
                     href="mailto:hilalnurrisik@gmail.com"
-                    className="font-medium text-[#4E54C8] underline hover:text-[#3F44B0] dark:text-[#9995F5] dark:hover:text-indigo-200"
+                    className="font-medium text-[#4E54C8] underline hover:text-[#3F44B0] dark:text-[#9995F5] dark:hover:text-[#D6B8F4]"
                   >
                     hilalnurrisik@gmail.com
                   </a>

@@ -47,13 +47,13 @@ export function BookCover({
         fill="none"
         stroke="currentColor"
         strokeWidth="1.75"
-        className="h-7 w-7 text-[#4E54C8]/70 dark:text-indigo-300/80"
+        className="h-7 w-7 text-[#4E54C8]/70 dark:text-[#9995F5]/80"
         aria-hidden="true"
       >
         <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
         <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
       </svg>
-      <span className="mt-2 line-clamp-2 text-xs font-medium text-ink-600 dark:text-slate-300">
+      <span className="mt-2 line-clamp-2 text-xs font-medium text-ink-600 dark:text-[#C6C2D9]">
         {title}
       </span>
     </div>

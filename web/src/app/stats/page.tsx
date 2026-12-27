@@ -113,7 +113,7 @@ function StatsContent({ user }: { user: PublicUser }) {
             {[0, 1, 2, 3].map((i) => (
               <div
                 key={i}
-                className="h-28 animate-pulse rounded-3xl bg-[#E5E8FA]/50 dark:bg-white/[0.05]"
+                className="h-28 animate-pulse rounded-3xl bg-[#E5E8FA]/50 dark:bg-[#292840]"
               />
             ))}
           </div>
@@ -122,18 +122,18 @@ function StatsContent({ user }: { user: PublicUser }) {
         {!loading && error && (
           <div
             role="alert"
-            className="rounded-3xl bg-[#FDEAE4] p-6 text-sm font-medium text-rose-700 dark:bg-rose-950/60 dark:text-rose-200"
+            className="rounded-3xl bg-[#FDEAE4] p-6 text-sm font-medium text-rose-700 dark:bg-[#302B43] dark:text-[#F3B2A6]"
           >
             {error}
           </div>
         )}
 
         {!loading && !error && stats && stats.total_books === 0 && (
-          <section className="rounded-3xl border border-periwinkle-100 bg-[#E5E8FA]/40 p-10 text-center sm:p-14 dark:border-white/[0.12] dark:bg-white/[0.05] dark:backdrop-blur-md">
+          <section className="rounded-3xl border border-periwinkle-100 bg-[#E5E8FA]/40 p-10 text-center sm:p-14 dark:border-[#41405C] dark:bg-[#292840] dark:backdrop-blur-md">
             <h2 className="text-2xl font-semibold text-ink-900 dark:text-white">
               No reading stats yet
             </h2>
-            <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-ink-600 dark:text-white/60">
+            <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-ink-600 dark:text-[#A5A1BE]">
               Add books to your shelf and track your reading progress to see your monthly charts, pages read, and favourite authors here.
             </p>
             <div className="mt-6">
@@ -266,7 +266,7 @@ function StatsContent({ user }: { user: PublicUser }) {
                           style={{ height: `${heightPct}%` }}
                         />
                       </div>
-                      <span className="text-xs font-medium text-ink-600 dark:text-[#918DAA]">
+                      <span className="text-xs font-medium text-ink-600 dark:text-[#A5A1BE]">
                         {item.short}
                       </span>
                     </div>
@@ -345,7 +345,7 @@ function StatsContent({ user }: { user: PublicUser }) {
                 </h2>
 
                 {stats.top_authors.length === 0 ? (
-                  <p className="mt-4 text-sm text-ink-600 dark:text-[#918DAA]">
+                  <p className="mt-4 text-sm text-ink-600 dark:text-[#A5A1BE]">
                     No author data yet.
                   </p>
                 ) : (

@@ -82,11 +82,11 @@ export function BookQuotesPanel({
 
   return (
     <div role="tabpanel" aria-label="Favori Cümlelerim" className="space-y-4">
-      <div className="space-y-3 rounded-2xl bg-white/80 p-4 dark:bg-slate-900/80">
+      <div className="space-y-3 rounded-2xl bg-white/80 p-4 dark:bg-[#201F37]">
         <div>
           <label
             htmlFor="quote-content"
-            className="block text-xs font-semibold text-ink-900 dark:text-slate-200"
+            className="block text-xs font-semibold text-ink-900 dark:text-[#F5F3FF]"
           >
             Alıntı metni
           </label>
@@ -97,7 +97,7 @@ export function BookQuotesPanel({
             value={content}
             onChange={(e) => setContent(e.target.value)}
             placeholder="Kitaptan aklında kalan bir cümle..."
-            className="mt-1.5 w-full rounded-2xl border border-periwinkle-100 bg-white px-3.5 py-2.5 text-sm text-ink-900 placeholder:text-ink-600/60 focus:border-[#4E54C8] focus:outline-none focus:ring-2 focus:ring-[#4E54C8]/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400"
+            className="mt-1.5 w-full rounded-2xl border border-periwinkle-100 bg-white px-3.5 py-2.5 text-sm text-ink-900 placeholder:text-ink-600/60 focus:border-[#4E54C8] focus:outline-none focus:ring-2 focus:ring-[#4E54C8]/20 dark:border-[#41405C] dark:bg-[#292840] dark:text-[#F5F3FF] dark:placeholder:text-[#A5A1BE]"
           />
         </div>
 
@@ -105,7 +105,7 @@ export function BookQuotesPanel({
           <div className="w-28">
             <label
               htmlFor="quote-page"
-              className="block text-xs font-medium text-ink-600 dark:text-slate-400"
+              className="block text-xs font-medium text-ink-600 dark:text-[#A5A1BE]"
             >
               Sayfa
             </label>
@@ -116,7 +116,7 @@ export function BookQuotesPanel({
               value={pageNumber}
               onChange={(e) => setPageNumber(e.target.value)}
               placeholder="Örn. 42"
-              className="mt-1 w-full rounded-2xl border border-periwinkle-100 bg-white px-3 py-1.5 text-xs text-ink-900 placeholder:text-ink-600/60 focus:border-[#4E54C8] focus:outline-none focus:ring-2 focus:ring-[#4E54C8]/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400"
+              className="mt-1 w-full rounded-2xl border border-periwinkle-100 bg-white px-3 py-1.5 text-xs text-ink-900 placeholder:text-ink-600/60 focus:border-[#4E54C8] focus:outline-none focus:ring-2 focus:ring-[#4E54C8]/20 dark:border-[#41405C] dark:bg-[#292840] dark:text-[#F5F3FF] dark:placeholder:text-[#A5A1BE]"
             />
           </div>
 
@@ -124,7 +124,7 @@ export function BookQuotesPanel({
             type="button"
             disabled={submitting}
             onClick={() => void handleAddQuote()}
-            className="rounded-full bg-[#4E54C8] px-5 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-[#3F44B0] disabled:opacity-60 dark:bg-indigo-500 dark:hover:bg-indigo-400"
+            className="rounded-full bg-[#4E54C8] px-5 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-[#3F44B0] disabled:opacity-60 dark:bg-[#9995F5] dark:text-[#17172A] dark:hover:bg-[#A9A5FA]"
           >
             {submitting ? 'Ekleniyor...' : 'Ekle'}
           </button>
@@ -133,7 +133,7 @@ export function BookQuotesPanel({
         {error && (
           <p
             role="alert"
-            className="rounded-xl bg-[#FDEAE4] px-3.5 py-2 text-xs font-medium text-rose-700 dark:bg-rose-950/60 dark:text-rose-200"
+            className="rounded-xl bg-[#FDEAE4] px-3.5 py-2 text-xs font-medium text-rose-700 dark:bg-[#302B43] dark:text-[#F3B2A6]"
           >
             {error}
           </p>
@@ -141,7 +141,7 @@ export function BookQuotesPanel({
       </div>
 
       {quotes.length === 0 ? (
-        <p className="rounded-2xl bg-white/75 px-4 py-6 text-center text-sm italic text-ink-600 dark:bg-slate-900/60 dark:text-slate-400">
+        <p className="rounded-2xl bg-white/75 px-4 py-6 text-center text-sm italic text-ink-600 dark:bg-[#201F37] dark:text-[#A5A1BE]">
           Henüz favori cümle eklemedin.
         </p>
       ) : (
@@ -149,14 +149,14 @@ export function BookQuotesPanel({
           {quotes.map((quote) => (
             <li
               key={quote.id}
-              className="relative rounded-2xl border-l-4 border-[#4E54C8] bg-white/95 p-4 pr-10 shadow-xs dark:border-indigo-400 dark:bg-slate-900"
+              className="relative rounded-2xl border-l-4 border-[#4E54C8] bg-white/95 p-4 pr-10 shadow-xs dark:border-indigo-400 dark:bg-[#201F37]"
             >
               <button
                 type="button"
                 aria-label="Alıntıyı sil"
                 disabled={deletingId === quote.id}
                 onClick={() => void handleDeleteQuote(quote.id)}
-                className="absolute top-3 right-3 flex h-7 w-7 items-center justify-center rounded-full text-ink-600 transition hover:bg-[#FDEAE4] hover:text-rose-700 disabled:opacity-50 dark:text-slate-400 dark:hover:bg-rose-950/60 dark:hover:text-rose-300"
+                className="absolute top-3 right-3 flex h-7 w-7 items-center justify-center rounded-full text-ink-600 transition hover:bg-[#FDEAE4] hover:text-rose-700 disabled:opacity-50 dark:text-[#A5A1BE] dark:hover:bg-rose-950/60 dark:hover:text-rose-300"
               >
                 <svg
                   viewBox="0 0 24 24"
@@ -171,12 +171,12 @@ export function BookQuotesPanel({
                 </svg>
               </button>
 
-              <p className="text-sm leading-relaxed text-ink-900 dark:text-slate-100">
+              <p className="text-sm leading-relaxed text-ink-900 dark:text-[#F5F3FF]">
                 “{quote.content}”
               </p>
 
               {quote.page_number !== null && (
-                <span className="mt-2.5 inline-block rounded-full bg-[#E5E8FA] px-2.5 py-0.5 text-xs font-medium text-[#4E54C8] dark:bg-indigo-950/80 dark:text-indigo-300">
+                <span className="mt-2.5 inline-block rounded-full bg-[#E5E8FA] px-2.5 py-0.5 text-xs font-medium text-[#4E54C8] dark:bg-[#34324E] dark:text-[#9995F5]">
                   sf. {quote.page_number}
                 </span>
               )}

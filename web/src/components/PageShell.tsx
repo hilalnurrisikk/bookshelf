@@ -16,7 +16,7 @@ interface PageShellProps {
 export function PageShell({ user, initialSearch, children }: PageShellProps) {
   return (
     <div className="relative min-h-screen bg-[#DCE1FA] px-3 py-5 transition-colors sm:px-6 sm:py-8 lg:px-10 dark:bg-[#17172A]">
-      <div className="relative z-10 mx-auto max-w-6xl rounded-[32px] bg-white shadow-sm dark:border dark:border-[#41405C] dark:bg-[#201F37] dark:shadow-2xl dark:shadow-black/30">
+      <div className="relative z-10 mx-auto max-w-6xl rounded-[32px] bg-white shadow-sm dark:border dark:border-[#41405C] dark:bg-[#201F37] dark:shadow-lg dark:shadow-black/25">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 overflow-hidden rounded-[32px] dark:hidden"

@@ -27,7 +27,7 @@ export default function RootLayout({
         <PostHogProvider>
           <ThemeProvider>
             <div className="flex-1">{children}</div>
-            <footer className="bg-[#DCE1FA] px-4 py-4 text-center text-xs text-ink-600/80 transition-colors dark:bg-[#17172A] dark:text-[#918DAA]">
+            <footer className="bg-[#DCE1FA] px-4 py-4 text-center text-xs text-ink-600/80 transition-colors dark:bg-[#17172A] dark:text-[#A5A1BE]">
               <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-4 gap-y-1">
                 <span>© {new Date().getFullYear()} Bookshelf</span>
                 <span aria-hidden="true">·</span>
