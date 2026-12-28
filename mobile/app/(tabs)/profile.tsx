@@ -1,7 +1,8 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
+  Image,
   KeyboardAvoidingView,
   Linking,
   Platform,
@@ -13,6 +14,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import * as ImagePicker from 'expo-image-picker';
 import { useFocusEffect } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
@@ -42,6 +44,133 @@ export default function ProfileScreen() {
   const [savingGoal, setSavingGoal] = useState(false);
   const [goalFeedback, setGoalFeedback] = useState<string | null>(null);
   const [signingOut, setSigningOut] = useState(false);
+
+  // Avatar state
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(
+    (user?.user_metadata?.avatar_url as string | null | undefined) ?? null
+  );
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
+
+  useEffect(() => {
+    const metaAvatar =
+      (user?.user_metadata?.avatar_url as string | null | undefined) ?? null;
+    setAvatarUrl(metaAvatar);
+  }, [user?.user_metadata?.avatar_url]);
+
+  async function handlePickAvatar() {
+    if (!user || uploadingAvatar) return;
+
+    const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (!permission.granted) {
+      Alert.alert(
+        'Permission needed',
+        'Please allow photo library access in Settings to choose a profile photo.'
+      );
+      return;
+    }
+
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ['images'],
+      allowsEditing: true,
+      aspect: [1, 1],
+      quality: 0.7,
+    });
+
+    if (result.canceled || !result.assets?.[0]) {
+      return;
+    }
+
+    const asset = result.assets[0];
+    setUploadingAvatar(true);
+
+    try {
+      const storagePath = `${user.id}/avatar.jpg`;
+      const response = await fetch(asset.uri);
+      const arrayBuffer = await response.arrayBuffer();
+
+      const { error: uploadError } = await supabase.storage
+        .from('avatars')
+        .upload(storagePath, arrayBuffer, {
+          contentType: asset.mimeType || 'image/jpeg',
+          upsert: true,
+        });
+
+      if (uploadError) {
+        Alert.alert(
+          'Upload failed',
+          uploadError.message || 'Could not upload profile photo.'
+        );
+        return;
+      }
+
+      const { data: urlData } = supabase.storage
+        .from('avatars')
+        .getPublicUrl(storagePath);
+
+      const cacheBustedUrl = `${urlData.publicUrl}?t=${Date.now()}`;
+
+      const { error: updateError } = await supabase.auth.updateUser({
+        data: { avatar_url: cacheBustedUrl },
+      });
+
+      if (updateError) {
+        Alert.alert(
+          'Could not save photo',
+          updateError.message || 'Please try again.'
+        );
+        return;
+      }
+
+      setAvatarUrl(cacheBustedUrl);
+    } catch (err) {
+      Alert.alert(
+        'Upload failed',
+        err instanceof Error ? err.message : 'Something went wrong. Try again.'
+      );
+    } finally {
+      setUploadingAvatar(false);
+    }
+  }
+
+  function handleConfirmRemoveAvatar() {
+    if (!user || !avatarUrl || uploadingAvatar) return;
+
+    Alert.alert(
+      'Remove photo',
+      'Reset your profile photo back to your initial?',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Remove',
+          style: 'destructive',
+          onPress: async () => {
+            setUploadingAvatar(true);
+            try {
+              const { error: updateError } = await supabase.auth.updateUser({
+                data: { avatar_url: null },
+              });
+              if (updateError) {
+                Alert.alert(
+                  'Could not remove photo',
+                  updateError.message || 'Please try again.'
+                );
+                return;
+              }
+              await supabase.storage
+                .from('avatars')
+                .remove([`${user.id}/avatar.jpg`])
+                .catch(() => {});
+              setAvatarUrl(null);
+            } catch {
+              Alert.alert('Error', 'Could not remove profile photo.');
+            } finally {
+              setUploadingAvatar(false);
+            }
+          },
+        },
+      ]
+    );
+  }
 
   const loadGoalAndProgress = useCallback(async () => {
     if (!user) return;
@@ -132,6 +261,8 @@ export default function ProfileScreen() {
     (user?.user_metadata?.full_name as string | undefined) ||
     'Reader';
 
+  const avatarInitial = (displayName.trim().charAt(0) || 'L').toUpperCase();
+
   const accessToken = session?.access_token ?? null;
 
   const pTheme: ThemePalette = theme.isDark
@@ -212,17 +343,55 @@ export default function ProfileScreen() {
               },
             ]}
           >
-            <View
-              style={[
-                styles.avatar,
-                {
-                  backgroundColor: theme.isDark ? '#34324E' : '#FFFFFF',
-                  borderColor: theme.isDark ? pTheme.border : 'transparent',
-                },
+            <Pressable
+              onPress={handlePickAvatar}
+              disabled={uploadingAvatar}
+              accessibilityRole="button"
+              accessibilityLabel="Change profile photo"
+              style={({ pressed }) => [
+                styles.avatarWrap,
+                { opacity: pressed ? 0.86 : 1 },
               ]}
             >
-              <Ionicons name="person" size={26} color={pTheme.accentPrimary} />
-            </View>
+              <View
+                style={[
+                  styles.avatarCircle,
+                  {
+                    backgroundColor: theme.isDark ? '#34324E' : '#2F5244',
+                    borderColor: theme.isDark ? pTheme.border : '#FBF8F2',
+                  },
+                ]}
+              >
+                {avatarUrl ? (
+                  <Image
+                    source={{ uri: avatarUrl }}
+                    style={styles.avatarImage}
+                    resizeMode="cover"
+                  />
+                ) : (
+                  <Text style={styles.avatarInitialText}>{avatarInitial}</Text>
+                )}
+
+                {uploadingAvatar && (
+                  <View style={styles.avatarLoadingOverlay}>
+                    <ActivityIndicator size="small" color="#FBF9F4" />
+                  </View>
+                )}
+              </View>
+
+              <View
+                style={[
+                  styles.avatarBadge,
+                  {
+                    backgroundColor: '#C25E41',
+                    borderColor: theme.isDark ? pTheme.bgSecondary : '#FBF8F2',
+                  },
+                ]}
+              >
+                <Ionicons name="camera-outline" size={14} color="#FFFFFF" />
+              </View>
+            </Pressable>
+
             <View style={styles.userInfo}>
               <Text style={[styles.userName, { color: pTheme.textPrimary }]}>
                 {displayName}
@@ -230,6 +399,24 @@ export default function ProfileScreen() {
               <Text style={[styles.userEmail, { color: pTheme.textSecondary }]}>
                 {user?.email ?? ''}
               </Text>
+              {avatarUrl && !uploadingAvatar && (
+                <Pressable
+                  onPress={handleConfirmRemoveAvatar}
+                  hitSlop={8}
+                  accessibilityRole="button"
+                  accessibilityLabel="Remove profile photo"
+                  style={styles.removePhotoBtn}
+                >
+                  <Text
+                    style={[
+                      styles.removePhotoText,
+                      { color: theme.isDark ? pTheme.dangerText : '#7A3338' },
+                    ]}
+                  >
+                    Remove photo
+                  </Text>
+                </Pressable>
+              )}
             </View>
           </View>
 
@@ -506,15 +693,61 @@ const styles = StyleSheet.create({
   userCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 14,
+    gap: 16,
   },
-  avatar: {
-    width: 54,
-    height: 54,
-    borderRadius: 18,
-    borderWidth: 1,
+  avatarWrap: {
+    width: 88,
+    height: 88,
+    position: 'relative',
+  },
+  avatarCircle: {
+    width: 88,
+    height: 88,
+    borderRadius: 44,
+    borderWidth: 2.5,
+    overflow: 'hidden',
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  avatarImage: {
+    width: '100%',
+    height: '100%',
+  },
+  avatarInitialText: {
+    fontSize: 34,
+    fontWeight: '700',
+    color: '#FBF9F4',
+    fontFamily: Platform.select({ ios: 'Georgia', android: 'serif' }),
+  },
+  avatarLoadingOverlay: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    backgroundColor: 'rgba(28, 38, 33, 0.48)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  avatarBadge: {
+    position: 'absolute',
+    bottom: 0,
+    right: 0,
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    borderWidth: 2,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  removePhotoBtn: {
+    alignSelf: 'flex-start',
+    marginTop: 6,
+  },
+  removePhotoText: {
+    fontSize: 12,
+    fontWeight: '600',
+    textDecorationLine: 'underline',
   },
   userInfo: {
     flex: 1,
