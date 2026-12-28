@@ -24,7 +24,15 @@ import {
   type Book,
   type BookQuote,
   type BookStatus,
+  type Collection,
+  type Tag,
 } from '../../lib/types';
+import {
+  getCollectionSwatch,
+  loadCollectionColorMap,
+  NewCollectionModal,
+  type CollectionColorId,
+} from '../../components/NewCollectionModal';
 
 const MAX_NOTES_LENGTH = 2000;
 const MAX_QUOTE_LENGTH = 1000;
@@ -95,6 +103,22 @@ export default function BookDetailScreen() {
   const [savingQuote, setSavingQuote] = useState(false);
   const [quoteError, setQuoteError] = useState<string | null>(null);
 
+  // Collections & Tags state
+  const [collections, setCollections] = useState<Collection[]>([]);
+  const [bookCollectionIds, setBookCollectionIds] = useState<number[]>([]);
+  const [collectionColors, setCollectionColors] = useState<
+    Record<number, CollectionColorId>
+  >({});
+  const [togglingCollectionId, setTogglingCollectionId] = useState<
+    number | null
+  >(null);
+  const [newCollectionOpen, setNewCollectionOpen] = useState(false);
+
+  const [allTags, setAllTags] = useState<Tag[]>([]);
+  const [bookTags, setBookTags] = useState<Tag[]>([]);
+  const [tagInput, setTagInput] = useState('');
+  const [savingTag, setSavingTag] = useState(false);
+
   // Delete state
   const [deleting, setDeleting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -109,31 +133,70 @@ export default function BookDetailScreen() {
     setLoading(true);
     setErrorMessage(null);
 
-    const [{ data: bookData, error: bookErr }, { data: quotesData }] =
-      await Promise.all([
-        supabase
-          .from('books')
-          .select('*')
-          .eq('id', bookId)
-          .eq('user_id', user.id)
-          .maybeSingle(),
-        supabase
-          .from('book_quotes')
-          .select('*')
-          .eq('book_id', bookId)
-          .eq('user_id', user.id)
-          .order('created_at', { ascending: false }),
-      ]);
+    const [
+      { data: bookData, error: bookErr },
+      { data: quotesData },
+      { data: collectionsData },
+      { data: bookColData },
+      { data: allTagsData },
+      { data: bookTagsData },
+      colorMap,
+    ] = await Promise.all([
+      supabase
+        .from('books')
+        .select('*')
+        .eq('id', bookId)
+        .eq('user_id', user.id)
+        .maybeSingle(),
+      supabase
+        .from('book_quotes')
+        .select('*')
+        .eq('book_id', bookId)
+        .eq('user_id', user.id)
+        .order('created_at', { ascending: false }),
+      supabase
+        .from('collections')
+        .select('*')
+        .eq('user_id', user.id)
+        .order('name', { ascending: true }),
+      supabase
+        .from('book_collections')
+        .select('collection_id')
+        .eq('book_id', bookId),
+      supabase
+        .from('tags')
+        .select('*')
+        .eq('user_id', user.id)
+        .order('name', { ascending: true }),
+      supabase.from('book_tags').select('tag_id').eq('book_id', bookId),
+      loadCollectionColorMap(),
+    ]);
 
     if (bookErr || !bookData) {
       setNotFound(true);
       setBook(null);
     } else {
       const loaded = bookData as Book;
+      const loadedAllTags = (allTagsData as Tag[] | null) ?? [];
+      const linkedTagIds = new Set(
+        ((bookTagsData as { tag_id: number }[] | null) ?? []).map(
+          (r) => r.tag_id
+        )
+      );
+
       setBook(loaded);
       setPageInput(String(loaded.current_page ?? 0));
       setNotesInput(loaded.notes ?? '');
       setQuotes((quotesData as BookQuote[] | null) ?? []);
+      setCollections((collectionsData as Collection[] | null) ?? []);
+      setBookCollectionIds(
+        ((bookColData as { collection_id: number }[] | null) ?? []).map(
+          (r) => r.collection_id
+        )
+      );
+      setCollectionColors(colorMap);
+      setAllTags(loadedAllTags);
+      setBookTags(loadedAllTags.filter((t) => linkedTagIds.has(t.id)));
       setNotFound(false);
     }
 
@@ -355,6 +418,111 @@ export default function BookDetailScreen() {
       }
     } finally {
       setSavingQuote(false);
+    }
+  }
+
+  async function handleToggleCollection(collectionId: number) {
+    if (!user || !book || togglingCollectionId !== null) return;
+    setTogglingCollectionId(collectionId);
+    setErrorMessage(null);
+    const isLinked = bookCollectionIds.includes(collectionId);
+    try {
+      if (isLinked) {
+        const { error } = await supabase
+          .from('book_collections')
+          .delete()
+          .eq('book_id', book.id)
+          .eq('collection_id', collectionId);
+        if (error) {
+          setErrorMessage(error.message || 'Could not update collection.');
+        } else {
+          setBookCollectionIds((prev) =>
+            prev.filter((cid) => cid !== collectionId)
+          );
+        }
+      } else {
+        const { error } = await supabase.from('book_collections').insert({
+          book_id: book.id,
+          collection_id: collectionId,
+        });
+        if (error) {
+          setErrorMessage(error.message || 'Could not add to collection.');
+        } else {
+          setBookCollectionIds((prev) => [...prev, collectionId]);
+        }
+      }
+    } finally {
+      setTogglingCollectionId(null);
+    }
+  }
+
+  async function handleAddTag() {
+    if (!user || !book || savingTag) return;
+    const normalized = tagInput.trim().replace(/^#+/, '').toLowerCase();
+    if (!normalized) return;
+    if (bookTags.some((t) => t.name === normalized)) {
+      setTagInput('');
+      return;
+    }
+
+    setSavingTag(true);
+    setErrorMessage(null);
+    try {
+      let tagRecord = allTags.find((t) => t.name === normalized) ?? null;
+
+      if (!tagRecord) {
+        const { data: insertedTag, error: tagErr } = await supabase
+          .from('tags')
+          .upsert(
+            { user_id: user.id, name: normalized },
+            { onConflict: 'user_id,name' }
+          )
+          .select('*')
+          .single();
+
+        if (tagErr || !insertedTag) {
+          setErrorMessage(tagErr?.message || 'Could not create tag.');
+          return;
+        }
+        tagRecord = insertedTag as Tag;
+        setAllTags((prev) =>
+          prev.some((t) => t.id === tagRecord!.id)
+            ? prev
+            : [...prev, tagRecord!].sort((a, b) => a.name.localeCompare(b.name))
+        );
+      }
+
+      const { error: linkErr } = await supabase.from('book_tags').insert({
+        book_id: book.id,
+        tag_id: tagRecord.id,
+      });
+
+      if (linkErr && linkErr.code !== '23505') {
+        setErrorMessage(linkErr.message || 'Could not add tag.');
+        return;
+      }
+
+      setBookTags((prev) =>
+        prev.some((t) => t.id === tagRecord!.id)
+          ? prev
+          : [...prev, tagRecord!].sort((a, b) => a.name.localeCompare(b.name))
+      );
+      setTagInput('');
+    } finally {
+      setSavingTag(false);
+    }
+  }
+
+  async function handleRemoveTag(tagId: number) {
+    if (!book) return;
+    const { error } = await supabase
+      .from('book_tags')
+      .delete()
+      .eq('book_id', book.id)
+      .eq('tag_id', tagId);
+
+    if (!error) {
+      setBookTags((prev) => prev.filter((t) => t.id !== tagId));
     }
   }
 
@@ -900,6 +1068,185 @@ export default function BookDetailScreen() {
               </View>
             </View>
 
+            {/* Collections & Tags Card */}
+            <View
+              style={[
+                styles.card,
+                {
+                  backgroundColor: ui.surface,
+                  borderColor: ui.border,
+                },
+              ]}
+            >
+              <View style={styles.colHeaderRow}>
+                <Text style={[styles.sectionTitle, { color: ui.textPrimary }]}>
+                  Collections
+                </Text>
+                <Pressable
+                  onPress={() => setNewCollectionOpen(true)}
+                  hitSlop={6}
+                  accessibilityRole="button"
+                  accessibilityLabel="New Collection"
+                  style={[
+                    styles.newColBtn,
+                    {
+                      backgroundColor: ui.pastelBlue,
+                      borderColor: theme.isDark ? ui.border : 'transparent',
+                    },
+                  ]}
+                >
+                  <Ionicons name="add" size={14} color={ui.accent} />
+                  <Text style={[styles.newColBtnText, { color: ui.accent }]}>
+                    New
+                  </Text>
+                </Pressable>
+              </View>
+
+              {collections.length === 0 ? (
+                <Text style={[styles.emptyHintLeft, { color: ui.textMuted }]}>
+                  No collections yet. Tap + New to organize this book.
+                </Text>
+              ) : (
+                <View style={styles.pillWrap}>
+                  {collections.map((col) => {
+                    const active = bookCollectionIds.includes(col.id);
+                    const swatch = getCollectionSwatch(
+                      col.id,
+                      collectionColors,
+                      theme.isDark
+                    );
+                    return (
+                      <Pressable
+                        key={col.id}
+                        disabled={togglingCollectionId === col.id}
+                        onPress={() => void handleToggleCollection(col.id)}
+                        accessibilityRole="button"
+                        accessibilityState={{ selected: active }}
+                        style={({ pressed }) => [
+                          styles.colPill,
+                          {
+                            backgroundColor: active ? ui.primaryBg : swatch.bg,
+                            borderColor: active ? ui.primaryBg : swatch.border,
+                            opacity: pressed ? 0.8 : 1,
+                          },
+                        ]}
+                      >
+                        <Ionicons
+                          name={active ? 'checkmark-circle' : 'folder-outline'}
+                          size={14}
+                          color={active ? ui.primaryText : swatch.text}
+                        />
+                        <Text
+                          style={[
+                            styles.colPillText,
+                            { color: active ? ui.primaryText : swatch.text },
+                          ]}
+                        >
+                          {col.name}
+                        </Text>
+                      </Pressable>
+                    );
+                  })}
+                </View>
+              )}
+
+              <View
+                style={[styles.innerDivider, { backgroundColor: ui.border }]}
+              />
+
+              <Text style={[styles.sectionTitle, { color: ui.textPrimary }]}>
+                Tags
+              </Text>
+
+              {bookTags.length > 0 && (
+                <View style={styles.pillWrap}>
+                  {bookTags.map((tag) => (
+                    <View
+                      key={tag.id}
+                      style={[
+                        styles.tagPill,
+                        {
+                          backgroundColor: ui.pastelPeach,
+                          borderColor: theme.isDark ? ui.border : '#EACBB9',
+                        },
+                      ]}
+                    >
+                      <Text
+                        style={[
+                          styles.tagPillText,
+                          { color: theme.isDark ? ui.textPrimary : '#6E3524' },
+                        ]}
+                      >
+                        #{tag.name}
+                      </Text>
+                      <Pressable
+                        onPress={() => void handleRemoveTag(tag.id)}
+                        hitSlop={8}
+                        accessibilityRole="button"
+                        accessibilityLabel={`Remove tag ${tag.name}`}
+                      >
+                        <Ionicons
+                          name="close-circle"
+                          size={15}
+                          color={theme.isDark ? ui.textMuted : '#7A3338'}
+                        />
+                      </Pressable>
+                    </View>
+                  ))}
+                </View>
+              )}
+
+              <View style={styles.tagInputRow}>
+                <TextInput
+                  value={tagInput}
+                  onChangeText={setTagInput}
+                  onSubmitEditing={() => void handleAddTag()}
+                  returnKeyType="done"
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                  placeholder="#klasik, #favori..."
+                  placeholderTextColor={ui.textMuted}
+                  style={[
+                    styles.tagInput,
+                    {
+                      backgroundColor: ui.inputBg,
+                      borderColor: ui.inputBorder,
+                      color: ui.textPrimary,
+                    },
+                  ]}
+                />
+                <Pressable
+                  onPress={() => void handleAddTag()}
+                  disabled={savingTag || !tagInput.trim()}
+                  style={({ pressed }) => [
+                    styles.addTagBtn,
+                    {
+                      backgroundColor: ui.primaryBg,
+                      opacity:
+                        savingTag || !tagInput.trim()
+                          ? 0.5
+                          : pressed
+                            ? 0.85
+                            : 1,
+                    },
+                  ]}
+                >
+                  {savingTag ? (
+                    <ActivityIndicator size="small" color={ui.primaryText} />
+                  ) : (
+                    <Text
+                      style={[
+                        styles.primaryBtnText,
+                        { color: ui.primaryText },
+                      ]}
+                    >
+                      Add
+                    </Text>
+                  )}
+                </Pressable>
+              </View>
+            </View>
+
             {/* Quotes & Notes */}
             <View
               style={[
@@ -1187,6 +1534,30 @@ export default function BookDetailScreen() {
             <SafeAreaView edges={['bottom']} />
           </ScrollView>
         </KeyboardAvoidingView>
+      )}
+
+      {user && book && (
+        <NewCollectionModal
+          visible={newCollectionOpen}
+          userId={user.id}
+          onClose={() => setNewCollectionOpen(false)}
+          onCreated={async (created, colorId) => {
+            setCollections((prev) =>
+              [...prev, created].sort((a, b) => a.name.localeCompare(b.name))
+            );
+            setCollectionColors((prev) => ({
+              ...prev,
+              [created.id]: colorId,
+            }));
+            const { error } = await supabase.from('book_collections').insert({
+              book_id: book.id,
+              collection_id: created.id,
+            });
+            if (!error) {
+              setBookCollectionIds((prev) => [...prev, created.id]);
+            }
+          }}
+        />
       )}
     </View>
   );
@@ -1518,5 +1889,84 @@ const styles = StyleSheet.create({
   deleteBtnText: {
     fontSize: 14,
     fontWeight: '600',
+  },
+  colHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
+  },
+  newColBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 11,
+    paddingVertical: 6,
+    borderRadius: 999,
+    borderWidth: 1,
+  },
+  newColBtnText: {
+    fontSize: 12,
+    fontWeight: '700',
+  },
+  emptyHintLeft: {
+    fontSize: 13,
+    lineHeight: 19,
+  },
+  pillWrap: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  colPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 999,
+    borderWidth: 1,
+  },
+  colPillText: {
+    fontSize: 13,
+    fontWeight: '600',
+  },
+  innerDivider: {
+    height: 1,
+    marginVertical: 2,
+  },
+  tagPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingLeft: 12,
+    paddingRight: 8,
+    paddingVertical: 6,
+    borderRadius: 999,
+    borderWidth: 1,
+  },
+  tagPillText: {
+    fontSize: 12,
+    fontWeight: '600',
+  },
+  tagInputRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  tagInput: {
+    flex: 1,
+    borderRadius: 999,
+    borderWidth: 1,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    fontSize: 14,
+  },
+  addTagBtn: {
+    borderRadius: 999,
+    paddingHorizontal: 18,
+    paddingVertical: 11,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });

@@ -362,8 +362,11 @@ export default function ShelfScreen() {
                 </View>
               </View>
 
-              <View
-                style={[
+              <Pressable
+                onPress={() => router.push('/(tabs)/stats')}
+                accessibilityRole="button"
+                accessibilityLabel="Open reading stats"
+                style={({ pressed }) => [
                   styles.goalCard,
                   {
                     backgroundColor: theme.isDark
@@ -371,6 +374,7 @@ export default function ShelfScreen() {
                       : '#FDF0EB',
                     borderWidth: theme.isDark ? 1 : 0,
                     borderColor: theme.isDark ? ui.cardBorder : 'transparent',
+                    opacity: pressed ? 0.88 : 1,
                   },
                 ]}
               >
@@ -421,17 +425,27 @@ export default function ShelfScreen() {
                   />
                 </View>
 
-                <Text
-                  style={[
-                    styles.goalCaption,
-                    { color: theme.isDark ? ui.textSecondary : '#5E6460' },
-                  ]}
-                >
-                  {finishedThisYear >= goalTarget
-                    ? 'Goal reached! Great reading year.'
-                    : `${goalTarget - finishedThisYear} to go (${goalPct}% complete)`}
-                </Text>
-              </View>
+                <View style={styles.goalFooterRow}>
+                  <Text
+                    style={[
+                      styles.goalCaption,
+                      { color: theme.isDark ? ui.textSecondary : '#5E6460' },
+                    ]}
+                  >
+                    {finishedThisYear >= goalTarget
+                      ? 'Goal reached! Great reading year.'
+                      : `${goalTarget - finishedThisYear} to go (${goalPct}% complete)`}
+                  </Text>
+                  <Text
+                    style={[
+                      styles.goalStatsLink,
+                      { color: theme.isDark ? ui.terracotta : '#204336' },
+                    ]}
+                  >
+                    View stats →
+                  </Text>
+                </View>
+              </Pressable>
             </View>
 
             {/* Currently Reading Horizontal Cards with Bookmark Ribbons */}
@@ -964,6 +978,33 @@ const styles = StyleSheet.create({
   goalCaption: {
     fontSize: 12,
     fontWeight: '500',
+  },
+  goalFooterRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
+  },
+  goalStatsLink: {
+    fontSize: 12,
+    fontWeight: '700',
+  },
+  subFilterChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    minHeight: 34,
+    borderRadius: 999,
+    borderWidth: 1,
+  },
+  newCollectionChip: {
+    borderStyle: 'dashed',
+  },
+  subFilterChipText: {
+    fontSize: 12,
+    fontWeight: '600',
   },
   section: {
     gap: 12,

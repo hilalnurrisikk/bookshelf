@@ -49,3 +49,26 @@ export interface BookQuote {
   page_number: number | null;
   created_at: string;
 }
+
+export interface Collection {
+  id: number;
+  user_id: string;
+  name: string;
+  created_at: string;
+}
+
+export interface Tag {
+  id: number;
+  user_id: string;
+  name: string;
+}
+
+export interface BookCollectionRow {
+  book_id: number;
+  collection_id: number;
+}
+
+export interface BookTagRow {
+  book_id: number;
+  tag_id: number;
+}

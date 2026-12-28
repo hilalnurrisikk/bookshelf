@@ -19,17 +19,22 @@ export default function TabsLayout() {
         headerShown: false,
         tabBarActiveTintColor: activeColor,
         tabBarInactiveTintColor: inactiveColor,
+        tabBarAllowFontScaling: false,
         tabBarStyle: {
           backgroundColor: barBg,
           borderTopColor: barBorder,
           borderTopWidth: 1,
-          height: 58 + bottomPad,
+          height: 56 + bottomPad,
           paddingBottom: bottomPad,
           paddingTop: 6,
+          paddingHorizontal: 2,
         },
         tabBarLabelStyle: {
-          fontSize: 11,
+          fontSize: 10,
           fontWeight: '600',
+        },
+        tabBarItemStyle: {
+          paddingHorizontal: 0,
         },
       }}
     >
@@ -37,10 +42,36 @@ export default function TabsLayout() {
         name="index"
         options={{
           title: 'Shelf',
-          tabBarIcon: ({ size, focused }) => (
+          tabBarIcon: ({ focused }) => (
             <Ionicons
               name={focused ? 'book' : 'book-outline'}
-              size={size}
+              size={20}
+              color={focused ? activeColor : inactiveColor}
+            />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="collections"
+        options={{
+          title: 'Collections',
+          tabBarIcon: ({ focused }) => (
+            <Ionicons
+              name={focused ? 'albums' : 'albums-outline'}
+              size={20}
+              color={focused ? activeColor : inactiveColor}
+            />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="stats"
+        options={{
+          title: 'Stats',
+          tabBarIcon: ({ focused }) => (
+            <Ionicons
+              name={focused ? 'bar-chart' : 'bar-chart-outline'}
+              size={20}
               color={focused ? activeColor : inactiveColor}
             />
           ),
@@ -50,10 +81,10 @@ export default function TabsLayout() {
         name="add"
         options={{
           title: 'Add',
-          tabBarIcon: ({ size, focused }) => (
+          tabBarIcon: ({ focused }) => (
             <Ionicons
               name={focused ? 'add-circle' : 'add-circle-outline'}
-              size={size}
+              size={21}
               color={focused ? activeColor : inactiveColor}
             />
           ),
@@ -63,10 +94,10 @@ export default function TabsLayout() {
         name="ask"
         options={{
           title: 'Ask',
-          tabBarIcon: ({ size, focused }) => (
+          tabBarIcon: ({ focused }) => (
             <Ionicons
               name={focused ? 'sparkles' : 'sparkles-outline'}
-              size={size}
+              size={20}
               color={focused ? activeColor : inactiveColor}
             />
           ),
@@ -76,10 +107,10 @@ export default function TabsLayout() {
         name="profile"
         options={{
           title: 'Profile',
-          tabBarIcon: ({ size, focused }) => (
+          tabBarIcon: ({ focused }) => (
             <Ionicons
               name={focused ? 'person' : 'person-outline'}
-              size={size}
+              size={20}
               color={focused ? activeColor : inactiveColor}
             />
           ),
